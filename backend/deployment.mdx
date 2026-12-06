@@ -1,17 +1,18 @@
 ---
 title: "Deployment"
-description: "Pushing migrations and edge functions to production"
+description: "Database migration ownership and edge function deployment"
 icon: "cloud-arrow-up"
 ---
 
-## Link and deploy
+## Database migrations
+
+The shared application schema is maintained in [corpora-db](https://github.com/exegia/corpora-db/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
+
+## Deploy edge functions
 
 ```bash
 # Link to remote project
 supabase link --project-ref <your-ref>
-
-# Push migrations
-supabase db push
 
 # Deploy functions
 supabase functions deploy convert-corpus

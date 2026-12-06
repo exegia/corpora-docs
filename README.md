@@ -128,10 +128,11 @@ exegia-backend/
 ├── supabase/
 │   ├── functions/          # Edge Functions (Deno)
 │   │   └── convert-corpus/ # Corpus conversion API
-│   ├── migrations/         # Database schema
 │   └── seeds/              # 30+ pre-loaded corpora
 └── index.ts                # Local dev server
 ```
+
+The shared application schema is maintained in [corpora-db](https://github.com/exegia/corpora-db/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
 
 ## Screenshots
 
@@ -215,12 +216,6 @@ deno task stop              # Stop Supabase
 deno task restart           # Restart Supabase
 deno task status            # Show Supabase status
 
-# Database
-deno task db:reset          # Reset database (migrations + seeds)
-deno task db:migrate        # Create new migration
-deno task db:seed           # Apply seed data
-deno task db:push           # Push migrations to remote
-
 # Functions
 deno task functions:serve   # Serve all functions
 deno task functions:check   # Type check all functions
@@ -237,10 +232,6 @@ deno task test              # Run Deno tests
 ### Direct Supabase CLI
 
 ```bash
-# Database
-supabase db reset           # Reset database (migrations + seeds)
-supabase migration new <name>  # Create new migration
-
 # Functions
 supabase functions serve    # Serve all functions
 deno check supabase/functions/*/index.ts  # Type check
@@ -283,9 +274,6 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 # Link to remote project
 supabase link --project-ref <your-ref>
 
-# Push migrations
-supabase db push
-
 # Deploy functions
 supabase functions deploy convert-corpus
 ```
@@ -305,7 +293,7 @@ supabase functions deploy convert-corpus
 
 **Database issues?**
 
-- Reset: `supabase db reset`
+- Follow the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md) to create a disposable local database.
 - Connect: `psql postgresql://postgres:postgres@localhost:54322/postgres`
 
 ## Resources
