@@ -33,12 +33,6 @@ ORDER BY created_at DESC;
 - **Reads are public** — anyone with the anon key can query corpora.
 - **Writes are auth-protected** — inserting, updating, or deleting rows requires authentication.
 
-## Migrations and seeds
+## Schema migrations
 
-- Database schema lives in ordered SQL migrations under `supabase/migrations/`.
-- Seed data provides **30+ pre-loaded corpora** under `supabase/seeds/` for local development and testing.
-
-```bash
-# Reset the database and re-run all migrations + seeds
-supabase db reset
-```
+The shared application schema is maintained in [corpora-db](https://github.com/exegia/corpora-db/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md). The guarded baseline and subsequent migrations are in `supabase/migrations/`. The archived SQL in `supabase/history/` records migration history. Manual repairs have a separate runbook.

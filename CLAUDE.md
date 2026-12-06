@@ -4,7 +4,7 @@
 
 This repo contains two products:
 
-1. **Supabase local development** — edge functions, database migrations, seeds, and config for the Supabase backend. Connects to the remote production project for deploys.
+1. **Supabase local development** — edge functions, seeds, and config for the Supabase backend. Connects to the remote production project for deploys.
 2. **macOS app (`macOS/`)** — *Corpora*, a native macOS app for managing and uploading corpus datasets to the database.
 
 ---
@@ -36,7 +36,6 @@ exegia-backend/
 │   │   ├── enrich-metadata/      # AI metadata enrichment
 │   │   ├── generate-cover/       # AI cover image generation
 │   │   └── generate-description/ # AI description generation
-│   ├── migrations/               # Ordered SQL migrations
 │   ├── seeds/                    # Seed data
 │   └── config.toml               # Supabase local config (project: ivaecofevxactmmupvyp)
 ├── deno.json                     # Task runner for all dev workflows
@@ -141,16 +140,13 @@ ContentView (NavigationSplitView)
 
 ### Database Migrations
 
-Migrations live in `supabase/migrations/`, named `YYYYMMDDHHMMSS_description.sql`.
+The shared application schema is maintained in [corpora-db](https://github.com/exegia/corpora-db/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-db bootstrap guide](https://github.com/exegia/corpora-db/blob/dev/supabase/bootstrap/README.md).
 
 ### Local Development Commands
 
 ```bash
 deno task supabase:start    # start local Supabase stack (uses dotenvx for secrets)
 deno task status            # show local service URLs and keys
-deno task db:reset          # reset DB and re-run all migrations + seeds
-deno task db:migrate        # create a new migration file
-deno task db:push           # push migrations to production
 deno task functions:serve   # serve all functions locally
 deno task functions:deploy  # deploy functions to production
 deno task functions:check   # type-check all function index.ts files
