@@ -20,6 +20,7 @@ def update():
         stable = [r for page in json.loads(raw) for r in page if not r["draft"] and not r["prerelease"]]
         latest = max(stable, key=lambda release: release["published_at"], default=None)
         releases[repo] = latest["tag_name"] if latest else None
+        print(f"{repo}: {releases[repo] or 'no published stable release'}")
 
     with urllib.request.urlopen("https://api.exegia.co/v1/openapi.json", timeout=30) as response:
         contract = json.load(response)
