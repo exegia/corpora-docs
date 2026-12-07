@@ -22,7 +22,7 @@
     "@fumapress/ai": "^2.0.0",
     "@fumapress/astro": "0.1.0",
     "@upstash/ratelimit": "^2.2.1",
-    "@upstash/redis": "^1.41.0",
+    "@upstash/redis": "^1.41.1",
     "astro": "^7.4.7",
     "fumadocs-core": "16.18.3",
     "fumadocs-openapi": "12.6.2",
