@@ -1,1 +1,0 @@
-import{createOpenAPIPage as e}from"./ui.CpqWG4hp.js";var t=e();export{t as OpenAPIPage};

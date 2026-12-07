@@ -10,7 +10,7 @@
   <Card href="/api" title="API" description="Send a request and inspect its response." />
   <Card href="/core" title="Core" description="Read passages, inspect nodes, and prepare a working draft." />
   <Card href="/graphql" title="GraphQL" description="Explore the schema and query a local gateway." />
-  <Card href="/mcp-tools" title="MCP" description="Connect a client to checks, private reports, or docs search." />
+  <Card href="/mcp-tools" title="MCP" description="Connect a client to source checks and private reports." />
   <Card href="/data" title="Data" description="Find schema, migration, and corpus storage responsibilities." />
 </Cards>
 

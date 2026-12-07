@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.XKyaHtl9.js";import{r as t}from"./create-page.ChT1uyy6.js";import{t as n}from"./jsx-runtime.CpoXNhZb.js";var r=e({ClientCodeBlock:()=>a}),i=n();function a(e){let{CodeBlock:n}=t();return(0,i.jsx)(n,{...e})}export{r as n,a as t};

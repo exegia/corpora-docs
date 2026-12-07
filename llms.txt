@@ -185,7 +185,7 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [Sidecar](https://docs.exegia.co/cli/sidecar)
     - [Testing](https://docs.exegia.co/cli/testing): Verify the installed CLI with a known corpus.
   - MCP
-    - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to documentation search, source checks, or your private Doc4CF reports.
+    - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to source checks or your private Doc4CF reports.
     - [Tools and arguments](https://docs.exegia.co/mcp-tools/tools)
     - [Testing](https://docs.exegia.co/mcp-tools/testing): Check which server is connected and run a small tool call.
   - Core

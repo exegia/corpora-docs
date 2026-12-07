@@ -36,7 +36,7 @@ Metadata revisions and content versions are different. Changing a title or visib
 
 ## Where do the websites fit? [#where-do-the-websites-fit]
 
-`docs.exegia.co` serves these guides and the interactive reference. `api.exegia.co/v1` serves the new API. Existing non-`/v1` paths remain owned by the older `corpora-py` service. The docs MCP endpoint searches documentation; the API MCP endpoint runs tools.
+GitHub Pages serves these guides and the interactive reference at `docs.exegia.co`. The hosted REST API and MCP services run on Vercel at `api.exegia.co/v1`. Use the search field in these guides to search the static documentation index.
 
 
 # Authentication (https://docs.exegia.co/api/authentication)
@@ -15737,7 +15737,7 @@ That query verifies the gateway. To verify the upstream reader, open the [live e
   <Card href="/api" title="API" description="Send a request and inspect its response." />
   <Card href="/core" title="Core" description="Read passages, inspect nodes, and prepare a working draft." />
   <Card href="/graphql" title="GraphQL" description="Explore the schema and query a local gateway." />
-  <Card href="/mcp-tools" title="MCP" description="Connect a client to checks, private reports, or docs search." />
+  <Card href="/mcp-tools" title="MCP" description="Connect a client to source checks and private reports." />
   <Card href="/data" title="Data" description="Find schema, migration, and corpus storage responsibilities." />
 </Cards>
 
@@ -15806,16 +15806,7 @@ format: corpus
 
 Use an MCP client that supports **Streamable HTTP**. Add a remote server in its settings, choose a URL below, then reconnect and list its tools. The hosted servers need no local Corpora installation.
 
-<Tabs items={["Docs search", "Source checks", "Private reports"]}>
-<Tab value="Docs search">
-
-**URL** `https://api.exegia.co/docs/mcp`
-
-**Credential** None.
-
-Use `list_pages` to browse the guides, `search` to find a topic, or `get_page` to read a result. Try asking your client to find the CLI installation guide.
-
-</Tab>
+<Tabs items={["Source checks", "Private reports"]}>
 <Tab value="Source checks">
 
 **URL** `https://api.exegia.co/v1/mcp/`
@@ -15857,7 +15848,6 @@ Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
 
 | Symptom | What to check |
 | --- | --- |
-| Only search tools appear | The client is connected to the docs server. Choose the source checks or reports URL, then refresh its tool list. |
 | HTTP 401 | Verify the bearer type for that server. For private reports, sign in again if the session ended. |
 | A check or report returns 503 | Confirm the required Core tool, storage, and reports migration are configured for the deployment. [API debugging](/api/testing#understand-an-error) |
 
@@ -15889,10 +15879,6 @@ Dedicated Corpora installation plugins for ChatGPT and Claude are planned. Use t
 
 
 # Tools and arguments (https://docs.exegia.co/mcp-tools/tools)
-
-## Documentation tools [#documentation-tools]
-
-Connect to `https://api.exegia.co/docs/mcp`, list the available pages, search for “authentication”, then pass a returned page to `get_page` for its complete guide. These tools work without credentials.
 
 ## Source check tools [#source-check-tools]
 

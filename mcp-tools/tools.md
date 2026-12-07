@@ -1,9 +1,5 @@
 # Tools and arguments (https://docs.exegia.co/mcp-tools/tools)
 
-## Documentation tools [#documentation-tools]
-
-Connect to `https://api.exegia.co/docs/mcp`, list the available pages, search for “authentication”, then pass a returned page to `get_page` for its complete guide. These tools work without credentials.
-
 ## Source check tools [#source-check-tools]
 
 <Accordions>

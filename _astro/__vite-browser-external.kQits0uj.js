@@ -1,0 +1,1 @@
+import{t as e}from"./flexsearch-static.D1Ppu4b5.js";export default e();
