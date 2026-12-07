@@ -2,10 +2,6 @@ name: Dependabot auto-merge
 
 on: pull_request
 
-# NOTE: "workflows" is not a valid permission scope — its presence made this
-# file unparseable, so GitHub reported a failed run on EVERY push. Dependabot
-# PRs that modify workflow files can't be auto-merged by GITHUB_TOKEN anyway
-# (that needs the `workflow` OAuth scope, which isn't grantable here).
 permissions:
   contents: write
   pull-requests: write
@@ -15,7 +11,7 @@ jobs:
     if: ${{ github.actor == 'dependabot[bot]' }}
     steps:
       - name: Enable auto-merge for Dependabot PRs
-        run: gh pr merge --auto --merge "$PR_URL"
+        run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
