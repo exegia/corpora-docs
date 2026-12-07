@@ -7,7 +7,7 @@ multipart conversion uploads, ZIP responses, and PDF score-gated reports.
 The `/api` reference also documents `POST /v1/checks/text-fabric` for a
 bounded static TF ZIP preflight. The API MCP server at `api.exegia.co/v1/mcp/`
 exposes the matching `check_text_fabric_archive` tool and `text_fabric_checker`
-host prompt; the docs site's `/mcp` remains documentation search.
+host prompt; documentation search uses `https://api.exegia.co/docs/mcp`.
 
 ## Development
 
@@ -15,8 +15,7 @@ host prompt; the docs site's `/mcp` remains documentation search.
 npm run dev
 ```
 
-`npm run types:check` and `npm run build` verify the site. On Vercel, the docs-only project builds `exegia/corpora-docs` with Root Directory `docs`. The Vercel adapter serves documentation search at `/mcp`
-and AI chat; OpenAPI pages are prerendered.
+`npm run types:check` and `npm run build` verify the site. GitHub Pages publishes the static output in `dist/`, including the browser search index. The server build uses the Vercel adapter for documentation MCP and rate-limited chat. Browsers call `https://api.exegia.co/docs/ai`.
 
 `npm install` applies the version-checked `fumadocs-openapi` 12.6.2 example
 patch. It unwraps sampled JSON examples before the playground clones them.
@@ -49,4 +48,4 @@ shapes. The language index distinguishes source modules from declaration excerpt
 The GraphQL explorer uses the SDL from the [development gateway snapshot](https://github.com/exegia/corpora-api/tree/d6b89d6d7dffe80489e7dbc2af1b7a614b1f0000/graphql).
 Schema queries execute in the browser. The downloadable live explorer sends
 requests through loopback to the developer's gateway. MCP setup lives under
-`/mcp-tools`; the documentation MCP server owns `/mcp`.
+`/mcp-tools`; the documentation MCP server uses `https://api.exegia.co/docs/mcp`.

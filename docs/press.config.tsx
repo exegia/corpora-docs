@@ -2,6 +2,8 @@ import { getCollection } from "astro:content";
 import { getSlugs } from "fumadocs-core/source";
 import { toFumadocsSource } from "@fumadocs/astro/source";
 import { createPress } from "@fumapress/astro/config";
+import { AIChat } from "@fumapress/ai/components/chat";
+import { aiTranslations } from "@fumapress/ai/i18n";
 import { aiPlugin, mcpPlugin } from "@fumapress/ai";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
@@ -84,12 +86,27 @@ export default createPress({
   openapi: endpoints,
 }).plugins(
   openapiPlugin({ server: openapi }),
-  mcpPlugin(),
-  aiPlugin({
+  process.env.VERCEL === "1" && mcpPlugin(),
+  process.env.VERCEL === "1" && aiPlugin({
+    configureUI: false,
     model: "openai/gpt-5",
     systemPrompt: "Answer questions about the Corpora API using these docs. Cite the relevant page.",
     beforeRequest: guardChat,
   }),
+  {
+    name: "docs-chat-client",
+    translations: aiTranslations(),
+    slots({ page }) {
+      if (page) return;
+      return [{
+        name: "ai:chat",
+        region: "layout-wrapper",
+        component: AIChat,
+        props: { api: "https://api.exegia.co/docs/ai" },
+        order: -1,
+      }];
+    },
+  },
 ).config({
   ui: {
     layoutProps: {
