@@ -52,7 +52,7 @@ jobs:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           owner: exegia
-          repositories: corpora-db,corpora-py,corpora-auth
+          repositories: corpora-db,corpora-py,corpora-tf,corpora-auth
           permission-contents: read
       - name: Refresh from source releases and production
         if: steps.release.outputs.pending == '0'

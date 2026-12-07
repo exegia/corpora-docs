@@ -26,7 +26,7 @@ Source release workflows can notify the docs job as soon as a release is publish
 gh api --method POST repos/exegia/corpora-docs/dispatches -f event_type=docs-release
 ```
 
-The receiving workflow independently fetches source data. The docs App needs read access to the private DB and Python repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
+The receiving workflow independently fetches source data. The docs App needs read access to the private DB, Python and Text-Fabric repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
 
 ## Source-owned sections
 
