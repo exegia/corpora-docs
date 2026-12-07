@@ -9,7 +9,7 @@ spec = json.loads(Path("docs/openapi.json").read_text())
 tree, = (site / "_fumapress/page-tree").glob("default.*.json")
 children = json.loads(tree.read_text())["data"]["children"]
 libraries = next(node for node in children if node["name"] == "Libraries")
-expected = ["API", "GraphQL", "CLI", "MCP", "Core", "Corpora DB"]
+expected = ["API", "GraphQL", "CLI", "MCP", "Core", "Data"]
 if [node["name"] for node in libraries["children"]] != expected:
     raise ValueError("Incomplete or reordered Libraries sidebar")
 
@@ -18,7 +18,7 @@ operations = [
     for op in item.values() if isinstance(op, dict) and "operationId" in op
 ]
 pages = ["api/" + op for op in operations]
-pages += ["backend", "db", "cli", "api/endpoints", "core/models", "graphql/explorer",
+pages += ["backend", "data", "cli", "api/endpoints", "core/models", "graphql/explorer",
           "mcp-tools", "content/corpora-auth", "contributing/multi-repo-docs"]
 for page in pages:
     if not (site / page / "index.html").is_file():

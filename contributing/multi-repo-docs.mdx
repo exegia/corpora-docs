@@ -11,7 +11,7 @@ Edit shared guides and navigation in `exegia/corpora-docs`. Runtime repositories
 | GraphQL and hosted MCP | Gateway SDL and tool definitions in the API release | Refresh the SDL and local explorer instructions. Verify the tools and host prompts on the intended MCP server. Label development-only capabilities. |
 | CLI and local MCP | Released CLI in `exegia/homebrew-corpora` | Run the released commands and update CLI help, installation, sidecar, and handoff examples. |
 | Core | Released models, generated bindings and validators in `exegia/corpora-core` | Run `python3 docs/scripts/refresh-core-reference.py /path/to/corpora-core <reviewed-revision>`. Commit the snapshot and verify model downloads. |
-| DB and Python | Reviewed DB migrations and published Python releases | Update public contracts, prerequisites and compatibility notes. Confirm deployment before describing a migration as live. |
+| Data and Python | Reviewed database migrations and published Python releases | Update public contracts, prerequisites and compatibility notes. Confirm deployment before describing a migration as live. |
 | Auth, UI, Text-Fabric and other libraries | Their release tags or registered source documentation | Review the appropriate guide or section mirror. Register a new release source in `sections/releases.json`. |
 
 ## From an upstream release to a docs PR
@@ -26,7 +26,7 @@ Source release workflows can notify the docs job as soon as a release is publish
 gh api --method POST repos/exegia/corpora-docs/dispatches -f event_type=docs-release
 ```
 
-The receiving workflow independently fetches source data. The docs App needs read access to the private DB, Python and Text-Fabric repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
+The receiving workflow independently fetches source data. The docs App needs read access to the private Data, Python and Text-Fabric repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
 
 ## Source-owned sections
 
