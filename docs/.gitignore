@@ -1,0 +1,21 @@
+.DS_Store
+/node_modules/
+
+.env
+.env.local
+dist
+.astro
+.vercel
+
+# Built from the pinned Core model snapshot.
+/content/core/models/
+/public/reference/models/
+
+# Rendered from tracked repository guides and section mirrors.
+/content/content/
+/public/content/
+/content/backend/*.mdx
+!/content/backend/index.mdx
+/content/project/
+/content/contributing/
+/content/quickstart.mdx

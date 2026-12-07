@@ -1,0 +1,6 @@
+# Historical examples: a literal YOUR_ANON_KEY placeholder and an abbreviated JWT header ending in an ellipsis.
+2231e7a14699acd00165b3b7a93c32d8d7f7438a:backend/api.mdx:curl-auth-header:35
+2231e7a14699acd00165b3b7a93c32d8d7f7438a:backend/api.mdx:curl-auth-header:39
+c6a7b647258f842da7fb1b6fb9ce2e24cee995d9:README.md:curl-auth-header:188
+c6a7b647258f842da7fb1b6fb9ce2e24cee995d9:README.md:curl-auth-header:192
+eb2444e935e5b81fc4533cb092b23c2d29febb28:content/corpora-auth/plugin/provider-setup.mdx:generic-api-key:75

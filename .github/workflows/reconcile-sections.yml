@@ -22,9 +22,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -64,10 +64,6 @@ jobs:
           done
           echo "✓ no orphaned content directories"
 
-      # Re-runs the mirror and fails if anything differs from what is committed.
-      # Catches a hand-edited docs.json, hand-edited content, or a source repo
-      # whose docs moved on without the mirror workflow having run since.
-      - name: Check the committed mirror matches its sources
-        env:
-          SOURCES_TOKEN: ${{ secrets.DOCS_SOURCES_TOKEN }}
-        run: python3 scripts/mirror_sections.py --check
+      # Committed mirrors are reproducible inputs. Upstream drift belongs in
+      # the daily refresh PR and must not invalidate an unrelated release.
+      - run: make validate-docs

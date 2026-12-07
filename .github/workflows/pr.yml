@@ -58,21 +58,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # `make ci` is a stdlib interpreter plus the one dependency the section
-      # scripts import, pinned exactly the way section-request.yml pins it.
-      # There is no lockfile to resolve against and nothing to compile.
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          python-version: "3.12"
-      - run: pip install --disable-pip-version-check pyyaml
-
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
       - run: make ci
-
-# There is no `package` job. The repo publishes a documentation site through
-
-# Mintlify's own build, not an artifact — the release PR's gates are the guard
-
-# and the check, and the deploy happens after the merge, outside Actions
 
   review:
     name: review
@@ -108,7 +99,7 @@ jobs:
 
       - name: Light AI review
         if: ${{ env.CLAUDE_TOKEN != '' }}
-        uses: anthropics/claude-code-action@bd4488507006939d8b3b7f098a2231b36e22f8c1 # v1
+        uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: "https://github.com/anthropics/claude-code.git"

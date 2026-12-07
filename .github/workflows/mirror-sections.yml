@@ -1,61 +1,80 @@
-# Pulls docs from every active source repo into content/<slug>/ and commits the
-# result. Mintlify builds from this repo alone and does not resolve submodules
-# (see PR #12), so mirrored content has to be committed here to reach the build.
-#
-# The commit itself is what publishes: Mintlify's GitHub App rebuilds on push.
-name: Mirror sections
+name: Review documentation updates
 
 on:
   repository_dispatch:
-    types: [docs-updated]   # sent by source repos on push — see docs for the snippet
-  push:
-    branches: [main]
-    paths:
-      - "sections/**"
-      - "scripts/mirror_sections.py"
+    types: [docs-updated, docs-release]
   schedule:
-    # Safety net for sources that never wired up the dispatch, so a section is
-    # at most a day stale rather than stale forever.
     - cron: "0 6 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["sections/*.yml", "scripts/mirror_sections.py"]
+
+permissions:
+  contents: read
 
 concurrency:
-  group: mirror-sections
+  group: review-docs-inputs
   cancel-in-progress: false
 
 jobs:
-  mirror:
-    name: Mirror active sections
+  review-updates:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        id: docs
         with:
-          python-version: "3.12"
-
-      - run: pip install pyyaml
-
-      - name: Mirror
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.docs.outputs.token }}
+      - name: Select the current docs release
+        id: release
         env:
-          # Only needed for private source repos. Omit for an all-public roster.
-          SOURCES_TOKEN: ${{ secrets.DOCS_SOURCES_TOKEN }}
-        run: python3 scripts/mirror_sections.py
-
-      - name: Commit if changed
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- content docs.json; then
-            echo "No changes — all sections already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content docs.json
-          trigger="${{ github.event_name }}"
-          source="${{ github.event.client_payload.repo || 'all sections' }}"
-          git commit -m "docs: mirror sections (${trigger}: ${source})"
-          git push
-          echo "Pushed — Mintlify will rebuild from this commit."
+          base=$(git for-each-ref --sort=-v:refname --format='%(refname:strip=3)' 'refs/remotes/origin/release/v*' | head -1)
+          test -n "$base"
+          prefix="docs/refresh-${base#release/}-"
+          branch="${prefix}${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          pending=$(gh pr list --base "$base" --limit 1000 --json headRefName | jq --arg prefix "$prefix" '[.[] | select(.headRefName | startswith($prefix))] | length')
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          if [ "$pending" = 0 ]; then git switch --create "$branch" "origin/$base"; fi
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        if: steps.release.outputs.pending == '0'
+        id: sources
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          owner: exegia
+          repositories: corpora-db,corpora-py,corpora-auth
+          permission-contents: read
+      - name: Refresh from source releases and production
+        if: steps.release.outputs.pending == '0'
+        env:
+          GH_TOKEN: ${{ steps.sources.outputs.token }}
+          SOURCES_TOKEN: ${{ steps.sources.outputs.token }}
+        run: |
+          python3 -m pip install --disable-pip-version-check PyYAML==6.0.3
+          python3 scripts/release-inputs.py
+          python3 scripts/mirror_sections.py
+      - name: Open a draft review for changed inputs
+        if: steps.release.outputs.pending == '0'
+        env:
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
+          BASE: ${{ steps.release.outputs.base }}
+          BRANCH: ${{ steps.release.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git add sections/releases.json docs/openapi.json content docs.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'corpora-automation[bot]'
+          git config user.email 'corpora-automation[bot]@users.noreply.github.com'
+          git commit -m '📝 Refresh documentation inputs'
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --draft --base "$BASE" --head "$BRANCH" --title 'docs: review upstream releases and production contracts' --body-file .github/docs-update.md
