@@ -7,6 +7,7 @@ import vercel from "@astrojs/vercel";
 export default defineConfig({
   site: "https://docs.exegia.co",
   adapter: vercel(),
+  redirects: { "/db": { status: 308, destination: "/data" } },
   markdown: { syntaxHighlight: false },
   integrations: [
     press({

@@ -7,6 +7,6 @@
     "cli",
     "mcp-tools",
     "core",
-    "db"
+    "data"
   ]
 }
