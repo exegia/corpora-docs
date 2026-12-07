@@ -278,11 +278,12 @@ def main() -> int:
     generated: list[dict] = []
     failed = False
 
-    if CONTENT_DIR.exists():
-        shutil.rmtree(CONTENT_DIR)
+    # Only registered active sections are replaced. Preserve historical snapshots.
 
     for section in active:
         slug = section["slug"]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+            raise SectionError(f"Invalid section slug: {slug!r}")
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 clone(section["repo"], section.get("branch", "main"), Path(tmp))

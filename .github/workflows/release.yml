@@ -1,43 +1,3 @@
-# A release PR landed on main: tag it, then open the next release branch
-
-#
-
-# Nothing is re-tested here — the exact tree being released already passed
-
-# `check` and `package` on the release PR
-
-#
-
-# There is no deploy job. Both Vercel projects (the API at the repo root and
-
-# the web example under example/) are wired to Vercel's Git integration, which
-
-# already deploys a preview for every release-branch push and production for
-
-# the trunk. A CLI deploy here would double-fire on every commit, and
-
-# `--prebuilt` is not viable for the Python runtime anyway — Vercel's build
-
-# image is what supplies uv
-
-#
-
-# Everything downstream hangs off the tag `make tag-release` pushes
-
-# publish.yml sends the wheel to PyPI and build-sidecar.yml builds the signed
-
-# per-platform bundles. Both are `push: tags: v*` workflows, and events raised
-
-# by GITHUB_TOKEN do not start workflow runs — so the tag MUST be created with
-
-# the automation App's token or both go silently dead
-
-#
-
-# The dispatch is the bootstrap: it opens a release branch without a preceding
-
-# release, which is how the first one (and any manual re-cut) gets created
-
 name: Release
 
 on:
@@ -117,8 +77,6 @@ jobs:
           fetch-tags: true
           token: ${{ steps.app-token.outputs.token }}
 
-      # `make release-branch` re-locks: uv.lock pins the workspace versions.
-      - uses: ./.github/actions/setup
 
       - name: Open the next release branch
         env:

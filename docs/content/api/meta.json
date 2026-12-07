@@ -1,0 +1,13 @@
+{
+  "title": "API",
+  "pages": [
+    "getting-started",
+    "authentication",
+    "testing",
+    "endpoints",
+    "openapi",
+    "corpus-workflow",
+    "browser-selection",
+    "architecture"
+  ]
+}

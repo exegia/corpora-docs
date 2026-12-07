@@ -49,11 +49,21 @@ help: ## Show this help message.
 	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 # ── checks ────────────────────────────────────────────────────────────────────
-# Deliberately offline. A `mint broken-links` or any npx-shaped check would make
-# the required status on every PR depend on a registry and a remote build; the
-# same navigation errors are detectable from the tree alone.
+.PHONY: doctor setup fmt
 
-ci: validate-docs ## Everything CI runs on a pull request.
+doctor: ## Check the documentation build tools.
+	@node --version && npm --version && python3 --version
+
+setup: ## Install the locked site dependencies.
+	npm ci --prefix docs
+
+fmt: ## Check the patch for whitespace errors.
+	git diff --check
+
+ci: setup validate-docs ## Typecheck, build and verify the hosted documentation.
+	npm run --prefix docs types:check
+	npm run --prefix docs build
+	python3 scripts/check_site.py docs/dist
 
 validate-docs: ## Check docs.json parses and every page it lists exists.
 	@python3 $(SCRIPTS)/validate_docs.py

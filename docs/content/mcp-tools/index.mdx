@@ -1,0 +1,63 @@
+---
+title: MCP
+description: Connect an MCP client to documentation search, source checks, or your private Doc4CF reports.
+---
+
+## Connect a client
+
+Use an MCP client that supports **Streamable HTTP**. Add a remote server in its settings, choose a URL below, then reconnect and list its tools. The hosted servers need no local Corpora installation.
+
+<Tabs items={["Docs search", "Source checks", "Private reports"]}>
+<Tab value="Docs search">
+
+**URL** `https://docs.exegia.co/mcp`
+
+**Credential** None.
+
+Use `list_pages` to browse the guides, `search` to find a topic, or `get_page` to read a result. Try asking your client to find the CLI installation guide.
+
+</Tab>
+<Tab value="Source checks">
+
+**URL** `https://api.exegia.co/v1/mcp/`
+
+**Credential** Supply the hosted service token through your trusted client's secret settings as an `Authorization: Bearer` header.
+
+Select `check_xml_structure` and try these tool arguments:
+
+```json
+{"text":"<p>In the gap and out.</p>","source_id":"example.xml"}
+```
+
+Inspect the source hash and diagnostics. Conversion uploads use the [REST operations](/api/endpoints#checks-and-conversion) to return binary ZIP bundles.
+
+</Tab>
+<Tab value="Private reports">
+
+**URL** `https://api.exegia.co/v1/doc4cf/mcp/`
+
+**Credential** Send an [active user access token](/api/authentication#user-access-token) as a bearer header.
+
+Call `create_corpus_report` with the following argument shape. Replace the placeholder with the base64 bytes of your TF ZIP.
+
+```json
+{"request":{"operation":"inventory","archive_base64":"<base64 ZIP>"}}
+```
+
+Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
+
+</Tab>
+</Tabs>
+
+<span id="source-check-tools"></span>
+<span id="private-doc4cf-reports"></span>
+
+[Browse tools and examples](/mcp-tools/tools) · [Run a test call](/mcp-tools/testing)
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Only search tools appear | The client is connected to the docs server. Choose the source checks or reports URL, then refresh its tool list. |
+| HTTP 401 | Verify the bearer type for that server. For private reports, sign in again if the session ended. |
+| A check or report returns 503 | Confirm the required Core tool, storage, and reports migration are configured for the deployment. [API debugging](/api/testing#understand-an-error) |

@@ -1,0 +1,117 @@
+@import "@fumapress/astro/css/default.css";
+@import "fumadocs-openapi/css/preset.css";
+@import "@fumapress/ai/css/preset.css";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+
+/* Corpora UI's web typography, neutral surfaces, and indigo action palette. */
+:root {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --guide-heading: "Figtree Variable", var(--font-sans);
+  --guide-radius: 14px;
+  --color-fd-background: oklch(1 0 0);
+  --color-fd-foreground: oklch(.145 0 0);
+  --color-fd-card: var(--color-fd-background);
+  --color-fd-muted: oklch(.97 0 0);
+  --color-fd-muted-foreground: oklch(.48 0 0);
+  --color-fd-border: oklch(.90 0 0);
+  --color-fd-secondary: var(--color-fd-muted);
+  --color-fd-primary: oklch(.457 .24 277.023);
+  --color-fd-primary-foreground: oklch(.985 0 0);
+  --color-fd-ring: var(--color-fd-primary);
+  --guide-yellow: #e8b124;
+}
+.dark {
+  --color-fd-background: oklch(.145 0 0);
+  --color-fd-foreground: oklch(.985 0 0);
+  --color-fd-card: oklch(.205 0 0);
+  --color-fd-muted: oklch(.269 0 0);
+  --color-fd-muted-foreground: oklch(.76 0 0);
+  --color-fd-border: oklch(1 0 0 / .15);
+  --color-fd-primary: oklch(.81 .105 277);
+  --color-fd-primary-foreground: oklch(.2 .09 277);
+  --color-fd-ring: var(--color-fd-primary);
+}
+body { font-family: var(--font-sans); }
+article :is(h1, h2, h3), [data-card] h3 { font-family: var(--guide-heading); }
+article h1 { letter-spacing: -.04em; line-height: 1.1; }
+article h2 { letter-spacing: -.025em; }
+article :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 2px;
+}
+.guide-routes a[data-card] {
+  position: relative;
+  padding: 1.25rem 2.5rem 1.25rem 1.25rem;
+  border-radius: var(--guide-radius);
+}
+.guide-routes a[data-card] h3 { font-size: 1.2rem; font-weight: 650; }
+.guide-routes a[data-card]::after {
+  content: "↗" / "";
+  position: absolute;
+  inset: 1.2rem 1.2rem auto auto;
+  color: var(--color-fd-primary);
+}
+.guide-routes a[data-card]:first-child {
+  border-color: color-mix(in oklab, var(--guide-yellow) 60%, var(--color-fd-border));
+  background: color-mix(in oklab, var(--guide-yellow) 12%, var(--color-fd-card));
+}
+.guide-routes a[data-card]:hover { border-color: var(--color-fd-primary); }
+.corpus-specimen {
+  border-inline-start: 4px solid var(--guide-yellow);
+  border-radius: 0 var(--guide-radius) var(--guide-radius) 0;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  background: var(--color-fd-muted);
+}
+.specimen-file { font: 600 .875rem var(--font-mono); }
+.corpus-specimen [role="tabpanel"] { min-height: 9rem; }
+@media (max-width: 767px) {
+  .guide-routes { grid-template-columns: minmax(0,1fr); }
+  .corpus-specimen { padding-inline: .875rem; }
+}
+
+.guide-start { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 1.5rem; }
+.guide-start > section { min-width: 0; }
+.guide-start h2 { margin-top: .5rem; }
+.guide-start .guide-routes { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+.guide-start .guide-routes a[data-card] { padding-block: .85rem; }
+.passage-words { display: flex; flex-wrap: wrap; gap: .375rem; margin-block: 1rem; }
+.passage-words button {
+  padding: .25rem .55rem;
+  min-height: 2.75rem;
+  border-radius: .5rem;
+  border: 1px solid var(--color-fd-border);
+  background: var(--color-fd-card);
+  font: 600 1.25rem/1.2 var(--guide-heading);
+  cursor: pointer;
+}
+.passage-words button[aria-pressed="true"] { background: var(--guide-yellow); color: #171717; border-color: #99720c; }
+.passage-words button:hover { border-color: var(--color-fd-primary); }
+.passage-inspector output { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; font-size: .875rem; }
+@media (max-width: 767px) { .guide-start { grid-template-columns: minmax(0,1fr); } }
+@container (max-width: 42rem) { .guide-start { grid-template-columns: minmax(0,1fr); } }
+
+.corpora-brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-fd-foreground); font: 500 1.25rem/1.25 Georgia, serif; letter-spacing: -.025em; }
+.corpora-brand b { border-radius: .25rem; padding: .0625rem .25rem; background: var(--color-fd-foreground); color: var(--color-fd-background); font: 700 .75rem/1.15 var(--font-sans); letter-spacing: normal; }
+article figure.shiki pre, article figure.shiki pre code, article figure.shiki .line { line-height: 1.8; }
+
+.resource-file { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .75rem 1rem; margin-block: .75rem; border: 1px solid var(--color-fd-border); border-radius: .65rem; }
+.resource-file strong { margin-inline-end: auto; }
+.resource-file button { cursor: pointer; background: var(--color-fd-muted); padding: .3rem .7rem; border-radius: .4rem; }
+.resource-file [role=status]:empty { display: none; }
+
+.schema-explorer { display: grid; gap: .6rem; padding: 1rem; border: 1px solid var(--color-fd-border); background: var(--color-fd-card); border-radius: .75rem; }
+.schema-explorer label { font-weight: 600; }
+.schema-explorer :is(select,textarea) { background: var(--color-fd-background); border: 1px solid var(--color-fd-border); border-radius: .4rem; padding: .5rem; color: inherit; }
+.schema-explorer textarea, .schema-explorer pre { font: .9rem/1.8 var(--font-mono); }
+.schema-explorer pre { max-height: 22rem; overflow: auto; margin: 0; padding: .75rem; }
+.schema-explorer button { justify-self: start; cursor: pointer; padding: .4rem .8rem; border-radius: .4rem; color: var(--color-fd-primary-foreground); background: var(--color-fd-primary); }
+
+.catalog-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+.catalog-controls > div { display: grid; gap: .3rem; flex: 1 1 12rem; }
+.catalog-controls label { font-weight: 600; }
+.catalog-controls :is(input,select) { min-width: 0; border: 1px solid var(--color-fd-border); border-radius: .5rem; background: var(--color-fd-card); padding: .5rem .75rem; color: inherit; }
+.model-catalog ul { margin: 0 0 1rem; padding: 0; max-height: 30rem; overflow: auto; list-style: none; border-block: 1px solid var(--color-fd-border); }
+.model-catalog li { display: grid; grid-template-columns: minmax(9rem, 1fr) 2fr; align-items: baseline; gap: .75rem; margin: 0; padding: .65rem .25rem; border-bottom: 1px solid var(--color-fd-border); }
+.model-catalog li span { color: var(--color-fd-muted-foreground); font-size: .9rem; }
+@media (max-width: 600px) { .model-catalog li { grid-template-columns: 1fr; gap: .125rem; } }

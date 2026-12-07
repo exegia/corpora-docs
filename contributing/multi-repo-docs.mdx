@@ -1,208 +1,35 @@
 ---
-title: "Multi-repo docs strategy"
-description: "How content from separate exegia repositories is aggregated into this Mintlify site."
-icon: "git-branch"
+title: Updating documentation
+description: Publish changes to the library guides, deployed API reference and mirrored sections.
 ---
 
-This page is the authoritative reference for anyone setting up docs in a new exegia repo.
+Edit shared guides and navigation in `exegia/corpora-docs`. Runtime repositories own their code, migrations, release notes and schemas. A change to this site ships through the docs repository's release PR.
 
-<Note>
-This supersedes the git-submodule approach from [issue #3](https://github.com/exegia/corpora-docs/issues/3) / [PR #5](https://github.com/exegia/corpora-docs/pull/5), which **does not work** — see [Why not submodules](#why-not-submodules). Direction history is recorded in [issue #9](https://github.com/exegia/corpora-docs/issues/9).
-</Note>
+| Change | Source of truth | Update here |
+| --- | --- | --- |
+| Hosted HTTP API | Deployed [OpenAPI](https://api.exegia.co/v1/openapi.json) | Review `docs/openapi.json`, examples, endpoint index and auth requirements. Keep published operation URLs. |
+| GraphQL and hosted MCP | Gateway SDL and tool definitions in the API release | Refresh the SDL and local explorer instructions. Verify the tools and host prompts on the intended MCP server. Label development-only capabilities. |
+| CLI and local MCP | Released CLI in `exegia/homebrew-corpora` | Run the released commands and update CLI help, installation, sidecar, and handoff examples. |
+| Core | Released models, generated bindings and validators in `exegia/corpora-core` | Run `python3 docs/scripts/refresh-core-reference.py /path/to/corpora-core <reviewed-revision>`. Commit the snapshot and verify model downloads. |
+| DB and Python | Reviewed DB migrations and published Python releases | Update public contracts, prerequisites and compatibility notes. Confirm deployment before describing a migration as live. |
+| Auth, UI, Text-Fabric and other libraries | Their release tags or registered source documentation | Review the appropriate guide or section mirror. Register a new release source in `sections/releases.json`. |
 
-## Chosen approach
+## From an upstream release to a docs PR
 
-**One Mintlify project. A CI job mirrors each source repo's `docs/` into this repository and merges its navigation.**
+1. The [documentation update workflow](https://github.com/exegia/corpora-docs/actions/workflows/mirror-sections.yml) checks stable GitHub releases, active section mirrors and the live API contract daily at 06:00 UTC. It also accepts manual runs, the existing `docs-updated` dispatch and `docs-release`.
+2. Changed inputs open a draft PR against the current docs release. Read the changes since the previous tag. Edit affected prose and examples or explain why a release needs no guide changes. A pending refresh PR keeps its edits until review concludes. The next run picks up subsequent changes.
+3. Mark the PR ready, verify its Vercel preview, then merge it into the docs release. Merging the release PR to `main` publishes the site. Check the public guide, its sidebar entry and any changed downloads.
 
-Each exegia repository that wants a section on the org docs site:
+Source release workflows can notify the docs job as soon as a release is published. Reuse the organization automation App to mint a token scoped to `exegia/corpora-docs` with contents write access. The sender only needs to dispatch the event:
 
-1. Maintains its own `docs/` directory with `.mdx` files and a `docs.json` containing a `navigation` block. This doubles as its standalone preview config.
-2. Files a _section request_ by opening a PR that adds `sections/<slug>.yml` here (see [Filing a section request](#filing-a-section-request)).
-3. Adds a small workflow that pings this repo when its docs change (see [Wiring up the source repo](#wiring-up-the-source-repo)).
-
-From then on it is automatic. The [Mirror sections](https://github.com/exegia/corpora-docs/blob/main/.github/workflows/mirror-sections.yml) workflow clones each active source, copies its docs into `content/<slug>/`, regenerates that section's navigation in `docs.json`, and commits. Mintlify's GitHub App sees the commit and rebuilds.
-
-### Why this approach
-
-| Option | Verdict |
-|--------|---------|
-| CI content mirroring (this approach) | ✅ Works on the current plan. Source repos own their content and navigation. Sync state is visible in git rather than in a dashboard. |
-| Git submodules + hand-merged nav | ❌ **Does not work.** Mintlify never checks out the submodule content — [verified](https://github.com/exegia/corpora-docs/pull/12). |
-| Mintlify native multi-repo sources | ❌ Correct solution, but [Enterprise-gated](https://www.mintlify.com/docs/deploy/multi-repo#requirements). Revisit if we ever upgrade. |
-| Separate Mintlify projects linked by anchors | ❌ Fragments the URL structure; deep links between sections are fragile. |
-
-### Why not submodules
-
-The original strategy added each source repo as a git submodule at `content/<slug>/`. Mintlify's builder clones this repository **without** `--recurse-submodules`, so those directories are empty at build time.
-
-The failure is silent: `docs.json` is processed normally, so the navigation entries render and appear in the sidebar — every one of them leading to a 404. No build error, no dashboard warning. Confirmed empirically in [PR #12](https://github.com/exegia/corpora-docs/pull/12) against a real preview deployment.
-
-Mirroring exists because Mintlify only ever sees one repository. It is also what [Mintlify's own documentation recommends](https://www.mintlify.com/docs/api-playground/sdk-reference-setup#sdk-in-a-separate-repository) for content that lives in another repo.
-
-## Repository layout
-
-```text
-corpora-docs/                  ← this repo (exegia/corpora-docs)
-├── docs.json                  # site config + own nav + generated section nav
-├── sections/                  # registry of section requests
-│   └── <slug>.yml
-├── content/                   # generated — never edit by hand
-│   └── <slug>/                # mirrored from exegia/<repo> docs/
-├── scripts/
-│   └── mirror_sections.py     # the mirror itself
-├── index.mdx
-├── quickstart.mdx
-├── project/                   # platform docs (owned by this repo)
-├── backend/
-└── contributing/
+```sh
+gh api --method POST repos/exegia/corpora-docs/dispatches -f event_type=docs-release
 ```
 
-<Warning>
-Everything under `content/` is generated. Edits there are reverted on the next mirror run, and CI fails the PR that made them. Fix the source repo instead.
-</Warning>
+The receiving workflow independently fetches source data. The docs App needs read access to the private DB and Python repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
 
-## Filing a section request
+## Source-owned sections
 
-Open a PR against this repository adding `sections/<slug>.yml`:
+An active YAML manifest in `sections/` identifies the repository, branch, source docs directory and public label. The mirror reads the source's Mintlify navigation, copies the referenced pages and assets to `content/<slug>/`, and updates the root `docs.json`. The site builds the committed pages at `/content/<slug>`. Keep new requests pending until the section is ready. The Context-Fabric snapshot stays available under its original directory.
 
-```yaml
-# sections/corpora-auth.yml
-slug: corpora-auth        # also the URL segment: /content/corpora-auth/...
-repo: exegia/corpora-auth
-branch: main              # branch to mirror from
-docs_path: docs           # directory in the source repo holding docs.json
-label: "Auth"             # top-level sidebar group name — must be unique
-icon: lock
-status: pending           # pending | active | archived
-requested_by: "@author"
-requested_at: "YYYY-MM-DD"
-```
-
-### Acceptance gate
-
-A request is accepted once the source repo has, at `docs_path`:
-
-- a valid `docs.json` with a `navigation` block (either `tabs` or `groups`), and
-- at least one `.mdx` page.
-
-There is no navigation review step — the source repo owns its own structure.
-
-## Activating a section
-
-<Steps>
-  <Step title="Set status to active">
-    Change `status: pending` to `status: active` in `sections/<slug>.yml` and merge.
-  </Step>
-  <Step title="Let the mirror run">
-    Merging to `main` triggers **Mirror sections**. It clones the source, populates `content/<slug>/`, regenerates the navigation, and commits. Run it manually from the Actions tab if you don't want to wait.
-  </Step>
-  <Step title="Wire up the source repo">
-    Add the dispatch workflow below so future changes propagate on their own.
-  </Step>
-</Steps>
-
-No dashboard step, and nothing to grant Mintlify access to — it only ever reads this repository.
-
-## Wiring up the source repo
-
-Without this, a source repo's changes only reach the site on the nightly run.
-
-```yaml
-# <source repo>/.github/workflows/notify-docs.yml
-name: Notify docs site
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - "docs/**"
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  dispatch:
-    name: Trigger docs mirror
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/create-github-app-token@v3
-        id: app-token
-        continue-on-error: true
-        with:
-          app-id: ${{ secrets.AUTOMATION_APP_ID }}
-          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: corpora-docs
-
-      - name: Dispatch to corpora-docs
-        if: steps.app-token.outputs.token != ''
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          gh api repos/exegia/corpora-docs/dispatches \
-            -f event_type=docs-updated \
-            -F client_payload[repo]="${{ github.repository }}" \
-            -F client_payload[sha]="${{ github.sha }}"
-          echo "Dispatched — corpora-docs will re-mirror and redeploy."
-
-      - name: Warn when the token could not be minted
-        if: steps.app-token.outputs.token == ''
-        run: |
-          echo "::warning::Could not mint a token for exegia/corpora-docs. Check that the \
-          automation App is installed there with contents:write. The docs site will pick \
-          this change up on its nightly mirror instead."
-```
-
-### Authentication
-
-The dispatch authenticates with a **short-lived token minted from the org automation App**, not a personal access token. `AUTOMATION_APP_ID` and `AUTOMATION_APP_PRIVATE_KEY` are org secrets with `visibility=all`, so every exegia repo can already read them — a new source repo needs **no secret provisioned at all**.
-
-`owner` + `repositories` scope the token to `corpora-docs` alone, and it expires within the hour. Nothing long-lived exists for this, so there is nothing to rotate.
-
-The App must have access to `exegia/corpora-docs` with `contents: write`, which is what the `dispatches` endpoint requires.
-
-<Note>
-`continue-on-error` on the minting step is not optional boilerplate. If the App lacks access to `corpora-docs`, minting fails — and without it that would put a red X on **every** push to `docs/`, which reads as "this repo's CI is broken" rather than "one optimisation isn't wired up yet". Warning instead means the workflow can merge before access is granted and starts working the moment it is. The nightly mirror covers the gap either way.
-</Note>
-
-Live reference implementation: [`corpora-auth/.github/workflows/notify-docs.yml`](https://github.com/exegia/corpora-auth/blob/main/.github/workflows/notify-docs.yml).
-
-## How links work
-
-The mirror rewrites **root-relative links that point at pages within the same section**. A source page linking to `/quickstart` means *its* quickstart; left alone it would land on this site's `/quickstart`. The mirror rewrites it to `/content/<slug>/quickstart`.
-
-Links to anything else — external URLs, or hub pages — are left untouched.
-
-To link **into** a section from elsewhere, use the full mirrored path:
-
-```mdx
-See the [auth quickstart](/content/corpora-auth/quickstart).
-```
-
-## Sections registry
-
-| Status | Meaning |
-|--------|---------|
-| `pending` | Request filed; not yet mirrored. |
-| `active` | Mirrored into `content/<slug>/` and present in the navigation. |
-| `archived` | No longer mirrored. Its `content/<slug>/` directory must be deleted in the same PR that archives it — CI fails on a content directory with no matching section file. |
-
-## What CI checks
-
-[Reconcile sections](https://github.com/exegia/corpora-docs/blob/main/.github/workflows/reconcile-sections.yml) runs on any PR touching `sections/`, `content/`, `docs.json`, or the mirror script, and fails if:
-
-- an `active` section has no `content/<slug>/` directory,
-- a `content/<slug>/` directory has no matching `sections/<slug>.yml`,
-- re-running the mirror produces anything different from what is committed — which covers hand-edited `content/`, a hand-edited `docs.json` navigation, and a source repo whose docs have moved on.
-
-The mirror also emits a warning for any mirrored page the source's own navigation never references. Those pages deploy and are reachable by URL but appear in no sidebar, which is nearly always an oversight in the source repo.
-
-## Known limits
-
-- **Staleness window.** A source repo without the dispatch workflow is up to 24 hours stale. With it, propagation takes about a minute.
-- **`label` must be unique** across sections — it is the top-level sidebar group name, and the mirror matches on it when regenerating.
-- **Mirrored pages live under `/content/<slug>/`.** Prettier URLs would need Mintlify's native multi-repo feature (Enterprise) or a redirect layer.
-- **Private source repos** need `DOCS_SOURCES_TOKEN` set on this repo with read access to them. Public sources need no token.
-- **Only pages the source navigation references are mirrored.** A `docs/` directory frequently holds Markdown that isn't documentation — agent `SKILL.md` files, notes, templates — and that content routinely breaks MDX parsing. If a page is missing from the site, check that the source's `docs.json` lists it.
-- **The drift check clones sources live**, so a PR touching only `docs.json` can fail because an unrelated source repo moved on since the last mirror run. Re-run the Mirror sections workflow and rebase.
+The main sidebar and stable URLs live in `docs/content/**/meta.json` and `docs/press.config.tsx`. Root `docs.json` indexes the existing repository guides and source mirrors.
