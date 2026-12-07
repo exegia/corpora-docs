@@ -24,7 +24,7 @@
     "@upstash/ratelimit": "^2.2.1",
     "@upstash/redis": "^1.41.0",
     "astro": "^7.4.7",
-    "fumadocs-core": "16.18.3",
+    "fumadocs-core": "16.19.10",
     "fumadocs-openapi": "12.6.2",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.18.3",
     "graphql": "16.15.0",
