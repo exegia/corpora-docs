@@ -1,0 +1,1 @@
+pub type CorpusId = String;

@@ -1,0 +1,326 @@
+# Corpora Docs
+
+- [Get started](https://docs.exegia.co/): Convert source documents, check a corpus, and read its text locally or over HTTP.
+- [Install](https://docs.exegia.co/install): Choose an interface and verify your setup.
+- [Dev](https://docs.exegia.co/dev): Find the owning repository and follow a change through release.
+- Support
+  - [Support](https://docs.exegia.co/support): Reproduce a failure, run QA, or give an agent the right instructions.
+  - [Testing](https://docs.exegia.co/api/testing)
+  - [QA and cleanup](https://docs.exegia.co/core/qa-testing)
+  - [Agents and skills](https://docs.exegia.co/support/agents): Give an agent the Core team's guidance for working with Text-Fabric datasets.
+- Backend project brief
+  - [Backend project brief](https://docs.exegia.co/backend): Where conversion runs, who records job progress, and how Corpora stores a corpus.
+  - [API Reference](https://docs.exegia.co/backend/api): Upload, convert, and query corpora over REST
+  - [Architecture](https://docs.exegia.co/backend/architecture): How the Supabase-powered backend converts, stores, and serves corpora
+  - [Common Commands](https://docs.exegia.co/backend/commands): Deno tasks and Supabase CLI commands for everyday development
+  - [Database Schema](https://docs.exegia.co/backend/database): The corpora table and how to query it
+  - [Deployment](https://docs.exegia.co/backend/deployment): Database migration ownership and edge function deployment
+- Libraries
+  - API
+    - [API](https://docs.exegia.co/api): Make a public request, choose a credential, and inspect the contract for your next operation.
+    - [Get started in two minutes](https://docs.exegia.co/api/getting-started): Make a safe request before setting up authentication
+    - [Authentication](https://docs.exegia.co/api/authentication): Know when no token, a user token, or a service token is needed
+    - [Testing](https://docs.exegia.co/api/testing): Start with safe requests, then use isolated test data
+    - Endpoints
+      - [Endpoints](https://docs.exegia.co/api/endpoints): Find every operation and its complete request and response schemas
+      - Ai
+        - [List Ai Changes](https://docs.exegia.co/api/list_ai_changes_v1_ai_changes_get)
+        - [Undo Ai Change](https://docs.exegia.co/api/undo_ai_change_v1_ai_changes__change_id__undo_post)
+        - [Ai Chat](https://docs.exegia.co/api/ai_chat_v1_ai_chat_post): Describe the legacy streaming contract without starting a model request.
+        - [Confirm Ai Change](https://docs.exegia.co/api/confirm_ai_change_v1_ai_confirmations_post)
+        - [Preview Ai Change](https://docs.exegia.co/api/preview_ai_change_v1_ai_confirmations_preview_post)
+        - [List Working Drafts](https://docs.exegia.co/api/list_working_drafts_v1_ai_drafts_get)
+        - [Create Working Draft](https://docs.exegia.co/api/create_working_draft_v1_ai_drafts_post)
+        - [Get Working Draft](https://docs.exegia.co/api/get_working_draft_v1_ai_drafts__draft_id__get)
+        - [Download Working Draft](https://docs.exegia.co/api/download_working_draft_v1_ai_drafts__draft_id__archive_get)
+        - [Get Working Draft Content](https://docs.exegia.co/api/get_working_draft_content_v1_ai_drafts__draft_id__content_get): Read a page of passages with Text-Fabric node IDs from the owned draft revision.
+        - [Read a working draft index](https://docs.exegia.co/api/get_working_draft_index_v1_ai_drafts__draft_id__index_get): Return draft metadata and the revision's table of contents, sections and node-type counts.
+        - [Read a working draft manifest](https://docs.exegia.co/api/get_working_draft_manifest_v1_ai_drafts__draft_id__manifest_get): Return the owner's draft metadata and the manifest from its verified archive revision.
+        - [Get Working Draft Node](https://docs.exegia.co/api/get_working_draft_node_v1_ai_drafts__draft_id__nodes__node__get): Read one Text-Fabric node from the owned draft revision.
+        - [Browse a working draft's sections](https://docs.exegia.co/api/get_working_draft_sections_v1_ai_drafts__draft_id__sections_get): List top-level sections or the children of a section reference in this draft revision.
+        - [Read a working draft's version history](https://docs.exegia.co/api/get_working_draft_versions_v1_ai_drafts__draft_id__versions_get): Return the draft metadata and version history from the same archive revision.
+        - [Ai Providers](https://docs.exegia.co/api/ai_providers_v1_ai_providers_get)
+        - [Apply Ai Suggestion](https://docs.exegia.co/api/apply_ai_suggestion_v1_ai_suggestions__suggestion_id__apply_post)
+        - [Reject Ai Suggestion](https://docs.exegia.co/api/reject_ai_suggestion_v1_ai_suggestions__suggestion_id__reject_post)
+        - [List Ai Threads](https://docs.exegia.co/api/list_ai_threads_v1_ai_threads_get)
+        - [Create Ai Thread](https://docs.exegia.co/api/create_ai_thread_v1_ai_threads_post)
+        - [Get Ai Thread](https://docs.exegia.co/api/get_ai_thread_v1_ai_threads__thread_id__get)
+        - [List Ai Messages](https://docs.exegia.co/api/list_ai_messages_v1_ai_threads__thread_id__messages_get)
+        - [Create Ai Message](https://docs.exegia.co/api/create_ai_message_v1_ai_threads__thread_id__messages_post)
+        - [Fork Ai Thread](https://docs.exegia.co/api/fork_ai_thread_v1_ai_threads__thread_id__sections_post)
+        - [List Ai Suggestions](https://docs.exegia.co/api/list_ai_suggestions_v1_ai_threads__thread_id__suggestions_get)
+        - [Ai Validate](https://docs.exegia.co/api/ai_validate_v1_ai_validate_post): Validate a scope in an authorized corpus or a validated conversion.
+      - Identity
+        - [Verified user identity](https://docs.exegia.co/api/user_identity_v1_auth_me_get): Return the subject of a verified Supabase user access token.
+      - Service
+        - [Deployment capabilities](https://docs.exegia.co/api/capabilities_v1_capabilities_get): Report whether a dedicated Hub write credential is configured.
+        - [Service health](https://docs.exegia.co/api/health_v1_health_get)
+      - Checks
+        - [Check spelling](https://docs.exegia.co/api/check_spelling_v1_checks_spelling_post): Dictionary-backed findings for a decoded text segment. Suggestions never change source text.
+        - [Check XML structure](https://docs.exegia.co/api/check_structure_v1_checks_structure_post): Strict, namespace-aware XML check. Reports source-bound diagnostics; no edits are applied.
+        - [Check TEI metadata](https://docs.exegia.co/api/check_tei_metadata_v1_checks_tei_metadata_post): Validate bounded TEI date and primary identifier policy against an exact source.
+        - [Check a Text-Fabric ZIP bundle](https://docs.exegia.co/api/check_text_fabric_v1_checks_text_fabric_post): Upload a ZIP containing one TF root with otype.tf. Checks core WARP node typing, slot containment, required files, and archive safety. This static preflight does not run Text-Fabric or Context-Fabric and does not prove source fidelity. Maximum upload: 3 MB; maximum unpacked size: 64 MB.
+      - Conversions
+        - [Convert EPUB to Text-Fabric](https://docs.exegia.co/api/convert_epub_v1_conversions_epub_to_tf_post): Upload one unencrypted, reflowable EPUB. An optional audited repair pass revalidates the source before export. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+        - [Convert PDF to TEI and Text-Fabric](https://docs.exegia.co/api/convert_pdf_v1_conversions_pdf_to_tf_post): Upload a PDF of at most 10 pages. OCR and source comparison gate TF export at a score above 95%. A gated result is still a ZIP containing the report. The score is OCR evidence, not transcription accuracy. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+        - [Convert TEI to Text-Fabric](https://docs.exegia.co/api/convert_tei_v1_conversions_tei_to_tf_post): Upload one TEI XML file. The ZIP retains the source bytes, TF features, manifest and checksums. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+      - Corpora
+        - [List Corpora](https://docs.exegia.co/api/list_corpora_v1_corpora_get): List your corpus summaries; a server-configured superadmin may select another owner.
+        - [Create a private corpus repository](https://docs.exegia.co/api/post_corpus_v1_corpora_post): Supply a stable corpus UUID and title. Creation reserves owner-bound metadata and provisions one private repository. Repeat the same request to retrieve its durable state without another repository creation. Changed input conflicts. An accepted creation may finish after logout; new requests require a live session. Repository creation does not upload corpus content or make the corpus public. Disabled unless the server enables corpus creation.
+        - [Shared Corpora](https://docs.exegia.co/api/shared_corpora_v1_corpora_shared_get): List ready corpora shared directly with the signed-in user.
+        - [Get corpus creation status](https://docs.exegia.co/api/get_corpus_v1_corpora__corpus_id__get): Read the durable creation result as its owner or a server-authorized superadmin. Requires a live session. A needs_reconciliation result must not be retried with a new ID to recover the same creation. An in-progress result may need operator investigation after a stopped worker; it is never automatically redispatched.
+        - [Remove Corpus](https://docs.exegia.co/api/remove_corpus_v1_corpora__corpus_id__delete): Hide the corpus and delete its private repository once; retain the audit receipt.
+        - [Get Content](https://docs.exegia.co/api/get_content_v1_corpora__corpus_id__content_get): Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+        - [Deletion Status](https://docs.exegia.co/api/deletion_status_v1_corpora__corpus_id__deletions__operation_id__get): Inspect a deletion after normal corpus reads disappear, without retrying it.
+        - [Discard Creation](https://docs.exegia.co/api/discard_creation_v1_corpora__corpus_id__discard_uncertain_creation_post): Superadmin: discard an uncertain creation only when its private repository is empty.
+        - [Get Edit](https://docs.exegia.co/api/get_edit_v1_corpora__corpus_id__edits__operation_id__get): Inspect an edit without redispatching its worker.
+        - [Reconcile Edit](https://docs.exegia.co/api/reconcile_edit_v1_corpora__corpus_id__edits__operation_id__reconcile_post): Resolve an uncertain save, without sending another Hub write.
+
+An unstaged save can be marked failed and retried with a new operation ID.
+A staged save remains uncertain unless its published result can be verified.
+        - [Initial Import](https://docs.exegia.co/api/initial_import_v1_corpora__corpus_id__imports_post): Store the initial validated .corpus; use one operation UUID for identical retries.
+        - [Get Import](https://docs.exegia.co/api/get_import_v1_corpora__corpus_id__imports__operation_id__get): Inspect a retained import operation without redispatching a worker.
+        - [Reconcile Import](https://docs.exegia.co/api/reconcile_import_v1_corpora__corpus_id__imports__operation_id__reconcile_post): Verify an uncertain initial import without issuing another Hub write.
+        - [Resume Import](https://docs.exegia.co/api/resume_import_v1_corpora__corpus_id__imports__operation_id__resume_post): Retry the same staged import only if its operation branch still has the original parent.
+        - [Get Index](https://docs.exegia.co/api/get_index_v1_corpora__corpus_id__index_get): Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+        - [Get Manifest](https://docs.exegia.co/api/get_manifest_v1_corpora__corpus_id__manifest_get): Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+        - [Edit Manifest](https://docs.exegia.co/api/edit_manifest_v1_corpora__corpus_id__manifest_patch): Create a new version with changed manifest fields.
+        - [Corpus Metadata](https://docs.exegia.co/api/corpus_metadata_v1_corpora__corpus_id__metadata_get): Read owned metadata or a public ready corpus; supplied tokens must remain valid.
+        - [Patch Corpus Metadata](https://docs.exegia.co/api/patch_corpus_metadata_v1_corpora__corpus_id__metadata_patch): Edit metadata at an expected revision; properties replace the complete object.
+        - [Get Node](https://docs.exegia.co/api/get_node_v1_corpora__corpus_id__nodes__node__get): Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+        - [Edit Node](https://docs.exegia.co/api/edit_node_v1_corpora__corpus_id__nodes__node__patch): Create a new version with changed Text-Fabric node features.
+        - [List Corpus Readers](https://docs.exegia.co/api/list_corpus_readers_v1_corpora__corpus_id__readers_get): List direct readers; owner or superadmin only.
+        - [Add Corpus Reader By Email](https://docs.exegia.co/api/add_corpus_reader_by_email_v1_corpora__corpus_id__readers_post): Share with a confirmed account by email; no invitation is sent.
+        - [Remove Corpus Reader](https://docs.exegia.co/api/remove_corpus_reader_v1_corpora__corpus_id__readers__user_id__delete): Revoke read-only access; owner or superadmin only.
+        - [Add Corpus Reader](https://docs.exegia.co/api/add_corpus_reader_v1_corpora__corpus_id__readers__user_id__put): Share read-only access with a confirmed Auth user; owner or superadmin only.
+        - [Get Sections](https://docs.exegia.co/api/get_sections_v1_corpora__corpus_id__sections_get): Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+        - [Get Corpus Versions](https://docs.exegia.co/api/get_corpus_versions_v1_corpora__corpus_id__versions_get): List immutable versions for a live owner or superadmin session.
+        - [Restore Version](https://docs.exegia.co/api/restore_version_v1_corpora__corpus_id__versions__sequence__restore_post): Restore a previous snapshot as a new version with the current head as parent.
+        - [Get Visibility](https://docs.exegia.co/api/get_visibility_v1_corpora__corpus_id__visibility_get): Read visibility as an owner, superadmin, or reader of a public ready corpus.
+        - [Patch Visibility](https://docs.exegia.co/api/patch_visibility_v1_corpora__corpus_id__visibility_patch): Change API access at an expected revision; the backing repository remains private.
+      - Doc4cf
+        - [Create Doc4Cf Report](https://docs.exegia.co/api/create_doc4cf_report_v1_doc4cf_reports_post): Import a TF ZIP and export the resulting Doc4CF artifacts as a ZIP.
+        - [Read Doc4Cf Report](https://docs.exegia.co/api/read_doc4cf_report_v1_doc4cf_reports__cache_key__get): Retrieve an immutable report owned by the signed-in user.
+      - Ingestion
+        - [Ingest a document into a canonical graph](https://docs.exegia.co/api/create_ingestion_v1_ingest_post): Upload one document (up to 3 MB). UTF-8 .txt runs in the API; PDF, DOCX, PPTX, HTML, and Markdown require a separately installed Docling Python worker. The API validates a Context Fabric v1 graph and stores the completed job and graph.json in the shared Supabase job store. A verified user token is required. Supply the same Idempotency-Key when retrying identical input to reuse the same job. Reusing a key with different input returns 409.
+        - [Poll an owned ingestion job](https://docs.exegia.co/api/get_ingestion_v1_ingest__job_id__get)
+        - [Download an owned schema-validated graph](https://docs.exegia.co/api/download_ingestion_v1_ingest__job_id__download_get)
+      - Language
+        - [Detect or select language](https://docs.exegia.co/api/detect_language_v1_language_detect_post): A locale hint takes precedence over statistical detection. No dictionary data is needed.
+      - Project links
+        - [Map Browser Selection](https://docs.exegia.co/api/map_browser_selection_v1_projects__project_id__browser_selection_post): Map an unchanged browser HTML capture to an exact, revision-pinned range.
+        - [Save Reference](https://docs.exegia.co/api/save_reference_v1_projects__project_id__references_post): Save a draft linking reference; project owner or superadmin only.
+        - [Export References](https://docs.exegia.co/api/export_references_v1_projects__project_id__references_export_post): Export selected current references and their provenance, regardless of review state.
+        - [Import References](https://docs.exegia.co/api/import_references_v1_projects__project_id__references_import_post): Atomically import new references after rechecking access and conflicts.
+
+Identical references are left unchanged; a conflict prevents all writes.
+Imported references start as unresolved drafts with pending review. Source
+authorship and history are retained as explicitly unverified evidence.
+        - [Preview Reference Import](https://docs.exegia.co/api/preview_reference_import_v1_projects__project_id__references_import_preview_post): Preview a JSON reference import without changing the destination project.
+
+Unchanged compares endpoints and relationship, not source review history.
+A plan is advisory: apply must repeat authorization and conflict checks.
+Inaccessible projects or corpora return 404 for the entire plan.
+        - [Reference History](https://docs.exegia.co/api/reference_history_v1_projects__project_id__references__reference_id__history_get): Read revisions if the caller may access the project and each linked corpus.
+        - [Retrieve Selection](https://docs.exegia.co/api/retrieve_selection_v1_projects__project_id__references__reference_id__retrieve_post): Retrieve a verified Text-Fabric, EPUB, PDF, C-USX or HTML selection.
+        - [Decide Reference](https://docs.exegia.co/api/decide_reference_v1_projects__project_id__references__reference_id___action__post): Record a review or project-only publication decision.
+      - Project corpora
+        - [List Project Corpora](https://docs.exegia.co/api/list_project_corpora_v1_projects__project_id__corpora_get): List accessible linked corpora; project managers can list available choices.
+        - [Unlink Project Corpus](https://docs.exegia.co/api/unlink_project_corpus_v1_projects__project_id__corpora__corpus_id__delete): Idempotently unlink a corpus as the project owner or superadmin.
+        - [Link Project Corpus](https://docs.exegia.co/api/link_project_corpus_v1_projects__project_id__corpora__corpus_id__put): Link an accessible ready corpus as the project owner or superadmin.
+      - Project discoveries
+        - [Register Discovery](https://docs.exegia.co/api/register_discovery_v1_projects__project_id__discoveries_post): Record verified citation evidence without inventing a target corpus.
+        - [Discovery History](https://docs.exegia.co/api/discovery_history_v1_projects__project_id__discoveries__discovery_id__get): Read the history with project and source-corpus access.
+        - [Decide Discovery](https://docs.exegia.co/api/decide_discovery_v1_projects__project_id__discoveries__discovery_id___action__post): Record an owner or superadmin review decision.
+      - Projects
+        - [List Project Members](https://docs.exegia.co/api/list_project_members_v1_projects__project_id__members_get): List project members; owner or superadmin only.
+        - [Add Project Member By Email](https://docs.exegia.co/api/add_project_member_by_email_v1_projects__project_id__members_post): Add a confirmed account by email; no invitation or email is sent.
+        - [Remove Project Member](https://docs.exegia.co/api/remove_project_member_v1_projects__project_id__members__user_id__delete): Remove a project member; owner or superadmin only.
+        - [Add Project Member](https://docs.exegia.co/api/add_project_member_v1_projects__project_id__members__user_id__put): Add an existing account as a read-only member; owner or superadmin only.
+
+`user_id` is the member's Supabase Auth user UUID, not a directory profile ID.
+      - References
+        - [Create Reference](https://docs.exegia.co/api/create_reference_v1_refs_post): Create a corpus reference pinned to its current stored revision.
+        - [Resolve Reference](https://docs.exegia.co/api/resolve_reference_v1_refs_resolve_get): Resolve a UUID-and-revision reference against the current corpus snapshot.
+
+The revision is the stored 40-character commit ID. A previous revision returns 409.
+        - [Get Reference Shortcode](https://docs.exegia.co/api/get_reference_shortcode_v1_refs_shortcode_get): Render a UUID-and-revision reference as a shortcode.
+        - [Create Reference Shortcode](https://docs.exegia.co/api/create_reference_shortcode_v1_refs_shortcode_post): Create a shortcode that identifies the corpus and stored revision.
+      - Sidecar
+        - [Read Status](https://docs.exegia.co/api/read_status_v1_sidecar_epub_jobs__job__get)
+        - [Register](https://docs.exegia.co/api/register_v1_sidecar_epub_jobs__job__put)
+        - [Download](https://docs.exegia.co/api/download_v1_sidecar_epub_jobs__job__bundle_get)
+        - [Report](https://docs.exegia.co/api/report_v1_sidecar_epub_jobs__job__progress_put)
+        - [Prepare Upload](https://docs.exegia.co/api/prepare_upload_v1_sidecar_epub_jobs__job__uploads_post)
+        - [Complete](https://docs.exegia.co/api/complete_v1_sidecar_epub_jobs__job__uploads__upload__complete_put)
+      - Storage
+        - [List owned corpus archives](https://docs.exegia.co/api/list_stored_corpora_v1_storage_get)
+        - [Publish a completed conversion archive](https://docs.exegia.co/api/publish_stored_corpus_v1_storage_post): Publish a succeeded legacy /convert job owned by the caller. The API fetches its private stored artifact by job ID and validates the archive before publishing. Server filesystem paths are not accepted.
+        - [Inspect an owned corpus archive](https://docs.exegia.co/api/get_stored_corpus_v1_storage__filename__get)
+        - [Delete a stored corpus archive](https://docs.exegia.co/api/delete_stored_corpus_v1_storage__filename__delete)
+        - [Read paginated corpus content](https://docs.exegia.co/api/get_stored_corpus_content_v1_storage__filename__content_get): Return passages under an optional section reference with stable Text-Fabric node IDs and slot tokens. Limits are capped at 200.
+        - [Download an owned corpus archive](https://docs.exegia.co/api/download_stored_corpus_v1_storage__filename__download_get)
+        - [Read a corpus section index](https://docs.exegia.co/api/get_stored_corpus_index_v1_storage__filename__index_get): Return the table of contents, section hierarchy, and node-type counts.
+        - [Read an owned corpus manifest](https://docs.exegia.co/api/get_stored_corpus_manifest_v1_storage__filename__manifest_get): Return the manifest from an archive in the verified caller's storage prefix.
+        - [Read one corpus graph node](https://docs.exegia.co/api/get_stored_corpus_node_v1_storage__filename__nodes__node__get): Return a node's type, stable identity, slot span, text, features, annotation, and containing context.
+        - [Read a page of corpus sections](https://docs.exegia.co/api/get_stored_corpus_sections_v1_storage__filename__sections_get): List section children beneath a section reference, or top-level sections when parent is omitted. Limits are capped at 200.
+        - [Read a corpus version history](https://docs.exegia.co/api/get_stored_corpus_versions_v1_storage__filename__versions_get): Return archive history or the packaged manifest's initial version.
+      - Validation
+        - [Validate an uploaded corpus archive](https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post): Upload a .corpus, .zip, .ctei, or .cusx archive of at most 3 MB. A verified Supabase user token is required. Text-Fabric archives run real Text-Fabric and Context-Fabric load cycles; invalid supported archives return 200 with valid=false and reasons. The path field is the uploaded filename. Server paths, loaded corpus names, and legacy conversion job IDs are not accepted by this hosted endpoint.
+    - [OpenAPI](https://docs.exegia.co/api/openapi): Download the API contract or inspect a specific operation.
+    - [Create and read a corpus](https://docs.exegia.co/api/corpus-workflow): Follow one disposable corpus from creation to deletion
+    - [Browser selections](https://docs.exegia.co/api/browser-selection): Map a browser HTML range to its exact stored source locations.
+    - [How the pieces connect](https://docs.exegia.co/api/architecture): Follow a request from the desktop to stored text
+  - GraphQL
+    - [GraphQL](https://docs.exegia.co/graphql): Select the fields you need from the local development gateway.
+    - [Schema and relationships](https://docs.exegia.co/graphql/schema): Follow the data returned by each GraphQL field.
+    - [Live explorer](https://docs.exegia.co/graphql/explorer): Send queries and variables to your own development gateway.
+    - [Testing](https://docs.exegia.co/graphql/testing): Start FastAPI and the Apollo gateway, then verify a credential-free query.
+  - CLI
+    - [CLI](https://docs.exegia.co/cli): Convert, validate and browse texts from your terminal
+    - [Global options](https://docs.exegia.co/cli/globals): Get command help and configure shell completion.
+    - [Commands and arguments](https://docs.exegia.co/cli/commands)
+    - [TUI](https://docs.exegia.co/cli/tui)
+    - [Rex](https://docs.exegia.co/cli/rex)
+    - [Sidecar](https://docs.exegia.co/cli/sidecar)
+    - [Testing](https://docs.exegia.co/cli/testing): Verify the installed CLI with a known corpus.
+  - MCP
+    - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to documentation search, source checks, or your private Doc4CF reports.
+    - [Tools and arguments](https://docs.exegia.co/mcp-tools/tools)
+    - [Testing](https://docs.exegia.co/mcp-tools/testing): Check which server is connected and run a small tool call.
+  - Core
+    - [Core](https://docs.exegia.co/core): Validate a corpus, read its text, and create a private working draft through the hosted API
+    - [Services](https://docs.exegia.co/core/services): Pick the Core capability that matches your input and output.
+    - Types and models
+      - [Types and models](https://docs.exegia.co/core/models): Look up a wire key, follow a model dependency, or copy a typed declaration.
+
+      - **Scalars**
+      - [CorpusId](https://docs.exegia.co/core/models/corpus-id): Corpus identifier.
+      - [DocumentId](https://docs.exegia.co/core/models/document-id): Document identifier.
+      - [EpochMillis](https://docs.exegia.co/core/models/epoch-millis): Milliseconds since the Unix epoch.
+      - [Json](https://docs.exegia.co/core/models/json): Arbitrary JSON payload.
+      - [NodeId](https://docs.exegia.co/core/models/node-id): Node identifier within a document.
+      - [Timestamp](https://docs.exegia.co/core/models/timestamp): RFC 3339 timestamp; decode in Swift with .iso8601.
+      - [Uuid](https://docs.exegia.co/core/models/uuid): UUID identity.
+
+      - **Enums**
+      - [BookType](https://docs.exegia.co/core/models/book-type): Classification of textual works.
+      - [CategoryType](https://docs.exegia.co/core/models/category-type): Content category for categorized book types.
+      - [ConversionStatus](https://docs.exegia.co/core/models/conversion-status): Client-side conversion tracking (corpora-py UploadStatus).
+      - [ConversionStepId](https://docs.exegia.co/core/models/conversion-step-id): Conversion pipeline step.
+      - [ConversionStepState](https://docs.exegia.co/core/models/conversion-step-state): State of a conversion pipeline step.
+      - [CorpusSource](https://docs.exegia.co/core/models/corpus-source): Origin of a corpus document.
+      - [CorpusType](https://docs.exegia.co/core/models/corpus-type): Manifest type in the corpora-py contract.
+      - [DocumentStatus](https://docs.exegia.co/core/models/document-status): Processing status of a corpus document.
+      - [InlineKind](https://docs.exegia.co/core/models/inline-kind): Neutral semantic classification of source inline markup.
+      - [JobStatus](https://docs.exegia.co/core/models/job-status): Server-side conversion job lifecycle.
+      - [LanguageType](https://docs.exegia.co/core/models/language-type): Source languages for scriptural works.
+      - [LicenseConformance](https://docs.exegia.co/core/models/license-conformance): Open Definition / OSD review verdict.
+      - [LicenseStatus](https://docs.exegia.co/core/models/license-status): Lifecycle status of a licence.
+      - [LogTone](https://docs.exegia.co/core/models/log-tone): Severity of a conversion log line.
+      - [ProjectStatus](https://docs.exegia.co/core/models/project-status): Workflow status for a project.
+      - [SourceFormat](https://docs.exegia.co/core/models/source-format): Formats the conversion service accepts; .xml routes to tei (corpora-py#105).
+      - [ValidationStatus](https://docs.exegia.co/core/models/validation-status): Post-conversion validation verdict.
+      - [VersionFileKind](https://docs.exegia.co/core/models/version-file-kind): Kind of change recorded in a corpus version.
+
+      - **Unions**
+      - [Node](https://docs.exegia.co/core/models/node): A document content node: a structural section or a leaf block.
+
+      - **Conversion**
+      - [ConversionLog](https://docs.exegia.co/core/models/conversion-log): Log entry emitted by a conversion step.
+      - [ConversionStep](https://docs.exegia.co/core/models/conversion-step): State of a conversion pipeline step.
+      - [JobStatusMessage](https://docs.exegia.co/core/models/job-status-message): ConversionJob.to_dict() - identical shape for polling and WS frames.
+      - [ValidationOutcome](https://docs.exegia.co/core/models/validation-outcome): Verdict of the post-conversion validation (corpora-py POST /validate).
+
+      - **Doc4cf**
+      - [Doc4cfReport](https://docs.exegia.co/core/models/doc4cf-report): Owner-scoped export of a Doc4CF operation on an immutable source archive.
+      - [Doc4cfVerdict](https://docs.exegia.co/core/models/doc4cf-verdict): Versioned TEI feature coverage check bound to an inventory source digest.
+
+      - **Document**
+      - [AnnotatedCorpus](https://docs.exegia.co/core/models/annotated-corpus): Corpus with an inline annotation layer.
+      - [Block](https://docs.exegia.co/core/models/block): Leaf content node carrying canonical text.
+      - [Corpus](https://docs.exegia.co/core/models/corpus): A collection of related documents.
+      - [CorpusDescriptor](https://docs.exegia.co/core/models/corpus-descriptor): Discovery metadata from corpus manifests.
+      - [CorpusTocSection](https://docs.exegia.co/core/models/corpus-toc-section): One toc.yml section row (mirrors corpus-archive's CorpusSection).
+      - [Document](https://docs.exegia.co/core/models/document): A single document within a corpus.
+      - [InlineAnnotation](https://docs.exegia.co/core/models/inline-annotation): An inline markup annotation anchored to a corpus location, with provenance.
+      - [InlineMarkup](https://docs.exegia.co/core/models/inline-markup): Neutral representation of source inline markup.
+      - [Metadata](https://docs.exegia.co/core/models/metadata): Bibliographic and descriptive metadata.
+      - [Property](https://docs.exegia.co/core/models/property): Ordered, repeatable descriptive property.
+      - [Provenance](https://docs.exegia.co/core/models/provenance): Origin and transformation history of a value.
+      - [Reference](https://docs.exegia.co/core/models/reference): Cross-reference to another corpus location.
+      - [Section](https://docs.exegia.co/core/models/section): Structural node containing ordered children.
+      - [Source](https://docs.exegia.co/core/models/source): Reference to external evidence; never fetched by this crate.
+      - [TextRange](https://docs.exegia.co/core/models/text-range): Unicode scalar range within a block's text.
+      - [Token](https://docs.exegia.co/core/models/token): A single token with its exact trailing separator.
+
+      - **Explore**
+      - [CorpusIndex](https://docs.exegia.co/core/models/corpus-index): GET .../index response.
+      - [CorpusPassage](https://docs.exegia.co/core/models/corpus-passage): Text passage from a corpus.
+      - [CorpusVersion](https://docs.exegia.co/core/models/corpus-version): GET .../versions row - history.yml.
+      - [CorpusVersionFile](https://docs.exegia.co/core/models/corpus-version-file): One changed file in a corpus version.
+      - [IndexItem](https://docs.exegia.co/core/models/index-item): Index entry with resolved children.
+      - [IndexSections](https://docs.exegia.co/core/models/index-sections): Hierarchical section index.
+      - [NodeTypeCount](https://docs.exegia.co/core/models/node-type-count): Statistics for one node type.
+      - [PassageToken](https://docs.exegia.co/core/models/passage-token): Token within a passage.
+      - [SectionEntry](https://docs.exegia.co/core/models/section-entry): Navigation section entry.
+
+      - **Ingest**
+      - [CanonicalGraph](https://docs.exegia.co/core/models/canonical-graph): One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys.
+
+      - **License**
+      - [License](https://docs.exegia.co/core/models/license): Licence catalog entry.
+      - [ProjectLicense](https://docs.exegia.co/core/models/project-license): Licence attached to a project. agreed_at pairs with agreed_by_user_id under a check constraint; pending exactly when agreed_at is null.
+
+      - **Platform**
+      - [CorpusCommit](https://docs.exegia.co/core/models/corpus-commit): One commit from the corpus' nested .git, newest first.
+      - [CorpusDocument](https://docs.exegia.co/core/models/corpus-document): Corpus archive imported into a project, with conversion metadata from the corpora-py contract.
+      - [LibraryCorpus](https://docs.exegia.co/core/models/library-corpus): Published corpus in the library catalog.
+      - [Organization](https://docs.exegia.co/core/models/organization): Organization or institution owning projects.
+      - [Project](https://docs.exegia.co/core/models/project): A scholarly project; scriptural types require languages (FR-006), categorized types require a category (FR-007).
+      - [ProjectCorpusLink](https://docs.exegia.co/core/models/project-corpus-link): Library corpora loaded alongside a project's dataset.
+      - [User](https://docs.exegia.co/core/models/user): Directory user with profile fields.
+    - [QA testing and cleanup](https://docs.exegia.co/core/qa-testing): Test with disposable data, prove the result, and remove temporary access
+  - Data
+    - [Data](https://docs.exegia.co/data): Database schema versions, Supabase environments, and storage for conversion inputs and corpus artifacts.
+- More libraries
+  - Context-Fabric
+    - [Getting Started](https://docs.exegia.co/content/context-fabric/01-getting-started)
+    - [Loading Your First Corpus](https://docs.exegia.co/content/context-fabric/02-first-corpus)
+    - [Exploring Corpus Structure](https://docs.exegia.co/content/context-fabric/03-basic-exploration)
+    - [Available Corpora](https://docs.exegia.co/content/context-fabric/04-corpora-index)
+    - [Getting Corpora](https://docs.exegia.co/content/context-fabric/05-getting-corpora)
+    - [Creating Corpora](https://docs.exegia.co/content/context-fabric/06-creating-corpora)
+    - [Concepts Overview](https://docs.exegia.co/content/context-fabric/07-concepts-overview)
+    - [Graph Data Model](https://docs.exegia.co/content/context-fabric/08-graph-data-model)
+    - [Section References](https://docs.exegia.co/content/context-fabric/09-section-references)
+    - [Text-Fabric Compatibility](https://docs.exegia.co/content/context-fabric/10-text-fabric-compat)
+    - [Architecture](https://docs.exegia.co/content/context-fabric/11-architecture)
+    - [TF Format](https://docs.exegia.co/content/context-fabric/12-tf-format)
+    - [Context-Fabric: File Formats](https://docs.exegia.co/content/context-fabric/12a-file-formats-overview)
+    - [CFM Format](https://docs.exegia.co/content/context-fabric/13-cfm-format)
+    - [API Reference: cfabric](https://docs.exegia.co/content/context-fabric/14-api-cfabric)
+    - [API Reference: cfabric_mcp](https://docs.exegia.co/content/context-fabric/15-api-cfabric-mcp)
+    - [API Reference: cfabric_benchmarks](https://docs.exegia.co/content/context-fabric/16-api-cfabric-benchmarks)
+    - [Technical Paper](https://docs.exegia.co/content/context-fabric/17-technical-paper)
+    - [validate](https://docs.exegia.co/content/context-fabric/validate)
+  - Auth
+    - [Introduction](https://docs.exegia.co/content/corpora-auth): Supabase authentication for Tauri v2 desktop apps: a Rust plugin, typed webview bindings, and React hooks shipped from one lockstep version.
+    - [Quickstart](https://docs.exegia.co/content/corpora-auth/quickstart): Install the plugin and bindings, point them at a Supabase project, and sign someone in.
+    - Components
+      - [Hooks](https://docs.exegia.co/content/corpora-auth/components/hooks): The whole published surface of @exegia/use-auth: state and actions, no UI.
+      - [Overview](https://docs.exegia.co/content/corpora-auth/components/overview): @exegia/use-auth: React hooks over the plugin bindings, with no UI of their own.
+    - Contributing
+      - [Repository commands](https://docs.exegia.co/content/corpora-auth/contributing/commands): Every make target in the repository task runner: setup, running the examples, building the three artifacts, the test suites, quality gates, the local Supabase stack, and cleaning.
+    - Plugin
+      - [Configuration](https://docs.exegia.co/content/corpora-auth/plugin/configuration): Every plugin option in tauri.conf.json, its default, and what it changes.
+      - [Errors](https://docs.exegia.co/content/corpora-auth/plugin/errors): Every rejection is a structured AuthError with an exhaustive, switchable kind.
+      - [Installation](https://docs.exegia.co/content/corpora-auth/plugin/installation): Add the Rust plugin to a Tauri v2 app and install the typed webview bindings.
+      - [JavaScript API](https://docs.exegia.co/content/corpora-auth/plugin/javascript-api): Every function exported by @exegia/plugin-supabase-auth, and the auth-state event stream.
+      - [OAuth](https://docs.exegia.co/content/corpora-auth/plugin/oauth): How the desktop OAuth round-trip works: system browser, loopback listener, PKCE exchange.
+      - [Passkeys](https://docs.exegia.co/content/corpora-auth/plugin/passkeys): WebAuthn sign-in and management, the pluggable ceremony seam, and what each platform requires.
+      - [Permissions](https://docs.exegia.co/content/corpora-auth/plugin/permissions): The default command set, and the account mutations a capability has to opt into explicitly.
+      - [Provider setup](https://docs.exegia.co/content/corpora-auth/plugin/provider-setup): The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites.
+      - [Rust API](https://docs.exegia.co/content/corpora-auth/plugin/rust-api): Authenticate from the Rust side of a Tauri app, with full sessions and state-change callbacks.
+- Contributing
+  - [Updating documentation](https://docs.exegia.co/contributing/multi-repo-docs): Publish changes to the library guides, deployed API reference and mirrored sections.

@@ -1,0 +1,3 @@
+# Create a private corpus repository (https://docs.exegia.co/api/post_corpus_v1_corpora_post)
+
+Supply a stable corpus UUID and title. Creation reserves owner-bound metadata and provisions one private repository. Repeat the same request to retrieve its durable state without another repository creation. Changed input conflicts. An accepted creation may finish after logout; new requests require a live session. Repository creation does not upload corpus content or make the corpus public. Disabled unless the server enables corpus creation.

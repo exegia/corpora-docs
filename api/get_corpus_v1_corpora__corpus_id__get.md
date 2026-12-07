@@ -1,0 +1,3 @@
+# Get corpus creation status (https://docs.exegia.co/api/get_corpus_v1_corpora__corpus_id__get)
+
+Read the durable creation result as its owner or a server-authorized superadmin. Requires a live session. A needs_reconciliation result must not be retried with a new ID to recover the same creation. An in-progress result may need operator investigation after a stopped worker; it is never automatically redispatched.

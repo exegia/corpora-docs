@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.XKyaHtl9.js";import{t}from"./dist.wxbqfqV1.js";import{t as n}from"./jsx-runtime.CpoXNhZb.js";var r=e({Container:()=>a}),i=n();function a(e){return(0,i.jsx)(`div`,{id:`nd-flux-layout`,...e,className:t(`flex flex-col items-center pb-24 overflow-x-clip`,e.className)})}export{r as n,a as t};

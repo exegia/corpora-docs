@@ -1,0 +1,15 @@
+User = TypedDict("User", {
+    "id": "str",
+    "username": "str",
+    "email": "str",
+    "name": "str | None",
+    "avatar_url": "str | None",
+    "vocation": "str | None",
+    "tradition": "str | None",
+    "languages": "str | None",
+    "affiliation": "str | None",
+    "website": "str | None",
+    "bio": "str | None",
+    "created_at": "str",
+    "updated_at": "str | None",
+})

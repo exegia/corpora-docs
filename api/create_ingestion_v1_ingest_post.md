@@ -1,0 +1,3 @@
+# Ingest a document into a canonical graph (https://docs.exegia.co/api/create_ingestion_v1_ingest_post)
+
+Upload one document (up to 3 MB). UTF-8 .txt runs in the API; PDF, DOCX, PPTX, HTML, and Markdown require a separately installed Docling Python worker. The API validates a Context Fabric v1 graph and stores the completed job and graph.json in the shared Supabase job store. A verified user token is required. Supply the same Idempotency-Key when retrying identical input to reuse the same job. Reusing a key with different input returns 409.

@@ -1,0 +1,1 @@
+function e(t,n){return t===n?!0:Array.isArray(t)&&Array.isArray(n)?n.length===t.length&&t.every((t,r)=>e(t,n[r])):!1}export{e as t};

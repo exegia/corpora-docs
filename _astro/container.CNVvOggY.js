@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.XKyaHtl9.js";import{t}from"./dist.wxbqfqV1.js";import{t as n}from"./jsx-runtime.CpoXNhZb.js";var r=e({Container:()=>a}),i=n();function a(e){return(0,i.jsx)(`main`,{id:`nd-home-layout`,...e,className:t(`flex flex-1 flex-col [--fd-layout-width:1400px]`,e.className)})}export{r as n,a as t};

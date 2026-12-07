@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.XKyaHtl9.js";import{r as t}from"./auto-anchor.CGGCgURH.js";import{r as n}from"./create-page.BWfzm2sT.js";import{t as r}from"./jsx-runtime.CpoXNhZb.js";var i=e({Heading:()=>o}),a=r();function o({id:e,...r}){let{Heading:i}=n();return(0,a.jsx)(i,{id:t([e]),...r})}export{i as n,o as t};

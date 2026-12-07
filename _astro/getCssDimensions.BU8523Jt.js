@@ -1,0 +1,1 @@
+import{L as e}from"./composite.BDfq4u9e.js";import{p as t,w as n}from"./useTransitionStatus.D3YrTX5m.js";function r(r){let i=t(r),a=parseFloat(i.width)||0,o=parseFloat(i.height)||0,s=n(r),c=s?r.offsetWidth:a,l=s?r.offsetHeight:o;return(e(a)!==c||e(o)!==l)&&(a=c,o=l),{width:a,height:o}}export{r as t};

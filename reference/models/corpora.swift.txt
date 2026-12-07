@@ -1,0 +1,1374 @@
+/// Corpus with an inline annotation layer.
+public struct AnnotatedCorpus: Codable, Equatable, Sendable {
+    /// Envelope version; supported version is ANNOTATED_CORPUS_VERSION.
+    public var formatVersion: String
+    /// Complete corpus tree.
+    public var corpus: Corpus
+    /// Inline layer including its original provenance.
+    public var annotations: [InlineAnnotation]
+
+    private enum CodingKeys: String, CodingKey {
+        case formatVersion = "format_version"
+        case corpus
+        case annotations
+    }
+
+    public init(formatVersion: String, corpus: Corpus, annotations: [InlineAnnotation]) {
+        self.formatVersion = formatVersion
+        self.corpus = corpus
+        self.annotations = annotations
+    }
+}
+
+/// Leaf content node carrying canonical text.
+public struct Block: Codable, Equatable, Sendable {
+    /// Identity within the document.
+    public var id: UInt64
+    /// Namespaced semantic role, such as text:paragraph or manuscript:line.
+    public var kind: String
+    /// Canonical text to which byte offsets apply.
+    public var text: String
+    /// Descriptive properties.
+    public var metadata: Metadata
+
+    public init(id: UInt64, kind: String, text: String, metadata: Metadata) {
+        self.id = id
+        self.kind = kind
+        self.text = text
+        self.metadata = metadata
+    }
+}
+
+/// Classification of textual works.
+public enum BookType: String, Codable, Equatable, Sendable {
+    case bible = "bible"
+    case commentary = "commentary"
+    case lexicon = "lexicon"
+    case biography = "biography"
+    case review = "review"
+    case manuscript = "manuscript"
+    case tanakh = "tanakh"
+    case quran = "quran"
+    case apocrypha = "apocrypha"
+    case regular = "regular"
+}
+
+/// One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys.
+public struct CanonicalGraph: Codable, Equatable, Sendable {
+    /// Context Fabric schema version; currently 1.0.0.
+    public var schemaVersion: String
+    /// New corpus when no existing corpus ID was supplied.
+    public var corpus: [String: JSONValue]?
+    /// Work entity for the parsed document.
+    public var work: [String: JSONValue]
+    /// Edition entity for the parsed document.
+    public var edition: [String: JSONValue]
+    /// Source asset describing the uploaded document.
+    public var sourceAsset: [String: JSONValue]
+    /// Ordered content nodes.
+    public var nodes: [[String: JSONValue]]
+    /// Ordered text fragments.
+    public var fragments: [[String: JSONValue]]
+
+    public init(schemaVersion: String, corpus: [String: JSONValue]? = nil, work: [String: JSONValue], edition: [String: JSONValue], sourceAsset: [String: JSONValue], nodes: [[String: JSONValue]], fragments: [[String: JSONValue]]) {
+        self.schemaVersion = schemaVersion
+        self.corpus = corpus
+        self.work = work
+        self.edition = edition
+        self.sourceAsset = sourceAsset
+        self.nodes = nodes
+        self.fragments = fragments
+    }
+}
+
+/// Content category for categorized book types.
+public enum CategoryType: String, Codable, Equatable, Sendable {
+    case biblical = "biblical"
+    case religious = "religious"
+    case literary = "literary"
+    case historical = "historical"
+    case paratext = "paratext"
+}
+
+/// Log entry emitted by a conversion step.
+public struct ConversionLog: Codable, Equatable, Sendable {
+    /// Pipeline step.
+    public var step: ConversionStepId
+    /// Log message.
+    public var text: String
+    /// Severity level.
+    public var tone: LogTone
+
+    public init(step: ConversionStepId, text: String, tone: LogTone) {
+        self.step = step
+        self.text = text
+        self.tone = tone
+    }
+}
+
+/// Client-side conversion tracking (corpora-py UploadStatus).
+public enum ConversionStatus: String, Codable, Equatable, Sendable {
+    case uploading = "uploading"
+    case queued = "queued"
+    case converting = "converting"
+    case validating = "validating"
+    case ready = "ready"
+    case success = "success"
+    case error = "error"
+}
+
+/// State of a conversion pipeline step.
+public struct ConversionStep: Codable, Equatable, Sendable {
+    /// Step identifier.
+    public var id: ConversionStepId
+    /// Display title.
+    public var title: String
+    /// Current state.
+    public var state: ConversionStepState
+    /// Step logs.
+    public var logs: [ConversionLog]
+
+    public init(id: ConversionStepId, title: String, state: ConversionStepState, logs: [ConversionLog]) {
+        self.id = id
+        self.title = title
+        self.state = state
+        self.logs = logs
+    }
+}
+
+/// Conversion pipeline step.
+public enum ConversionStepId: String, Codable, Equatable, Sendable {
+    case receive = "receive"
+    case validate = "validate"
+    case convert = "convert"
+    case index = "index"
+}
+
+/// State of a conversion pipeline step.
+public enum ConversionStepState: String, Codable, Equatable, Sendable {
+    case pending = "pending"
+    case active = "active"
+    case completed = "completed"
+    case failed = "failed"
+}
+
+/// A collection of related documents.
+public struct Corpus: Codable, Equatable, Sendable {
+    /// Corpus identity.
+    public var id: String
+    /// Ordered documents.
+    public var documents: [Document]
+    /// Descriptive properties.
+    public var metadata: Metadata
+    /// Discovery metadata from corpus manifests.
+    public var descriptor: CorpusDescriptor
+
+    public init(id: String, documents: [Document], metadata: Metadata, descriptor: CorpusDescriptor) {
+        self.id = id
+        self.documents = documents
+        self.metadata = metadata
+        self.descriptor = descriptor
+    }
+}
+
+/// One commit from the corpus' nested .git, newest first.
+public struct CorpusCommit: Codable, Equatable, Sendable {
+    /// Commit record identity.
+    public var id: UUID
+    /// Parent corpus document.
+    public var documentId: UUID
+    /// Commit SHA.
+    public var sha: String
+    /// Commit message.
+    public var message: String
+    /// Author name.
+    public var authorName: String?
+    /// Author email.
+    public var authorEmail: String?
+    /// Branch name.
+    public var branch: String?
+    /// Commit timestamp.
+    public var committedAt: Date?
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case documentId = "document_id"
+        case sha
+        case message
+        case authorName = "author_name"
+        case authorEmail = "author_email"
+        case branch
+        case committedAt = "committed_at"
+    }
+
+    public init(id: UUID, documentId: UUID, sha: String, message: String, authorName: String? = nil, authorEmail: String? = nil, branch: String? = nil, committedAt: Date? = nil) {
+        self.id = id
+        self.documentId = documentId
+        self.sha = sha
+        self.message = message
+        self.authorName = authorName
+        self.authorEmail = authorEmail
+        self.branch = branch
+        self.committedAt = committedAt
+    }
+}
+
+/// Discovery metadata from corpus manifests.
+public struct CorpusDescriptor: Codable, Equatable, Sendable {
+    /// Manifest display name.
+    public var name: String?
+    /// Manifest description.
+    public var description: String?
+    /// Manifest language identifier.
+    public var language: String?
+    /// Extensible manifest type.
+    public var kind: CorpusType?
+    /// Source corpus version; distinct from crate version.
+    public var version: String?
+    /// Manifest licence statement.
+    public var licence: String?
+
+    public init(name: String? = nil, description: String? = nil, language: String? = nil, kind: CorpusType? = nil, version: String? = nil, licence: String? = nil) {
+        self.name = name
+        self.description = description
+        self.language = language
+        self.kind = kind
+        self.version = version
+        self.licence = licence
+    }
+}
+
+/// Corpus archive imported into a project, with conversion metadata from the corpora-py contract.
+public struct CorpusDocument: Codable, Equatable, Sendable {
+    /// Record identity.
+    public var id: UUID
+    /// Owning project.
+    public var projectId: UUID
+    /// Corpus name.
+    public var name: String
+    /// Origin: upload or huggingface.
+    public var source: CorpusSource
+    /// Storage path for uploads, the full URL for Hugging Face.
+    public var path: String
+    /// Original filename.
+    public var filename: String?
+    /// Conversion job id for explore routes; null on uploads.
+    public var jobId: String?
+    /// Upload time.
+    public var uploadedAt: Date
+    /// Manifest type; null on legacy rows.
+    public var corpusType: CorpusType?
+    /// source_format as sent to POST /convert (text-fabric, tei, ...).
+    public var sourceFormat: String?
+    /// Licence from the manifest.
+    public var licence: String?
+    /// Language from the manifest.
+    public var language: String?
+    /// Archive size in bytes.
+    public var sizeBytes: Int64?
+    /// Document count.
+    public var docsCount: Int64?
+    /// Total node count.
+    public var nodes: Int64?
+    /// Total word count.
+    public var words: Int64?
+    /// Processing status.
+    public var status: DocumentStatus?
+    /// Conversion completion time.
+    public var convertedAt: Date?
+    /// Manifest description, captured at conversion time.
+    public var description: String?
+    /// toc.yml section rows captured at conversion time.
+    public var toc: [CorpusTocSection]?
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case projectId = "project_id"
+        case name
+        case source
+        case path
+        case filename
+        case jobId = "job_id"
+        case uploadedAt = "uploaded_at"
+        case corpusType = "corpus_type"
+        case sourceFormat = "source_format"
+        case licence
+        case language
+        case sizeBytes = "size_bytes"
+        case docsCount = "docs_count"
+        case nodes
+        case words
+        case status
+        case convertedAt = "converted_at"
+        case description
+        case toc
+    }
+
+    public init(id: UUID, projectId: UUID, name: String, source: CorpusSource, path: String, filename: String? = nil, jobId: String? = nil, uploadedAt: Date, corpusType: CorpusType? = nil, sourceFormat: String? = nil, licence: String? = nil, language: String? = nil, sizeBytes: Int64? = nil, docsCount: Int64? = nil, nodes: Int64? = nil, words: Int64? = nil, status: DocumentStatus? = nil, convertedAt: Date? = nil, description: String? = nil, toc: [CorpusTocSection]? = nil) {
+        self.id = id
+        self.projectId = projectId
+        self.name = name
+        self.source = source
+        self.path = path
+        self.filename = filename
+        self.jobId = jobId
+        self.uploadedAt = uploadedAt
+        self.corpusType = corpusType
+        self.sourceFormat = sourceFormat
+        self.licence = licence
+        self.language = language
+        self.sizeBytes = sizeBytes
+        self.docsCount = docsCount
+        self.nodes = nodes
+        self.words = words
+        self.status = status
+        self.convertedAt = convertedAt
+        self.description = description
+        self.toc = toc
+    }
+}
+
+public typealias CorpusId = String
+
+/// GET .../index response.
+public struct CorpusIndex: Codable, Equatable, Sendable {
+    /// Raw table of contents.
+    public var toc: JSONValue
+    /// Section hierarchy.
+    public var sections: IndexSections?
+    /// Node type statistics.
+    public var nodeTypes: [NodeTypeCount]
+
+    private enum CodingKeys: String, CodingKey {
+        case toc
+        case sections
+        case nodeTypes = "node_types"
+    }
+
+    public init(toc: JSONValue, sections: IndexSections? = nil, nodeTypes: [NodeTypeCount]) {
+        self.toc = toc
+        self.sections = sections
+        self.nodeTypes = nodeTypes
+    }
+}
+
+/// Text passage from a corpus.
+public struct CorpusPassage: Codable, Equatable, Sendable {
+    /// Passage reference.
+    public var ref: String
+    /// Plain text.
+    public var text: String
+    /// Node number.
+    public var node: Int64?
+    /// Tokenized form.
+    public var tokens: [PassageToken]?
+
+    public init(ref: String, text: String, node: Int64? = nil, tokens: [PassageToken]? = nil) {
+        self.ref = ref
+        self.text = text
+        self.node = node
+        self.tokens = tokens
+    }
+}
+
+/// Origin of a corpus document.
+public enum CorpusSource: String, Codable, Equatable, Sendable {
+    case upload = "upload"
+    case huggingface = "huggingface"
+}
+
+/// One toc.yml section row (mirrors corpus-archive's CorpusSection).
+public struct CorpusTocSection: Codable, Equatable, Sendable {
+    /// Section title.
+    public var title: String
+    /// Node count.
+    public var nodes: Int64?
+    /// Word count.
+    public var words: Int64?
+
+    public init(title: String, nodes: Int64? = nil, words: Int64? = nil) {
+        self.title = title
+        self.nodes = nodes
+        self.words = words
+    }
+}
+
+/// Manifest type in the corpora-py contract.
+public enum CorpusType: String, Codable, Equatable, Sendable {
+    case text = "text"
+    case web = "web"
+    case parallel = "parallel"
+    case speech = "speech"
+    case docs = "docs"
+}
+
+/// GET .../versions row - history.yml.
+public struct CorpusVersion: Codable, Equatable, Sendable {
+    /// Version id.
+    public var id: String
+    /// Version label.
+    public var label: String
+    /// Version title.
+    public var title: String
+    /// Version timestamp.
+    public var at: String
+    /// True for the current version.
+    public var current: Bool
+    /// Snapshot storage key.
+    public var snapshotKey: String?
+    /// Changed files.
+    public var files: [CorpusVersionFile]?
+    /// Version notes.
+    public var notes: [String]?
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case label
+        case title
+        case at
+        case current
+        case snapshotKey = "snapshot_key"
+        case files
+        case notes
+    }
+
+    public init(id: String, label: String, title: String, at: String, current: Bool, snapshotKey: String? = nil, files: [CorpusVersionFile]? = nil, notes: [String]? = nil) {
+        self.id = id
+        self.label = label
+        self.title = title
+        self.at = at
+        self.current = current
+        self.snapshotKey = snapshotKey
+        self.files = files
+        self.notes = notes
+    }
+}
+
+/// One changed file in a corpus version.
+public struct CorpusVersionFile: Codable, Equatable, Sendable {
+    /// File path.
+    public var path: String
+    /// Change kind.
+    public var kind: VersionFileKind
+
+    public init(path: String, kind: VersionFileKind) {
+        self.path = path
+        self.kind = kind
+    }
+}
+
+/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
+public struct Doc4cfReport: Codable, Equatable, Sendable {
+    /// Digest of the worker version, input archive and operation options.
+    public var cacheKey: String
+    /// SHA-256 of the input ZIP bytes.
+    public var sourceDigest: String
+    /// Doc4CF operation used to create the export.
+    public var operation: String
+    /// Base64-encoded ZIP containing the portable report files.
+    public var archiveBase64: String
+    /// TEI validation outcome when applicable.
+    public var validationPassed: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case cacheKey = "cache_key"
+        case sourceDigest = "source_digest"
+        case operation
+        case archiveBase64 = "archive_base64"
+        case validationPassed = "validation_passed"
+    }
+
+    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
+        self.cacheKey = cacheKey
+        self.sourceDigest = sourceDigest
+        self.operation = operation
+        self.archiveBase64 = archiveBase64
+        self.validationPassed = validationPassed
+    }
+}
+
+/// Versioned TEI feature coverage check bound to an inventory source digest.
+public struct Doc4cfVerdict: Codable, Equatable, Sendable {
+    /// Version of the Corpora verdict format.
+    public var schemaVersion: String
+    /// Whether all TEI coverage rules passed.
+    public var passed: Bool
+    /// Digest measured by the Doc4CF inventory.
+    public var sourceSha256: String
+    /// Feature name, expected coverage and observed measurements for each violation.
+    public var findings: [[String: JSONValue]]
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version"
+        case passed
+        case sourceSha256 = "source_sha256"
+        case findings
+    }
+
+    public init(schemaVersion: String, passed: Bool, sourceSha256: String, findings: [[String: JSONValue]]) {
+        self.schemaVersion = schemaVersion
+        self.passed = passed
+        self.sourceSha256 = sourceSha256
+        self.findings = findings
+    }
+}
+
+/// A single document within a corpus.
+public struct Document: Codable, Equatable, Sendable {
+    /// Identity within its corpus.
+    public var id: String
+    /// Optional display title.
+    public var title: String?
+    /// Ordered document content.
+    public var children: [Node]
+    /// Descriptive properties.
+    public var metadata: Metadata
+    /// Origin and transformations of this document.
+    public var provenance: [Provenance]
+
+    public init(id: String, title: String? = nil, children: [Node], metadata: Metadata, provenance: [Provenance]) {
+        self.id = id
+        self.title = title
+        self.children = children
+        self.metadata = metadata
+        self.provenance = provenance
+    }
+}
+
+public typealias DocumentId = String
+
+/// Processing status of a corpus document.
+public enum DocumentStatus: String, Codable, Equatable, Sendable {
+    case uploaded = "uploaded"
+    case converted = "converted"
+}
+
+public typealias EpochMillis = Int64
+
+/// Index entry with resolved children.
+public struct IndexItem: Codable, Equatable, Sendable {
+    /// Section title.
+    public var title: String
+    /// Section reference.
+    public var ref: String
+    /// Node type.
+    public var otype: String?
+    /// Number of children.
+    public var childCount: Int64?
+    /// Node count.
+    public var nodes: Int64?
+    /// Word count.
+    public var words: Int64?
+    /// Children truncated.
+    public var truncated: Bool?
+    /// Child sections.
+    public var children: [SectionEntry]
+
+    private enum CodingKeys: String, CodingKey {
+        case title
+        case ref
+        case otype
+        case childCount = "child_count"
+        case nodes
+        case words
+        case truncated
+        case children
+    }
+
+    public init(title: String, ref: String, otype: String? = nil, childCount: Int64? = nil, nodes: Int64? = nil, words: Int64? = nil, truncated: Bool? = nil, children: [SectionEntry]) {
+        self.title = title
+        self.ref = ref
+        self.otype = otype
+        self.childCount = childCount
+        self.nodes = nodes
+        self.words = words
+        self.truncated = truncated
+        self.children = children
+    }
+}
+
+/// Hierarchical section index.
+public struct IndexSections: Codable, Equatable, Sendable {
+    /// Section level names.
+    public var levels: [String]
+    /// Top-level items.
+    public var items: [IndexItem]
+
+    public init(levels: [String], items: [IndexItem]) {
+        self.levels = levels
+        self.items = items
+    }
+}
+
+/// An inline markup annotation anchored to a corpus location, with provenance.
+public struct InlineAnnotation: Codable, Equatable, Sendable {
+    /// Anchored corpus location; requires a block node and range.
+    public var target: Reference
+    /// The inline markup payload.
+    public var value: InlineMarkup
+    /// Origin of this annotation.
+    public var provenance: Provenance
+
+    public init(target: Reference, value: InlineMarkup, provenance: Provenance) {
+        self.target = target
+        self.value = value
+        self.provenance = provenance
+    }
+}
+
+/// Neutral semantic classification of source inline markup.
+public enum InlineKind: String, Codable, Equatable, Sendable {
+    case emphasis = "emphasis"
+    case strong = "strong"
+    case quote = "quote"
+    case note = "note"
+    case reference = "reference"
+    case foreign = "foreign"
+    case term = "term"
+    case correction = "correction"
+    case supplied = "supplied"
+    case unclear = "unclear"
+    case other = "other"
+}
+
+/// Neutral representation of source inline markup.
+public struct InlineMarkup: Codable, Equatable, Sendable {
+    /// Neutral semantic classification of source inline markup.
+    public var kind: InlineKind
+    /// Source attributes with namespace-qualified keys; values are not resolved.
+    public var attributes: [Property]
+
+    public init(kind: InlineKind, attributes: [Property]) {
+        self.kind = kind
+        self.attributes = attributes
+    }
+}
+
+/// Server-side conversion job lifecycle.
+public enum JobStatus: String, Codable, Equatable, Sendable {
+    case queued = "queued"
+    case running = "running"
+    case succeeded = "succeeded"
+    case failed = "failed"
+}
+
+/// ConversionJob.to_dict() - identical shape for polling and WS frames.
+public struct JobStatusMessage: Codable, Equatable, Sendable {
+    /// Job id.
+    public var id: String
+    /// Input format.
+    public var sourceFormat: String
+    /// Original file name.
+    public var name: String
+    /// Source-derived title; null while queued.
+    public var displayName: String?
+    /// Job status.
+    public var status: JobStatus
+    /// Job creation time.
+    public var createdAt: Int64
+    /// Processing start time.
+    public var startedAt: Int64?
+    /// Completion time.
+    public var finishedAt: Int64?
+    /// Error message.
+    public var error: String?
+    /// Log lines.
+    public var logs: [String]
+    /// Most recent log line.
+    public var lastLog: String?
+    /// Slug of display_name, always *.corpus.
+    public var resultFilename: String
+    /// Archive available for download.
+    public var downloadReady: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case sourceFormat = "source_format"
+        case name
+        case displayName = "display_name"
+        case status
+        case createdAt = "created_at"
+        case startedAt = "started_at"
+        case finishedAt = "finished_at"
+        case error
+        case logs
+        case lastLog = "last_log"
+        case resultFilename = "result_filename"
+        case downloadReady = "download_ready"
+    }
+
+    public init(id: String, sourceFormat: String, name: String, displayName: String? = nil, status: JobStatus, createdAt: Int64, startedAt: Int64? = nil, finishedAt: Int64? = nil, error: String? = nil, logs: [String], lastLog: String? = nil, resultFilename: String, downloadReady: Bool) {
+        self.id = id
+        self.sourceFormat = sourceFormat
+        self.name = name
+        self.displayName = displayName
+        self.status = status
+        self.createdAt = createdAt
+        self.startedAt = startedAt
+        self.finishedAt = finishedAt
+        self.error = error
+        self.logs = logs
+        self.lastLog = lastLog
+        self.resultFilename = resultFilename
+        self.downloadReady = downloadReady
+    }
+}
+
+public typealias Json = JSONValue
+
+/// Source languages for scriptural works.
+public enum LanguageType: String, Codable, Equatable, Sendable {
+    case hebrew = "hebrew"
+    case greek = "greek"
+    case syriac = "syriac"
+    case arabic = "arabic"
+    case aramaic = "aramaic"
+    case protoCuneiform = "protoCuneiform"
+    case akkadian = "akkadian"
+    case ugaritic = "ugaritic"
+    case pali = "pali"
+    case latin = "latin"
+    case dutch = "dutch"
+    case french = "french"
+    case italian = "italian"
+    case english = "english"
+}
+
+/// Published corpus in the library catalog.
+public struct LibraryCorpus: Codable, Equatable, Sendable {
+    /// Unique corpus identifier.
+    public var uid: String
+    /// Display name.
+    public var name: String
+    /// Primary language.
+    public var language: String?
+    /// Corpus type.
+    public var type: String?
+    /// Content category.
+    public var category: String?
+    /// Corpus version.
+    public var version: String
+    /// Availability flag.
+    public var available: Bool
+
+    public init(uid: String, name: String, language: String? = nil, type: String? = nil, category: String? = nil, version: String, available: Bool) {
+        self.uid = uid
+        self.name = name
+        self.language = language
+        self.type = type
+        self.category = category
+        self.version = version
+        self.available = available
+    }
+}
+
+/// Licence catalog entry.
+public struct License: Codable, Equatable, Sendable {
+    /// SPDX or custom identifier.
+    public var id: String
+    /// Licence title.
+    public var title: String
+    /// Reference URL.
+    public var url: String?
+    /// Applies to content.
+    public var domainContent: Bool
+    /// Applies to data.
+    public var domainData: Bool
+    /// Applies to software.
+    public var domainSoftware: Bool
+    /// Licence family (CC, GPL, ...).
+    public var family: String?
+    /// Maintaining organization.
+    public var maintainer: String?
+    /// Lifecycle status.
+    public var status: LicenseStatus
+    /// Generic licence flag.
+    public var isGeneric: Bool
+    /// Previous identifiers.
+    public var legacyIds: [String]?
+    /// Open Definition conformance.
+    public var odConformance: LicenseConformance?
+    /// Open Source Definition conformance.
+    public var osdConformance: LicenseConformance?
+    /// Downloaded or edited licence text, null until first fetched.
+    public var fullText: String?
+    /// Creation time.
+    public var createdAt: Date
+    /// Last update time.
+    public var updatedAt: Date?
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case url
+        case domainContent = "domain_content"
+        case domainData = "domain_data"
+        case domainSoftware = "domain_software"
+        case family
+        case maintainer
+        case status
+        case isGeneric = "is_generic"
+        case legacyIds = "legacy_ids"
+        case odConformance = "od_conformance"
+        case osdConformance = "osd_conformance"
+        case fullText = "full_text"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(id: String, title: String, url: String? = nil, domainContent: Bool, domainData: Bool, domainSoftware: Bool, family: String? = nil, maintainer: String? = nil, status: LicenseStatus, isGeneric: Bool, legacyIds: [String]? = nil, odConformance: LicenseConformance? = nil, osdConformance: LicenseConformance? = nil, fullText: String? = nil, createdAt: Date, updatedAt: Date? = nil) {
+        self.id = id
+        self.title = title
+        self.url = url
+        self.domainContent = domainContent
+        self.domainData = domainData
+        self.domainSoftware = domainSoftware
+        self.family = family
+        self.maintainer = maintainer
+        self.status = status
+        self.isGeneric = isGeneric
+        self.legacyIds = legacyIds
+        self.odConformance = odConformance
+        self.osdConformance = osdConformance
+        self.fullText = fullText
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Open Definition / OSD review verdict.
+public enum LicenseConformance: String, Codable, Equatable, Sendable {
+    case notReviewed = "not reviewed"
+    case approved = "approved"
+    case rejected = "rejected"
+}
+
+/// Lifecycle status of a licence.
+public enum LicenseStatus: String, Codable, Equatable, Sendable {
+    case active = "active"
+    case retired = "retired"
+    case superseded = "superseded"
+}
+
+/// Severity of a conversion log line.
+public enum LogTone: String, Codable, Equatable, Sendable {
+    case info = "info"
+    case success = "success"
+    case error = "error"
+}
+
+/// Bibliographic and descriptive metadata.
+public struct Metadata: Codable, Equatable, Sendable {
+    /// Bibliographic title.
+    public var title: String?
+    /// Ordered creator names as supplied by the source.
+    public var creators: [String]
+    /// Language identifier as supplied; no normalization is imposed.
+    public var language: String?
+    /// Publisher name.
+    public var publisher: String?
+    /// Publication date, preserving uncertain or partial dates.
+    public var date: String?
+    /// Descriptive summary.
+    public var description: String?
+    /// External bibliographic identifier; distinct from domain identity.
+    public var identifier: String?
+    /// Rights or licence statement.
+    public var rights: String?
+    /// Subject terms.
+    public var subjects: [String]
+    /// Ordered, repeatable descriptive properties.
+    public var properties: [Property]
+
+    public init(title: String? = nil, creators: [String], language: String? = nil, publisher: String? = nil, date: String? = nil, description: String? = nil, identifier: String? = nil, rights: String? = nil, subjects: [String], properties: [Property]) {
+        self.title = title
+        self.creators = creators
+        self.language = language
+        self.publisher = publisher
+        self.date = date
+        self.description = description
+        self.identifier = identifier
+        self.rights = rights
+        self.subjects = subjects
+        self.properties = properties
+    }
+}
+
+/// A document content node: a structural section or a leaf block.
+public enum Node: Codable, Equatable, Sendable {
+    case section(Section)
+    case block(Block)
+
+    private enum CodingKeys: String, CodingKey { case type }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(String.self, forKey: .type) {
+        case "section": self = .section(try Section(from: decoder))
+        case "block": self = .block(try Block(from: decoder))
+        case let tag:
+            throw DecodingError.dataCorruptedError(forKey: .type, in: container, debugDescription: "unknown Node type \(tag)")
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .section(let value):
+            try container.encode("section", forKey: .type)
+            try value.encode(to: encoder)
+        case .block(let value):
+            try container.encode("block", forKey: .type)
+            try value.encode(to: encoder)
+        }
+    }
+}
+
+public typealias NodeId = UInt64
+
+/// Statistics for one node type.
+public struct NodeTypeCount: Codable, Equatable, Sendable {
+    /// Node type name.
+    public var type: String
+    /// Number of nodes.
+    public var count: Int64
+    /// Average slot count.
+    public var avgSlots: Double?
+    /// True for the slot type.
+    public var isSlot: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case type
+        case count
+        case avgSlots = "avg_slots"
+        case isSlot = "is_slot"
+    }
+
+    public init(type: String, count: Int64, avgSlots: Double? = nil, isSlot: Bool? = nil) {
+        self.type = type
+        self.count = count
+        self.avgSlots = avgSlots
+        self.isSlot = isSlot
+    }
+}
+
+/// Organization or institution owning projects.
+public struct Organization: Codable, Equatable, Sendable {
+    /// Organization identity.
+    public var id: UUID
+    /// Organization name.
+    public var name: String
+    /// Organization website.
+    public var website: String?
+    /// Creation time.
+    public var createdAt: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case website
+        case createdAt = "created_at"
+    }
+
+    public init(id: UUID, name: String, website: String? = nil, createdAt: Date) {
+        self.id = id
+        self.name = name
+        self.website = website
+        self.createdAt = createdAt
+    }
+}
+
+/// Token within a passage.
+public struct PassageToken: Codable, Equatable, Sendable {
+    /// Token text.
+    public var text: String
+    /// Following whitespace or punctuation.
+    public var after: String
+    /// Node number.
+    public var node: Int64?
+
+    public init(text: String, after: String, node: Int64? = nil) {
+        self.text = text
+        self.after = after
+        self.node = node
+    }
+}
+
+/// A scholarly project; scriptural types require languages (FR-006), categorized types require a category (FR-007).
+public struct Project: Codable, Equatable, Sendable {
+    /// Project identity.
+    public var id: UUID
+    /// Project name.
+    public var name: String
+    /// Project description.
+    public var description: String?
+    /// Workflow status.
+    public var status: ProjectStatus
+    /// Work classification.
+    public var type: BookType?
+    /// Source languages for scriptural types; empty when not applicable.
+    public var language: [LanguageType]?
+    /// Content category for categorized types.
+    public var category: CategoryType?
+    /// Creating user; never null (FR-015).
+    public var creatorId: UUID
+    /// Owning organization.
+    public var organizationId: UUID?
+    /// Creation time.
+    public var createdAt: Date
+    /// Last update time.
+    public var updatedAt: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case description
+        case status
+        case type
+        case language
+        case category
+        case creatorId = "creator_id"
+        case organizationId = "organization_id"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: BookType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
+        self.id = id
+        self.name = name
+        self.description = description
+        self.status = status
+        self.type = type
+        self.language = language
+        self.category = category
+        self.creatorId = creatorId
+        self.organizationId = organizationId
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Library corpora loaded alongside a project's dataset.
+public struct ProjectCorpusLink: Codable, Equatable, Sendable {
+    /// Project.
+    public var projectId: UUID
+    /// Library corpus.
+    public var corpusId: String
+    /// Link creation time.
+    public var linkedAt: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case projectId = "project_id"
+        case corpusId = "corpus_id"
+        case linkedAt = "linked_at"
+    }
+
+    public init(projectId: UUID, corpusId: String, linkedAt: Date) {
+        self.projectId = projectId
+        self.corpusId = corpusId
+        self.linkedAt = linkedAt
+    }
+}
+
+/// Licence attached to a project. agreed_at pairs with agreed_by_user_id under a check constraint; pending exactly when agreed_at is null.
+public struct ProjectLicense: Codable, Equatable, Sendable {
+    /// Project.
+    public var projectId: UUID
+    /// Licence.
+    public var licenceId: String
+    /// Agreement timestamp; null while pending.
+    public var agreedAt: Date?
+    /// Agreeing user; null together with agreed_at.
+    public var agreedByUserId: UUID?
+
+    private enum CodingKeys: String, CodingKey {
+        case projectId = "project_id"
+        case licenceId = "licence_id"
+        case agreedAt = "agreed_at"
+        case agreedByUserId = "agreed_by_user_id"
+    }
+
+    public init(projectId: UUID, licenceId: String, agreedAt: Date? = nil, agreedByUserId: UUID? = nil) {
+        self.projectId = projectId
+        self.licenceId = licenceId
+        self.agreedAt = agreedAt
+        self.agreedByUserId = agreedByUserId
+    }
+}
+
+/// Workflow status for a project.
+public enum ProjectStatus: String, Codable, Equatable, Sendable {
+    case draft = "draft"
+    case started = "started"
+    case readyForReview = "ready-for-review"
+    case published = "published"
+    case failed = "failed"
+}
+
+/// Ordered, repeatable descriptive property.
+public struct Property: Codable, Equatable, Sendable {
+    /// Namespaced property key.
+    public var key: String
+    /// Textual descriptive value; structured analysis belongs in typed annotations.
+    public var value: String
+
+    public init(key: String, value: String) {
+        self.key = key
+        self.value = value
+    }
+}
+
+/// Origin and transformation history of a value.
+public struct Provenance: Codable, Equatable, Sendable {
+    /// Namespaced derivation method, for example source:transcription or ai:inference.
+    public var method: String
+    /// Responsible person, software, or model and version.
+    public var agent: String?
+    /// Evidence consulted.
+    public var sources: [Source]
+    /// Inputs from which this value was derived.
+    public var derivedFrom: [Reference]
+
+    private enum CodingKeys: String, CodingKey {
+        case method
+        case agent
+        case sources
+        case derivedFrom = "derived_from"
+    }
+
+    public init(method: String, agent: String? = nil, sources: [Source], derivedFrom: [Reference]) {
+        self.method = method
+        self.agent = agent
+        self.sources = sources
+        self.derivedFrom = derivedFrom
+    }
+}
+
+/// Cross-reference to another corpus location.
+public struct Reference: Codable, Equatable, Sendable {
+    /// Target corpus.
+    public var corpus: String
+    /// Target document.
+    public var document: String
+    /// Target node, or the whole document.
+    public var node: UInt64?
+    /// Optional Unicode scalar range; requires a block node.
+    public var range: TextRange?
+
+    public init(corpus: String, document: String, node: UInt64? = nil, range: TextRange? = nil) {
+        self.corpus = corpus
+        self.document = document
+        self.node = node
+        self.range = range
+    }
+}
+
+/// Structural node containing ordered children.
+public struct Section: Codable, Equatable, Sendable {
+    /// Identity within the document.
+    public var id: UInt64
+    /// Namespaced semantic role, such as bible:chapter or paper:section.
+    public var kind: String
+    /// Optional display title.
+    public var title: String?
+    /// Ordered nested sections and blocks.
+    public var children: [Node]
+    /// Descriptive properties.
+    public var metadata: Metadata
+
+    public init(id: UInt64, kind: String, title: String? = nil, children: [Node], metadata: Metadata) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.children = children
+        self.metadata = metadata
+    }
+}
+
+/// Navigation section entry.
+public struct SectionEntry: Codable, Equatable, Sendable {
+    /// Section title.
+    public var title: String
+    /// Section reference.
+    public var ref: String
+    /// Node type.
+    public var otype: String?
+    /// Number of children.
+    public var childCount: Int64?
+    /// Node count.
+    public var nodes: Int64?
+    /// Word count.
+    public var words: Int64?
+    /// Children truncated.
+    public var truncated: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case title
+        case ref
+        case otype
+        case childCount = "child_count"
+        case nodes
+        case words
+        case truncated
+    }
+
+    public init(title: String, ref: String, otype: String? = nil, childCount: Int64? = nil, nodes: Int64? = nil, words: Int64? = nil, truncated: Bool? = nil) {
+        self.title = title
+        self.ref = ref
+        self.otype = otype
+        self.childCount = childCount
+        self.nodes = nodes
+        self.words = words
+        self.truncated = truncated
+    }
+}
+
+/// Reference to external evidence; never fetched by this crate.
+public struct Source: Codable, Equatable, Sendable {
+    /// Opaque source locator.
+    public var locator: String
+    /// Human-readable source description.
+    public var description: String?
+    /// Source format label, such as tei or epub; extensible, not a parser registry.
+    public var format: String?
+
+    public init(locator: String, description: String? = nil, format: String? = nil) {
+        self.locator = locator
+        self.description = description
+        self.format = format
+    }
+}
+
+/// Formats the conversion service accepts; .xml routes to tei (corpora-py#105).
+public enum SourceFormat: String, Codable, Equatable, Sendable {
+    case epub = "epub"
+    case html = "html"
+    case tei = "tei"
+    case pdf = "pdf"
+    case plain = "plain"
+    case tfZip = "tf_zip"
+    case teiZip = "tei_zip"
+}
+
+/// Unicode scalar range within a block's text.
+public struct TextRange: Codable, Equatable, Sendable {
+    /// Start offset, inclusive.
+    public var start: UInt32
+    /// End offset, exclusive.
+    public var end: UInt32
+
+    public init(start: UInt32, end: UInt32) {
+        self.start = start
+        self.end = end
+    }
+}
+
+public typealias Timestamp = Date
+
+/// A single token with its exact trailing separator.
+public struct Token: Codable, Equatable, Sendable {
+    /// Token text without normalization.
+    public var text: String
+    /// Exact following whitespace or punctuation.
+    public var after: String
+
+    public init(text: String, after: String) {
+        self.text = text
+        self.after = after
+    }
+}
+
+/// Directory user with profile fields.
+public struct User: Codable, Equatable, Sendable {
+    /// User identity.
+    public var id: UUID
+    /// Handle used in mentions and links, without the @.
+    public var username: String
+    /// Email address.
+    public var email: String
+    /// Full name, shown across Corpora.
+    public var name: String?
+    /// Portrait image URL; the UI falls back to initials.
+    public var avatarUrl: String?
+    /// One of VOCATIONS, or a value written before the list existed.
+    public var vocation: String?
+    /// One of TRADITIONS, or a value written before the list existed.
+    public var tradition: String?
+    /// Working languages, freeform.
+    public var languages: String?
+    /// Institution or society.
+    public var affiliation: String?
+    /// Personal or academic site, without the scheme.
+    public var website: String?
+    /// Short profile summary.
+    public var bio: String?
+    /// Account creation time.
+    public var createdAt: Date
+    /// Last profile update.
+    public var updatedAt: Date?
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case username
+        case email
+        case name
+        case avatarUrl = "avatar_url"
+        case vocation
+        case tradition
+        case languages
+        case affiliation
+        case website
+        case bio
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
+    public init(id: UUID, username: String, email: String, name: String? = nil, avatarUrl: String? = nil, vocation: String? = nil, tradition: String? = nil, languages: String? = nil, affiliation: String? = nil, website: String? = nil, bio: String? = nil, createdAt: Date, updatedAt: Date? = nil) {
+        self.id = id
+        self.username = username
+        self.email = email
+        self.name = name
+        self.avatarUrl = avatarUrl
+        self.vocation = vocation
+        self.tradition = tradition
+        self.languages = languages
+        self.affiliation = affiliation
+        self.website = website
+        self.bio = bio
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+public typealias Uuid = UUID
+
+/// Verdict of the post-conversion validation (corpora-py POST /validate).
+public struct ValidationOutcome: Codable, Equatable, Sendable {
+    /// Validation verdict.
+    public var status: ValidationStatus
+    /// Failure reasons.
+    public var reasons: [String]?
+    /// Raw CorpusStats (max_slot, node_types, node_features, edge_features).
+    public var stats: [String: Int64]?
+
+    public init(status: ValidationStatus, reasons: [String]? = nil, stats: [String: Int64]? = nil) {
+        self.status = status
+        self.reasons = reasons
+        self.stats = stats
+    }
+}
+
+/// Post-conversion validation verdict.
+public enum ValidationStatus: String, Codable, Equatable, Sendable {
+    case running = "running"
+    case valid = "valid"
+    case invalid = "invalid"
+    case skipped = "skipped"
+}
+
+/// Kind of change recorded in a corpus version.
+public enum VersionFileKind: String, Codable, Equatable, Sendable {
+    case added = "added"
+    case modified = "modified"
+    case deleted = "deleted"
+}

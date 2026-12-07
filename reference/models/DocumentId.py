@@ -1,0 +1,1 @@
+type DocumentId = str

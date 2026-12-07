@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.XKyaHtl9.js";import{t}from"./is-equal-BuZW92e4.BEHGvP8t.js";import{n}from"./react-dom.B9zIfLd2.js";var r=e(n(),1);function i(e,n,i=(e,n)=>!t(e,n)){let[a,o]=(0,r.useState)(e);i(a,e)&&(n(e,a),o(e))}export{i as t};

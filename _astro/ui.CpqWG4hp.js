@@ -1,0 +1,1 @@
+import{n as e}from"./base.DLkEkiRx.js";import{t}from"./full.-AkvYfGB.js";function n(n={}){return e({...n,shiki:n.shiki??t})}export{n as createOpenAPIPage};

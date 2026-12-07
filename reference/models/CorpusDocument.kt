@@ -1,0 +1,23 @@
+@Serializable
+data class CorpusDocument(
+    val `id`: String,
+    val `project_id`: String,
+    val `name`: String,
+    val `source`: CorpusSource,
+    val `path`: String,
+    val `filename`: String?,
+    val `job_id`: String?,
+    val `uploaded_at`: String,
+    val `corpus_type`: CorpusType?,
+    val `source_format`: String?,
+    val `licence`: String?,
+    val `language`: String?,
+    val `size_bytes`: Long?,
+    val `docs_count`: Long?,
+    val `nodes`: Long?,
+    val `words`: Long?,
+    val `status`: DocumentStatus?,
+    val `converted_at`: String?,
+    val `description`: String?,
+    val `toc`: List<CorpusTocSection>?,
+)

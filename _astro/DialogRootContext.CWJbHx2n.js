@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.XKyaHtl9.js";import{at as t}from"./useTransitionStatus.D3YrTX5m.js";import{n}from"./react-dom.B9zIfLd2.js";var r=e(n(),1),i=r.createContext(void 0);function a(e){let n=r.useContext(i);if(!e&&n===void 0)throw Error(t(27));return n}export{a as n,i as t};

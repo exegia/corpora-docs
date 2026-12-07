@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.XKyaHtl9.js";import{t}from"./dynamic-codeblock.core.BFxAUocS.js";import{t as n}from"./jsx-runtime.CpoXNhZb.js";import{t as r}from"./full.-AkvYfGB.js";var i=e({DynamicCodeBlock:()=>o}),a=n();function o(e){return(0,a.jsx)(t,{highlighter:()=>r.getOrInit(),options:{themes:{light:`github-light`,dark:`github-dark`}},...e})}export{i as n,o as t};

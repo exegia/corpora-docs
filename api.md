@@ -1,0 +1,51 @@
+# API (https://docs.exegia.co/api)
+
+The API owns authentication, database-backed operations, and access to job progress and validation results. The backend design assigns new compute-heavy jobs to the local CLI sidecar. This guide covers the existing HTTP endpoints. [Backend project brief](/backend)
+
+<span id="learn-in-this-order"></span>
+
+## Send your first request [#send-your-first-request]
+
+Check the hosted API from a terminal. This request needs no token.
+
+```bash
+curl -fsS https://api.exegia.co/v1/health
+```
+
+**Expected response** `{"status":"ok"}`
+
+[Continue the quickstart](/api/getting-started) · [Choose a credential for protected routes](/api/authentication)
+
+## What can I do? [#what-can-i-do]
+
+<Tabs items={["Read and edit", "Check and convert", "Curate"]}>
+<Tab value="Read and edit">
+
+[Create and import a corpus](/api/corpus-workflow), then read its manifest, sections, nodes, or paginated passages. Owners can edit a node, inspect version history, restore a version, or share read access. [Editing and recovery](/api/endpoints#corpus-editing-recovery-and-sharing)
+
+</Tab>
+<Tab value="Check and convert">
+
+[Validate an archive](/core#validate-an-archive) with a user token. A trusted service can check a source document or submit a multipart conversion and download the resulting ZIP. [Conversion operations](/api/endpoints#checks-and-conversion)
+
+</Tab>
+<Tab value="Curate">
+
+[Create a working draft](/core#create-a-private-working-draft) from a completed conversion you own. Use its revision to browse text, review suggestions, and inspect change history. [Curation operations](/api/endpoints#references-and-ai)
+
+</Tab>
+</Tabs>
+
+## Look up one operation [#look-up-one-operation]
+
+<Cards>
+  <Card title="OpenAPI" href="/api/openapi" description="Download the deployed schema for client generation and contract checks." />
+  <Card title="Endpoint directory" href="/api/endpoints" description="Choose a method to see its payload, response, and access requirements." />
+  <Card title="Testing and troubleshooting" href="/api/testing" description="Run a local server or look up a failing status code." />
+</Cards>
+
+<Callout title="Playground requests reach the selected server" type="warn">
+Use a disposable corpus for writes. Creation, import, visibility changes, and deletion affect real data. [QA cleanup](/core/qa-testing#cleanup)
+</Callout>
+
+[See how the services connect](/api/architecture) · [Connect an MCP client](/mcp-tools)

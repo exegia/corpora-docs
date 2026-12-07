@@ -1,0 +1,1 @@
+import{f as e}from"./parse.DRy-lKGv.js";import{n as t}from"./DialogTitle.DUgYD4Ff.js";var n=e(function(e){return t(`dialog`,e)});export{n as t};

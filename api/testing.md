@@ -1,0 +1,98 @@
+# Testing (https://docs.exegia.co/api/testing)
+
+## Choose a test level [#choose-a-test-level]
+
+| Level | What it proves | Typical command or action |
+| --- | --- | --- |
+| Public smoke test | The deployed API can answer | `curl https://api.exegia.co/v1/health` |
+| Unit tests | Local behavior under controlled inputs | `uv run pytest tests/api -q` |
+| Real local integration | Auth, database, storage, and reader cooperate | Opt-in Supabase tests; see [QA testing](/core/qa-testing) |
+| Hosted lifecycle | The deployed route works with real services | Dedicated account and disposable corpus |
+| Desktop QA | A real user interface can call and display the API | The `gpui-corpora` QA branch |
+
+A passing health check is a starting point, not full integration evidence.
+
+## Local test token [#local-test-token]
+
+Clone the API and install its dependencies:
+
+```bash
+git clone https://github.com/exegia/corpora-api.git
+cd corpora-api
+make doctor
+make setup
+```
+
+Build the core executable in a separate checkout (requires Rust):
+
+```bash
+git clone --branch v0.6.3 https://github.com/exegia/corpora-core.git ../corpora-core
+cargo build --manifest-path ../corpora-core/Cargo.toml --locked \
+  -p corpora-core --features spellcheck --bin corpora-text-check
+export CORPORA_TEXT_CHECK_BIN="$(cd ../corpora-core && pwd)/target/debug/corpora-text-check"
+```
+
+This executable handles language detection and checks. Spelling also needs configured dictionaries; converters have their own executable paths. See the [repository setup guide](https://github.com/exegia/corpora-api#development).
+
+Start a loopback-only server with an obviously fake service token:
+
+```bash
+export CORPORA_API_TOKEN=example-local-only
+uv run uvicorn corpora_api.app:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, set the same local token and try language detection:
+
+```bash
+export CORPORA_API_TOKEN=example-local-only
+curl --fail-with-body --silent --show-error \
+  http://127.0.0.1:8000/v1/language/detect \
+  -H "Authorization: Bearer $CORPORA_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Hello world","locale":"en-US"}'
+```
+
+Check the [operation schema](/api/detect_language_v1_language_detect_post) for the fields and result. This fake credential is only the local service-token gate. It does not create a Supabase session, unlock corpus routes, or work in production. Checks and converters also need their configured core executables; missing tools return **503**.
+
+For a local user-owned lifecycle, use a disposable Supabase stack and the opt-in integration tests. Do not weaken production authentication to make examples work.
+
+## Understand an error [#understand-an-error]
+
+Many errors have this form:
+
+```json
+{"detail":"Corpus not found"}
+```
+
+Validation errors may instead have an array of field errors in `detail`. Use the status code first, then the operation's documented schema.
+
+<Accordions>
+<Accordion title="401 or 404 · identity and access">
+
+For 401, check the credential required by the operation and sign in again if the session ended. For 404, verify the ID and its visibility to this caller. [Credential guide](/api/authentication)
+
+</Accordion>
+<Accordion title="409 · stale revision or conflicting retry">
+
+Read the current revision and operation receipt. Reuse the original operation ID and input for an exact retry.
+
+</Accordion>
+<Accordion title="413 or 422 · rejected input">
+
+For 413, reduce the upload or request size. For 422, inspect field errors or validation findings against the operation schema.
+
+</Accordion>
+<Accordion title="502 or 503 · backing service unavailable">
+
+Check the configured tools, storage, and service status. Inspect an existing write's receipt before retrying.
+
+</Accordion>
+</Accordions>
+
+A 200 or 201 indicates success. A 202 means the operation is pending. Poll its documented status route.
+
+A timeout does not prove a write failed. Query its status and retain the original operation ID. Do not create a fresh corpus or operation ID just to hide an uncertain result.
+
+## Keep a useful QA receipt [#keep-a-useful-qa-receipt]
+
+Record the code revision, environment, synthetic corpus ID, request names, HTTP statuses, assertions, and cleanup results. Exclude tokens, passwords, full authorization headers, and private corpus text. The [cleanup checklist](/core/qa-testing#cleanup) describes the finish line.

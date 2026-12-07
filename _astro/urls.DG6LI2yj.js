@@ -1,0 +1,1 @@
+function e(e){return e.length>1&&e.endsWith(`/`)?e.slice(0,-1):e}function t(t,n,r=!1){return t=e(t),n=e(n),t===n||r&&n.startsWith(`${t}/`)}export{e as n,t};

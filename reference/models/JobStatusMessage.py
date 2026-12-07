@@ -1,0 +1,15 @@
+JobStatusMessage = TypedDict("JobStatusMessage", {
+    "id": "str",
+    "source_format": "str",
+    "name": "str",
+    "display_name": "str | None",
+    "status": "JobStatus",
+    "created_at": "int",
+    "started_at": "int | None",
+    "finished_at": "int | None",
+    "error": "str | None",
+    "logs": "list[str]",
+    "last_log": "str | None",
+    "result_filename": "str",
+    "download_ready": "bool",
+})

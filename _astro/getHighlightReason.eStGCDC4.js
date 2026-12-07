@@ -1,0 +1,1 @@
+import{J as e,W as t,X as n}from"./useTransitionStatus.D3YrTX5m.js";function r(r){return r==null?e:r.type.startsWith(`key`)?t:r.type.startsWith(`mouse`)||r.type.startsWith(`pointer`)?n:e}export{r as t};

@@ -1,0 +1,18 @@
+License = TypedDict("License", {
+    "id": "str",
+    "title": "str",
+    "url": "str | None",
+    "domain_content": "bool",
+    "domain_data": "bool",
+    "domain_software": "bool",
+    "family": "str | None",
+    "maintainer": "str | None",
+    "status": "LicenseStatus",
+    "is_generic": "bool",
+    "legacy_ids": "list[str] | None",
+    "od_conformance": "LicenseConformance | None",
+    "osd_conformance": "LicenseConformance | None",
+    "full_text": "str | None",
+    "created_at": "str",
+    "updated_at": "str | None",
+})
