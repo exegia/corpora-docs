@@ -6,7 +6,7 @@ Use Node 24, npm and Python 3. Run `make setup` to install the locked dependenci
 
 ## Publishing
 
-Open a feature PR against `dev`. Ready PRs run the docs typecheck, site build and navigation checks. The daily promotion merges reviewed work from `dev` into `next`, where automation cuts a draft `release/vX.Y.Z` PR. A merge to `main` publishes the verified static site to the `gh-pages` branch. GitHub Pages serves it at `docs.exegia.co`. The Vercel runtime serves documentation MCP and AI chat through `api.exegia.co/docs/mcp` and `api.exegia.co/docs/ai`.
+Open a feature PR against `dev`. Ready PRs run the docs typecheck, site build and navigation checks. The daily promotion merges reviewed work from `dev` into `next`, where automation cuts a draft `release/vX.Y.Z` PR. A merge to `main` publishes the verified static site to the `gh-pages` branch. GitHub Pages serves it at `docs.exegia.co`. Readers can search the generated index in their browser.
 
 Release PRs run `make pack` to archive the static build. Pages publishes from the root of `gh-pages`. To restore a previous site, revert its publication commit on that branch.
 

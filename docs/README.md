@@ -7,7 +7,7 @@ multipart conversion uploads, ZIP responses, and PDF score-gated reports.
 The `/api` reference also documents `POST /v1/checks/text-fabric` for a
 bounded static TF ZIP preflight. The API MCP server at `api.exegia.co/v1/mcp/`
 exposes the matching `check_text_fabric_archive` tool and `text_fabric_checker`
-host prompt; documentation search uses `https://api.exegia.co/docs/mcp`.
+host prompt. The docs search index is served from `/api/search.json`.
 
 ## Development
 
@@ -15,17 +15,13 @@ host prompt; documentation search uses `https://api.exegia.co/docs/mcp`.
 npm run dev
 ```
 
-`npm run types:check` and `npm run build` verify the site. GitHub Pages publishes the static output in `dist/`, including the browser search index. The server build uses the Vercel adapter for documentation MCP and rate-limited chat. Browsers call `https://api.exegia.co/docs/ai`.
+`npm run types:check` and `npm run build` verify the site. GitHub Pages publishes the static output in `dist/`, including the browser search index.
 
 `npm install` applies the version-checked `fumadocs-openapi` 12.6.2 example
 patch. It unwraps sampled JSON examples before the playground clones them.
 Remove the patch after upgrading to a version that fixes this upstream.
 
-AI chat uses Vercel's deployment OIDC token for AI Gateway authentication, or
-`AI_GATEWAY_API_KEY` outside Vercel. It returns 503 until
-`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in the Vercel project. The request guard
-caps body size, message count, and requests per hour. `/llms.txt` and
-`/llms-full.txt` are generated automatically.
+`/llms.txt` and `/llms-full.txt` are generated alongside the HTML reference.
 
 ## Content sources
 
@@ -48,4 +44,4 @@ shapes. The language index distinguishes source modules from declaration excerpt
 The GraphQL explorer uses the SDL from the [development gateway snapshot](https://github.com/exegia/corpora-api/tree/d6b89d6d7dffe80489e7dbc2af1b7a614b1f0000/graphql).
 Schema queries execute in the browser. The downloadable live explorer sends
 requests through loopback to the developer's gateway. MCP setup lives under
-`/mcp-tools`; the documentation MCP server uses `https://api.exegia.co/docs/mcp`.
+`/mcp-tools`.

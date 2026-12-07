@@ -1,22 +1,13 @@
 ---
 title: MCP
-description: Connect an MCP client to documentation search, source checks, or your private Doc4CF reports.
+description: Connect an MCP client to source checks or your private Doc4CF reports.
 ---
 
 ## Connect a client
 
 Use an MCP client that supports **Streamable HTTP**. Add a remote server in its settings, choose a URL below, then reconnect and list its tools. The hosted servers need no local Corpora installation.
 
-<Tabs items={["Docs search", "Source checks", "Private reports"]}>
-<Tab value="Docs search">
-
-**URL** `https://api.exegia.co/docs/mcp`
-
-**Credential** None.
-
-Use `list_pages` to browse the guides, `search` to find a topic, or `get_page` to read a result. Try asking your client to find the CLI installation guide.
-
-</Tab>
+<Tabs items={["Source checks", "Private reports"]}>
 <Tab value="Source checks">
 
 **URL** `https://api.exegia.co/v1/mcp/`
@@ -58,6 +49,5 @@ Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
 
 | Symptom | What to check |
 | --- | --- |
-| Only search tools appear | The client is connected to the docs server. Choose the source checks or reports URL, then refresh its tool list. |
 | HTTP 401 | Verify the bearer type for that server. For private reports, sign in again if the session ended. |
 | A check or report returns 503 | Confirm the required Core tool, storage, and reports migration are configured for the deployment. [API debugging](/api/testing#understand-an-error) |
