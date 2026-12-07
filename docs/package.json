@@ -14,7 +14,7 @@
     "prebuild": "python3 scripts/section-pages.py && node scripts/model-reference.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.4",
+    "@astrojs/react": "^7.1.9",
     "@astrojs/vercel": "^12.0.0",
     "@fontsource-variable/figtree": "5.3.0",
     "@fontsource-variable/inter": "5.3.0",
