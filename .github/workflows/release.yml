@@ -5,12 +5,6 @@ on:
     types: [ closed ]
     branches: [ main ]
   workflow_dispatch:
-    inputs:
-      bump:
-        description: Bump for the next release branch
-        default: minor
-        type: choice
-        options: [ major, minor, patch ]
 
 concurrency:
   group: release
@@ -34,7 +28,6 @@ jobs:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
 
-      # Full history: `gh release --generate-notes` needs the preceding tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -55,11 +48,9 @@ jobs:
           BRANCH: ${{ github.head_ref }}
         run: make delete-branch
 
-  next-release:
-    name: next-release
+  wrapup:
+    name: wrapup
     needs: [ release ]
-    # `release` is skipped on a manual dispatch, which is exactly the bootstrap
-    # case — so run whenever it did not actually fail.
     if: ${{ always() && (github.event_name == 'workflow_dispatch' || needs.release.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +60,6 @@ jobs:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
 
-      # Full history and tags: `make next-version` reads the newest vX.Y.Z tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -77,11 +67,16 @@ jobs:
           fetch-tags: true
           token: ${{ steps.app-token.outputs.token }}
 
-
-      - name: Open the next release branch
+      - name: Sync lanes and clean up
         env:
-          BUMP: ${{ inputs.bump || 'minor' }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          git config user.name  "corpora-automation[bot]"
-          git config user.email "corpora-automation[bot]@users.noreply.github.com"
-          make release-branch
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          make bootstrap-lanes
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            make sync-lanes
+            make cleanup-cycle
+          fi

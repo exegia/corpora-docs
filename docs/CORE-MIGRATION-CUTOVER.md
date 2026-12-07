@@ -18,7 +18,7 @@ These links record stateful QA on the releases named in each ticket. The [releas
 
 ## Verify a deployment
 
-1. Capture the production deployment IDs for **corpora-api** and **corpora-api-docs** separately. The root `api.exegia.co` alias belongs to the existing service. Inspect the API's versioned destination and verify it also through the public hostname.
+1. Capture the production deployment IDs for **corpora-api** and **corpora-docs** separately. The root `api.exegia.co` alias belongs to the existing service. Inspect the API's versioned destination and verify it also through the public hostname.
 2. Compare parsed JSON from `GET /v1/openapi.json` with `docs/openapi.json` from the release tag. Check the health response, credential requirements and payload examples on `/core` and `/cli`. The OpenAPI info version describes the contract and does not identify the deployed Git commit.
 3. Run the unit and opt-in integration checks appropriate to a changed handler. For hosted stateful QA use the [fixture and cleanup procedure](https://docs.exegia.co/core/qa-testing). Distinguish production observations, earlier receipts, and local tests in the release ticket.
 

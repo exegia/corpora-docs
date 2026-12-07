@@ -4,32 +4,12 @@
   "enforcement": "active",
   "bypass_actors": [
     {
-      "actor_id": null,
-      "actor_type": "OrganizationAdmin",
-      "bypass_mode": "always"
-    },
-    {
       "actor_id": 5,
       "actor_type": "RepositoryRole",
       "bypass_mode": "always"
     },
     {
-      "actor_id": 8329,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
-    },
-    {
-      "actor_id": 946600,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
-    },
-    {
-      "actor_id": 1143301,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
-    },
-    {
-      "actor_id": 1236702,
+      "actor_id": 4425676,
       "actor_type": "Integration",
       "bypass_mode": "always"
     }
@@ -57,7 +37,9 @@
         "require_last_push_approval": false,
         "required_approving_review_count": 0,
         "required_review_thread_resolution": true,
-        "allowed_merge_methods": ["merge"]
+        "allowed_merge_methods": [
+          "merge"
+        ]
       }
     },
     {
@@ -70,6 +52,12 @@
           },
           {
             "context": "check"
+          },
+          {
+            "context": "package"
+          },
+          {
+            "context": "Detect hardcoded secrets"
           }
         ],
         "strict_required_status_checks_policy": true

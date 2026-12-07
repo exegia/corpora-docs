@@ -7,7 +7,7 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [dev]
     paths: ["sections/*.yml", "scripts/mirror_sections.py"]
 
 permissions:
@@ -30,15 +30,14 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ steps.docs.outputs.token }}
-      - name: Select the current docs release
-        id: release
+      - name: Prepare a refresh against dev
+        id: refresh
         env:
           GH_TOKEN: ${{ steps.docs.outputs.token }}
         run: |
           set -euo pipefail
-          base=$(git for-each-ref --sort=-v:refname --format='%(refname:strip=3)' 'refs/remotes/origin/release/v*' | head -1)
-          test -n "$base"
-          prefix="docs/refresh-${base#release/}-"
+          base=dev
+          prefix="docs/refresh-dev-"
           branch="${prefix}${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
@@ -46,16 +45,16 @@ jobs:
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           if [ "$pending" = 0 ]; then git switch --create "$branch" "origin/$base"; fi
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
-        if: steps.release.outputs.pending == '0'
+        if: steps.refresh.outputs.pending == '0'
         id: sources
         with:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           owner: exegia
-          repositories: corpora-db,corpora-py,corpora-auth
+          repositories: corpora-db,corpora-py,corpora-tf,corpora-auth
           permission-contents: read
       - name: Refresh from source releases and production
-        if: steps.release.outputs.pending == '0'
+        if: steps.refresh.outputs.pending == '0'
         env:
           GH_TOKEN: ${{ steps.sources.outputs.token }}
           SOURCES_TOKEN: ${{ steps.sources.outputs.token }}
@@ -64,11 +63,11 @@ jobs:
           python3 scripts/release-inputs.py
           python3 scripts/mirror_sections.py
       - name: Open a draft review for changed inputs
-        if: steps.release.outputs.pending == '0'
+        if: steps.refresh.outputs.pending == '0'
         env:
           GH_TOKEN: ${{ steps.docs.outputs.token }}
-          BASE: ${{ steps.release.outputs.base }}
-          BRANCH: ${{ steps.release.outputs.branch }}
+          BASE: ${{ steps.refresh.outputs.base }}
+          BRANCH: ${{ steps.refresh.outputs.branch }}
         run: |
           set -euo pipefail
           git add sections/releases.json docs/openapi.json content docs.json
