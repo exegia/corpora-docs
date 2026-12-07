@@ -1,0 +1,11 @@
+{
+  "title": "CLI",
+  "pages": [
+    "globals",
+    "commands",
+    "tui",
+    "rex",
+    "sidecar",
+    "testing"
+  ]
+}

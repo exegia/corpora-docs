@@ -1,0 +1,13 @@
+{
+  "title": "Corpora Docs",
+  "pages": [
+    "index",
+    "install",
+    "dev",
+    "support",
+    "backend",
+    "libraries",
+    "content",
+    "contributing"
+  ]
+}
