@@ -31,9 +31,23 @@ jobs:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           permission-contents: write
-      - name: Publish the static site
-        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
+      - name: Check out the published site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: gh-pages
+          path: pages-output
           token: ${{ steps.publisher.outputs.token }}
-          branch: gh-pages
-          folder: docs/dist
+      - name: Publish the static site
+        run: |
+          set -euo pipefail
+          test -f docs/dist/index.html
+          test -f docs/dist/.nojekyll
+          test "$(cat docs/dist/CNAME)" = docs.exegia.co
+          rsync -a --delete --exclude=.git docs/dist/ pages-output/
+          cd pages-output
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish documentation from $GITHUB_SHA"
+          git push origin HEAD:gh-pages
