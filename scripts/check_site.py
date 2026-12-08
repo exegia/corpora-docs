@@ -19,6 +19,7 @@ operations = [
 ]
 pages = ["api/" + op for op in operations]
 pages += ["backend", "data", "cli", "api/endpoints", "core/models", "graphql/explorer",
+          "cli/sidecar-protocol-v1", "cli/reference-linking",
           "mcp-tools", "content/corpora-auth", "contributing/multi-repo-docs"]
 for page in pages:
     if not (site / page / "index.html").is_file():
