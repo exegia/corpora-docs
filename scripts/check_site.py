@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-site = Path(sys.argv[1]) / "client"
+site = Path(sys.argv[1])
 spec = json.loads(Path("docs/openapi.json").read_text())
 tree, = (site / "_fumapress/page-tree").glob("default.*.json")
 children = json.loads(tree.read_text())["data"]["children"]
@@ -26,7 +26,7 @@ for page in pages:
 for page, anchor in [("cli", "epub-handoff"), ("api/endpoints", "local-epub-jobs")]:
     if f'id="{anchor}"' not in (site / page / "index.html").read_text():
         raise ValueError(f"Missing /{page}#{anchor}")
-for file in ["fixtures/tiny.corpus", "reference/schema.graphql", "images/cli/corpora-epub-handoff-help.svg"]:
+for file in ["api/search.json", "llms.txt", "db/index.html", "fixtures/tiny.corpus", "reference/schema.graphql", "images/cli/corpora-epub-handoff-help.svg"]:
     if not (site / file).is_file():
         raise FileNotFoundError(file)
 print(f"Verified six library sections, {len(operations)} operations and EPUB handoff links")
