@@ -32,6 +32,7 @@ ci: setup validate-docs ## Typecheck, build and verify the hosted documentation.
 
 validate-docs: ## Check docs.json parses and every page it lists exists.
 	@python3 .github/scripts/validate_docs.py
+	@python3 scripts/check_cli_protocol.py
 
 pack: ci ## Package the verified GitHub Pages site for a release PR.
 	@mkdir -p dist
