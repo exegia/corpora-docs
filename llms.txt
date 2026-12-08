@@ -183,6 +183,8 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [TUI](https://docs.exegia.co/cli/tui)
     - [Rex](https://docs.exegia.co/cli/rex)
     - [Sidecar](https://docs.exegia.co/cli/sidecar)
+    - [Corpora CLI sidecar protocol, version 1](https://docs.exegia.co/cli/sidecar-protocol-v1)
+    - [Reference linking in the CLI and Homebrew tap](https://docs.exegia.co/cli/reference-linking)
     - [Testing](https://docs.exegia.co/cli/testing): Verify the installed CLI with a known corpus.
   - MCP
     - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to source checks or your private Doc4CF reports.
