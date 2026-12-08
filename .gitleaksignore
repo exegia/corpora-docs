@@ -4,3 +4,11 @@
 c6a7b647258f842da7fb1b6fb9ce2e24cee995d9:README.md:curl-auth-header:188
 c6a7b647258f842da7fb1b6fb9ce2e24cee995d9:README.md:curl-auth-header:192
 eb2444e935e5b81fc4533cb092b23c2d29febb28:content/corpora-auth/plugin/provider-setup.mdx:generic-api-key:75
+
+# Published Markdown copies of the same sample keys above, including the combined text export.
+9bcda6f001938b54d251c574a0b544996d5cffc8:backend/api.md:curl-auth-header:34
+9bcda6f001938b54d251c574a0b544996d5cffc8:backend/api.md:curl-auth-header:38
+9bcda6f001938b54d251c574a0b544996d5cffc8:content/corpora-auth/plugin/provider-setup.md:generic-api-key:84
+9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:curl-auth-header:931
+9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:curl-auth-header:935
+9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:generic-api-key:5674
