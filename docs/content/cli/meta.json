@@ -6,6 +6,8 @@
     "tui",
     "rex",
     "sidecar",
+    "sidecar-protocol-v1",
+    "reference-linking",
     "testing"
   ]
 }

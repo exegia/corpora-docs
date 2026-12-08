@@ -32,10 +32,11 @@ ci: setup validate-docs ## Typecheck, build and verify the hosted documentation.
 
 validate-docs: ## Check docs.json parses and every page it lists exists.
 	@python3 .github/scripts/validate_docs.py
+	@python3 scripts/check_cli_protocol.py
 
-pack: ci ## Package the verified Vercel Build Output for a release PR.
+pack: ci ## Package the verified GitHub Pages site for a release PR.
 	@mkdir -p dist
-	tar -C docs/.vercel -czf dist/corpora-docs.tar.gz output
+	tar -C docs/dist -czf dist/corpora-docs.tar.gz .
 
 .PHONY: pkg-version
 pkg-version: ## Print the project version from the manifests.
