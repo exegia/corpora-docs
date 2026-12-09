@@ -6,4 +6,10 @@ title: TUI
 corpora tui
 ```
 
-Opens Convert, Validate and Browse screens in the terminal. Tab moves between controls, Enter presses, Ctrl+C quits. It needs [NSH](https://nsh.dev) on `PATH` (or `CORPORA_NSH_BIN`).
+Use **1** for Import, **2** for Queue and **3** for Completed. Tab moves between controls, Enter activates the focused control and Ctrl+C quits. In the OpenTUI development build, install [Bun](https://bun.sh/) on `PATH` or set `CORPORA_BUN_BIN`. The first launch installs the locked renderer dependencies into your user cache. The released NSH build uses `CORPORA_NSH_BIN`.
+
+**Completed** keeps the attempts made by the TUI on this computer across restarts. It also recognizes older terminal EPUB handoff receipts beside outputs in the launch directory. Select an attempt to inspect its conversion outcome, source and available error details. **Retry** uses a failed attempt’s original local inputs and settings and creates another history entry.
+
+For a successful conversion, **Open dataset** loads the section hierarchy. Choose a section to read its passages, then choose a passage for node details. **← Completed** returns to the selected attempt. **Validate** runs Core’s checks and records the verdict separately from the conversion outcome. For a different bundle directory, raw Text-Fabric ZIP or `.corpus` archive, choose **Validate by path**. Convert source EPUB, TEI and PDF files before running these dataset checks.
+
+To reopen an account-saved EPUB job, start the TUI with your signed-in user’s `CORPORA_USER_TOKEN`. Enter the job ID at the bottom of Completed and press **Enter**. A terminal job joins the history. **Open dataset** can retrieve its verified bundle when there is no local copy. The API requires a known job ID and does not supply historical failure messages or the original local input for retry.
