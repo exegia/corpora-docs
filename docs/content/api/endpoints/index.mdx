@@ -270,7 +270,7 @@ For a corpus-wide suggestion, the signed-in client completes these steps.
 
 All paths below start with `/v1/sidecar/epub/jobs/{job_id}` and require the owner's
 user JWT. The client chooses a stable UUID. Reusing it with different source bytes
-or conversion options returns 409. `corpora epub-handoff` performs the writes.
+or conversion options returns 409. `corpora convert --job-id` performs the writes.
 
 | Method | Suffix | Behavior |
 | --- | --- | --- |

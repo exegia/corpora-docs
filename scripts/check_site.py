@@ -24,10 +24,10 @@ pages += ["backend", "data", "cli", "api/endpoints", "core/models", "graphql/exp
 for page in pages:
     if not (site / page / "index.html").is_file():
         raise FileNotFoundError(page)
-for page, anchor in [("cli", "epub-handoff"), ("api/endpoints", "local-epub-jobs")]:
+for page, anchor in [("cli", "save-an-epub-job"), ("api/endpoints", "local-epub-jobs")]:
     if f'id="{anchor}"' not in (site / page / "index.html").read_text():
         raise ValueError(f"Missing /{page}#{anchor}")
-for file in ["api/search.json", "llms.txt", "db/index.html", "fixtures/tiny.corpus", "reference/schema.graphql", "images/cli/corpora-epub-handoff-help.svg"]:
+for file in ["api/search.json", "llms.txt", "db/index.html", "fixtures/tiny.corpus", "reference/schema.graphql", "images/cli/corpora-tui.gif"]:
     if not (site / file).is_file():
         raise FileNotFoundError(file)
 print(f"Verified six library sections, {len(operations)} operations and EPUB handoff links")
