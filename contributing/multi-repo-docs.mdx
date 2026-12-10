@@ -9,7 +9,7 @@ Edit shared guides and navigation in `exegia/corpora-docs`. Runtime repositories
 | --- | --- | --- |
 | Hosted HTTP API | Deployed [OpenAPI](https://api.exegia.co/v1/openapi.json) | Review `docs/openapi.json`, examples, endpoint index and auth requirements. Keep published operation URLs. |
 | GraphQL and hosted MCP | Gateway SDL and tool definitions in the API release | Refresh the SDL and local explorer instructions. Verify the tools and host prompts on the intended MCP server. Label development-only capabilities. |
-| CLI and local MCP | Released CLI in `exegia/homebrew-corpora` | Run the released commands and update CLI help, installation, sidecar, and handoff examples. |
+| CLI and local MCP | Released CLI in `exegia/corpora-cli` | Each CLI release starts the **Update CLI guide** workflow, which opens a PR into `dev` when readers would notice a change. Review it against the released commands: CLI help, installation, sidecar, and saved-job examples. |
 | Core | Released models, generated bindings and validators in `exegia/corpora-core` | Run `python3 docs/scripts/refresh-core-reference.py /path/to/corpora-core <reviewed-revision>`. Commit the snapshot and verify model downloads. |
 | Data and Python | Reviewed database migrations and published Python releases | Update public contracts, prerequisites and compatibility notes. Confirm deployment before describing a migration as live. |
 | Auth, UI, Text-Fabric and other libraries | Their release tags or registered source documentation | Review the appropriate guide or section mirror. Register a new release source in `sections/releases.json`. |

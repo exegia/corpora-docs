@@ -69,3 +69,7 @@ __pycache__/
 /.vercel/
 /.env.local
 /dist/
+
+# Working files of the Update CLI guide workflow.
+/.cli-src/
+/.cli-release/
