@@ -181,7 +181,6 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [Global options](https://docs.exegia.co/cli/globals): Get command help and configure shell completion.
     - [Commands and arguments](https://docs.exegia.co/cli/commands)
     - [TUI](https://docs.exegia.co/cli/tui)
-    - [Rex](https://docs.exegia.co/cli/rex)
     - [Sidecar](https://docs.exegia.co/cli/sidecar)
     - [Corpora CLI sidecar protocol, version 1](https://docs.exegia.co/cli/sidecar-protocol-v1)
     - [Reference linking in the CLI and Homebrew tap](https://docs.exegia.co/cli/reference-linking)
