@@ -5,7 +5,7 @@ TRUNK ?= main
 BUMP ?= auto
 TO ?= origin/dev
 export TRUNK
-SCRIPTS := scripts
+SCRIPTS := .github/scripts
 RELEASE := $(SCRIPTS)/release.sh
 
 .PHONY: help ci check-cli-protocol pack
