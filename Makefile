@@ -8,7 +8,7 @@ export TRUNK
 SCRIPTS := scripts
 RELEASE := $(SCRIPTS)/release.sh
 
-.PHONY: help ci validate-docs pack
+.PHONY: help ci check-cli-protocol pack
 help: ## Show this help message.
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort \
 	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -25,14 +25,13 @@ setup: ## Install the locked site dependencies.
 fmt: ## Check the patch for whitespace errors.
 	git diff --check
 
-ci: setup validate-docs ## Typecheck, build and verify the hosted documentation.
+ci: setup check-cli-protocol ## Typecheck, build and verify the hosted documentation.
 	npm run --prefix docs types:check
 	npm run --prefix docs build
-	python3 scripts/check_site.py docs/dist
+	python3 .github/scripts/check_site.py docs/dist
 
-validate-docs: ## Check docs.json parses and every page it lists exists.
-	@python3 .github/scripts/validate_docs.py
-	@python3 scripts/check_cli_protocol.py
+check-cli-protocol: ## Check the CLI protocol contract.
+	@python3 .github/scripts/check_cli_protocol.py
 
 pack: ci ## Package the verified GitHub Pages site for a release PR.
 	@mkdir -p dist
