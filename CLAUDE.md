@@ -1,267 +1,151 @@
-# Corpora — Codebase Guide
+# corpora-docs — Codebase Guide
 
 ## Purpose
 
-This repo contains two products:
+This repository builds and publishes [docs.exegia.co](https://docs.exegia.co), the documentation site for every Corpora project. It holds guides, the API reference and product specs. It holds no product code: each project lives in its own `exegia/*` repository and is documented here.
 
-1. **Supabase local development** — edge functions, seeds, and config for the Supabase backend. Connects to the remote production project for deploys.
-2. **macOS app (`macOS/`)** — *Corpora*, a native macOS app for managing and uploading corpus datasets to the database.
+The agent brief in [AGENTS.md](AGENTS.md) applies to every task and is imported here:
+
+@AGENTS.md
+
+Also read the contributor guide at [docs/content/contributing/multi-repo-docs.mdx](docs/content/contributing/multi-repo-docs.mdx).
 
 ---
 
 ## Repository Structure
 
 ```text
-exegia-backend/
-├── macOS/                        # Swift macOS app (XcodeGen-managed)
-│   ├── Sources/Corpora/          # All app source code
-│   │   ├── Features/             # Feature modules (one folder per feature)
-│   │   │   └── Project/
-│   │   │       ├── Create/       # Create project feature
-│   │   │       └── Upload/       # Upload corpus feature
-│   │   ├── Models/               # Shared data models (FabricDataset, etc.)
-│   │   ├── Services/             # Supabase service layer
-│   │   ├── ViewModels/           # Shared view models
-│   │   ├── Views/                # Shared views and reusable components
-│   │   │   └── Components/       # Reusable UI components
-│   │   ├── Config/               # App config and secrets
-│   │   └── Python/               # Embedded Python bridge
-│   ├── Tests/Corpora/            # Unit tests (mirrors Features/ structure)
-│   ├── project.yml               # XcodeGen spec — source of truth for .xcodeproj
-│   ├── Makefile                  # Build automation
-│   └── Scripts/                  # Pre/post generation scripts
-├── supabase/
-│   ├── functions/                # Deno edge functions (one folder per function)
-│   │   ├── convert-corpus/       # ZIP → .exg conversion
-│   │   ├── enrich-metadata/      # AI metadata enrichment
-│   │   ├── generate-cover/       # AI cover image generation
-│   │   └── generate-description/ # AI description generation
-│   ├── seeds/                    # Seed data
-│   └── config.toml               # Supabase local config (project: ivaecofevxactmmupvyp)
-├── deno.json                     # Task runner for all dev workflows
-├── .env                          # Dev secrets (encrypted via dotenvx)
-└── .env.production               # Production secrets (encrypted via dotenvx)
+corpora-docs/
+├── docs/                         # The Astro + Fumapress site
+│   ├── content/                  # Every published page (MDX) and sidebar (meta.json)
+│   │   ├── index.mdx, install.mdx, dev.mdx
+│   │   ├── api/  graphql/  cli/  mcp-tools/  core/  data/  auth/   # "Libraries"
+│   │   ├── project/              # Product overview, personas, spec, design briefs
+│   │   ├── contributing/         # How this site is maintained
+│   │   └── support/
+│   ├── public/                   # Static files, served from the site root
+│   │   ├── images/               # Screenshots, recordings, persona avatars
+│   │   ├── auth/                 # Images for the auth section
+│   │   └── reference/            # Pinned Core model snapshot, GraphQL schema
+│   ├── src/                      # MDX components and content config
+│   ├── scripts/                  # Build-time generators (model reference, OpenAPI patch)
+│   ├── openapi.json              # Deployed API contract; API pages are generated from it
+│   ├── press.config.tsx          # Fumapress site config
+│   └── package.json, bun.lock
+├── .github/
+│   ├── scripts/                  # Release, version, changelog and site-check scripts
+│   ├── workflows/                # PR checks, promotion, release, Pages publish
+│   ├── rulesets/                 # Branch rulesets applied with `make rulesets-apply`
+│   └── actions/setup/            # Shared toolchain setup for CI
+├── Makefile                      # Entry point for checks and release steps
+├── VERSION, CHANGELOG.md
+├── AGENTS.md                     # Short agent brief
+└── README.md
 ```
+
+There is no Mintlify site any more. Do not add `docs.json`, root-level `.mdx` pages, or section mirrors.
 
 ---
 
-## macOS App
-
-### Tech Stack
-
-| Concern | Library |
-| --- | --- |
-| UI | SwiftUI (macOS 15+) |
-| State | `@Observable` / `@Bindable` (Swift 5.9 Observation) |
-| Backend | [supabase-swift](https://github.com/supabase/supabase-swift) v2.5+ |
-| ZIP I/O | [ZIPFoundation](https://github.com/weichsel/ZipFoundation) |
-| MIME detection | [MimeTypeEnum](https://github.com/emotiveapps/MimeTypeEnum) |
-| EPUB parsing | [EPUBKit](https://github.com/witekbobrowski/EPUBKit) |
-| Python embed | [PythonKit](https://github.com/pvieito/PythonKit) + Python.xcframework |
-| Code generation | [XCResource](https://github.com/nearfri/XCResource) |
-
-Deployment target: **macOS 15.0**. Bundle ID: `com.exegia.Corpora`.
-
-### Project Generation
-
-The `.xcodeproj` is **generated** from `project.yml` via XcodeGen — never hand-edit it.
-
-```bash
-make generate     # regenerate .xcodeproj (run after editing project.yml)
-make open         # generate + open in Xcode
-make bootstrap    # download Python.xcframework (first-time setup)
-make build        # xcodebuild Debug
-make run          # build + launch Corpora.app
-make clean        # remove build artifacts
-make clear-cache  # remove DerivedData + caches
-```
-
-Equivalent Deno tasks (from repo root):
-
-```bash
-deno task xcode:dev       # bootstrap + generate + open Xcode
-deno task xcode:generate  # regenerate only
-deno task xcode:build     # build
-deno task xcode:run       # build + run
-```
-
-When you add a new Swift file anywhere under `Sources/Corpora/`, XcodeGen picks it up automatically on the next `make generate` — no need to touch `project.yml` unless you're adding a package, target, scheme, or build setting.
-
-### Xcode Project: Folders, not Groups
-
-XcodeGen reflects the filesystem directory structure as Xcode groups. **All organisation happens on disk**, not inside Xcode:
-
-- Create directories in the filesystem first, then add `.swift` files inside them.
-- Run `make generate` — the new folder/files appear as a group in Xcode automatically.
-- Never drag-and-drop to reorganize inside Xcode; do it on disk and regenerate.
-- The `.xcodeproj` is in `.gitignore`-friendly territory: diffs are minimal because the project is rebuilt from `project.yml`.
-
-### Architecture
-
-```text
-ContentView (NavigationSplitView)
-├── Sidebar: NavigationItem list
-└── Detail: view-per-NavigationItem
-    ├── DashboardView         → EmptyCorpusView | corpus overview
-    ├── MarketplaceView
-    ├── MetadataEditorView
-    ├── DigitizationLabView
-    └── ArchivalLedgerView
-```
-
-#### State flow
-
-- `DatasetListViewModel` — owned by `ContentView`, passed down where needed.
-- Feature ViewModels are `@Observable` classes, owned by the view that needs them via `@State`.
-- Service calls go through `DatasetService.shared` (singleton wrapping `SupabaseService.shared.client`).
-
----
-
-## Supabase Backend
-
-### Backend Tech Stack
+## Tech Stack
 
 | Concern | Detail |
 | --- | --- |
-| Runtime | Deno (edge functions) |
-| Database | PostgreSQL 17 (local port 54322, API port 54321) |
-| Auth | Supabase Auth |
-| Storage | `to-be-converted` bucket (raw uploads), `corpus` bucket (converted .exg), `dataset-covers` bucket |
-| Realtime | Postgres changes on `fabric_dataset` |
+| Site | [Astro](https://astro.build) with `@fumapress/astro` and Fumadocs UI |
+| Content | MDX with front matter (`title`, `description`); sidebars in `meta.json` |
+| API reference | `fumadocs-openapi`, one page per operation in `docs/openapi.json` |
+| Package manager | Bun (`docs/bun.lock`) |
+| Runtime | Node 24, Python 3 for the check and release scripts |
+| Hosting | GitHub Pages from the `gh-pages` branch, at `docs.exegia.co` |
 
-### Edge Functions
+---
 
-| Function | Trigger | Purpose |
-| --- | --- | --- |
-| `convert-corpus` | POST `{ dataset_id }` | Converts uploaded ZIP → `.exg` archive in `corpus` bucket |
-| `enrich-metadata` | POST `{ dataset_id }` | AI enrichment of dataset metadata |
-| `generate-description` | POST `{ dataset_id }` | Generates description via AI |
-| `generate-cover` | POST `{ dataset_id }` | Generates cover image via AI |
+## Commands
 
-### Database Migrations
-
-The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
-
-### Local Development Commands
+Run from the repository root unless noted.
 
 ```bash
-deno task supabase:start    # start local Supabase stack (uses dotenvx for secrets)
-deno task status            # show local service URLs and keys
-deno task functions:serve   # serve all functions locally
-deno task functions:deploy  # deploy functions to production
-deno task functions:check   # type-check all function index.ts files
-deno task start             # start Supabase + open Xcode (full dev environment)
+make setup        # install the locked site dependencies
+make ci           # typecheck, build, then verify sidebar, API pages and links
+make pack         # make ci, then archive the site to dist/corpora-docs.tar.gz
+make bump-info    # show the version the next release would get
+make help         # list every target
 ```
 
-Secrets are managed with **dotenvx** — all values in `.env` and `.env.production` are encrypted at rest and safe to commit. The decryption keys live in `.env.keys`, which must **never** be committed. Add `.env.keys` to `.gitignore` and keep it out of version control.
+Preview locally from `docs/`:
+
+```bash
+bun install
+bun run dev       # live preview
+bun run build     # static build into docs/dist
+```
+
+`make ci` ends with `.github/scripts/check_site.py docs/dist`. That script lists pages, anchors and files that must exist in the build. When you remove or rename a page, update it in the same change.
 
 ---
 
-## Code Practices
+## Writing and Editing Pages
 
-### Feature-Based Structure
+- Add a page as `docs/content/<section>/<name>.mdx` with `title` and `description` front matter.
+- List the page in that folder's `meta.json`, or it will not appear in the sidebar.
+- Put images in `docs/public/` and link them from the site root: `/images/cli/corpora-help.svg`.
+- Pages are MDX: a bare `<`, `{` or `}` in prose breaks the build. Put them in code spans or escape them.
+- Keep published URLs stable. API operation URLs come from `operationId` and must not change.
+- Document released behaviour only. Check a claim against the released source or help text, and link the release or merged change that shipped it. Label anything that is development-only.
+- Do not hand-edit `docs/openapi.json` or `docs/public/reference/`. Refresh them with their scripts (below).
 
-Every new feature lives in its own folder under `Features/`:
+### Upstream inputs
 
-```text
-Features/
-└── <Domain>/
-    └── <FeatureName>/
-        ├── <FeatureName>View.swift
-        ├── <FeatureName>ViewModel.swift
-        └── CLAUDE.md                  ← required (see below)
-```
-
-Example: `Features/Project/Create/`, `Features/Project/Upload/`.
-
-Keep the View, ViewModel, and any feature-private types in the same folder. Do not scatter them across `Views/` or `ViewModels/`.
-
-### Shared Folder
-
-Any type used across **two or more features** — views, components, models, enums, utilities — belongs in the appropriate shared directory, not inside a feature folder:
-
-| Type | Location |
+| Input | Refresh with |
 | --- | --- |
-| Data models | `Models/` |
-| Service layer | `Services/` |
-| Reusable views / components | `Views/Components/` |
-| Shared view models | `ViewModels/` |
-
-### Adding a New Package (SPM)
-
-1. Add the package entry to `project.yml` under `packages:`.
-2. Add the product to the `Corpora` target's `dependencies:` list.
-3. Add a matching `.package(url:from:)` + `.product(name:package:)` entry in `Package.swift` (kept in sync for IDE resolution).
-4. Run `make generate` to regenerate the `.xcodeproj`.
-5. Run `xcodebuild -resolvePackageDependencies` if the build fails with a missing product.
-
-### Unit Tests
-
-- Tests mirror the `Features/` folder structure under `Tests/Corpora/Features/`.
-- Each feature must have at least one test file: `Tests/Corpora/Features/<Domain>/<Feature>/<FeatureName>Tests.swift`.
-- Test targets use **Swift Testing** (`import Testing`, `@Suite`, `@Test`, `#expect`).
-- The `CorporaTests` target is configured in `project.yml` — it compiles ViewModel source files directly (no `@testable import`) to avoid sandbox injection issues.
-- Run tests: **Xcode → Product → Test** or `xcodebuild test -scheme "Corpora (Dev)"`.
-- Every feature PR must pass all tests before merge.
-
-### Feature CLAUDE.md
-
-Every feature folder must contain a `CLAUDE.md` file with:
-
-```markdown
-# <FeatureName>
-
-## Purpose
-One paragraph describing what this feature does and why it exists.
-
-## Architecture
-Key types (View, ViewModel, helpers) and how they interact.
-
-## Iterations
-Chronological log of significant changes, each with a date and summary.
-
-## Lessons Learned
-Non-obvious constraints, API quirks, or decisions worth remembering.
-```
-
-This file is the living documentation for the feature. Update it whenever the feature changes significantly.
+| Deployed API contract and latest release tags | `python3 .github/scripts/release-inputs.py` (writes files; review the diff) |
+| Core model snapshot | `python3 docs/scripts/refresh-core-reference.py /path/to/corpora-core <revision>`; pin the revision the released API uses |
+| CLI guide | The **Update CLI guide** workflow opens a PR on each CLI release |
 
 ---
 
-## Environment Variables
+## Branches and Releases
 
-### dotenvx encryption
+Work moves `feature branch → dev → next → release/vX.Y.Z → main`, and every step is a pull request.
 
-This project uses [dotenvx](https://dotenvx.com) to encrypt secrets at rest.
+- **Branch names:** `<type>/<slug>`, where type is a Conventional Commit type (`docs/`, `fix/`, `ci/`, `chore/`…). `make pr-guard` rejects anything else.
+- **PR titles:** Conventional Commit form, for example `docs(cli): describe saved jobs`.
+- **Base branch:** always `dev`. Never open a PR straight to `next` or `main`.
+- **Commits:** gitmoji plus Conventional Commit, for example `📝 docs(cli): Describe saved jobs`.
+- **Required checks on a PR:** `guard`, `check`, `Detect hardcoded secrets`. Review threads must be resolved before merge.
 
-| File | Committed? | Purpose |
-| --- | --- | --- |
-| `.env` | ✅ yes — encrypted | Dev secrets (local Supabase, Apple team ID, OpenAI) |
-| `.env.production` | ✅ yes — encrypted | Production secrets |
-| `.env.keys` | ❌ **never** — plaintext keys | Private decryption keys for both files |
+Release steps, each reproducible with `make`:
 
-**Workflow:**
+1. **Promote:** the **Promote to next** workflow (daily, or run by hand) opens `dev → next` with the next version.
+2. **Cut:** a push to `next` creates `release/vX.Y.Z` and a draft PR into `main`.
+3. **Release:** merging that PR tags `vX.Y.Z`, publishes the GitHub release, builds the site and pushes it to `gh-pages`.
+4. **Sync:** automation merges `main` back into `next` and `dev`.
 
-1. Edit a value in `.env` or `.env.production` in plaintext.
-2. Run `dotenvx encrypt` to re-encrypt the file before committing.
-3. The decryption key stays in `.env.keys` locally — never push it.
+`next` and `main` accept merge commits only. `dev` accepts squash or merge.
 
-All `deno task` commands run through `dotenvx run --` which decrypts values at process start using the key in `.env.keys`.
+---
 
-### macOS app
+## Secret Scan
 
-`Scripts/pre-gen.sh` runs before XcodeGen and writes `Configs/Debug.xcconfig` (from `.env`) and `Configs/Release.xcconfig` (from `.env.production`). Xcode build settings and scheme environment variables reference these xcconfig files via `$(VAR_NAME)` — secrets are never hardcoded.
+Gitleaks runs on every PR (the PR's commit range) and on pushes to `dev`, `next` and `main` (full history, including `gh-pages`).
 
-Key variables:
+Guides contain sample values such as `YOUR_ANON_KEY` and abbreviated JWTs, which the scanner flags. When a flagged value is a documented placeholder, add its fingerprint to `.gitleaksignore` with a comment. Fingerprints include the commit SHA, so:
 
-| Variable | Purpose |
+- A squash merge changes the SHA and the entry must be re-keyed. Prefer a merge commit for PRs that add such entries.
+- Each release republishes `llms-full.txt` on `gh-pages`. If sample values moved, the next full-history scan fails until the new fingerprints are added.
+
+Never add a fingerprint for a real credential. Rotate it instead.
+
+---
+
+## Related Repositories
+
+| Repository | Documented in |
 | --- | --- |
-| `DEVELOPMENT_TEAM` | Apple Developer team ID for code signing |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Anon/publishable key for client-side auth |
-| `SUPABASE_SECRET_KEY` | Service role key (server/functions only) |
-| `SUPABASE_STORAGE_BUCKET` | Primary corpus storage bucket name |
-| `SUPABASE_DB_URL` | Direct database connection URL |
-| `OPENAI_AI_KEY` | OpenAI API key (for AI features) |
-
-Never hardcode secrets in source files. Never commit `.env.keys`.
+| [corpora-api](https://github.com/exegia/corpora-api) | `docs/content/api/`, `graphql/` |
+| [corpora-cli](https://github.com/exegia/corpora-cli) | `docs/content/cli/` |
+| [corpora-data](https://github.com/exegia/corpora-data) | `docs/content/data/` |
+| [corpora-auth](https://github.com/exegia/corpora-auth) | `docs/content/auth/` |
+| [corpora-ui](https://github.com/exegia/corpora-ui), [corpora-web](https://github.com/exegia/corpora-web) | `docs/content/project/` |
+| [corpora-linking](https://github.com/exegia/corpora-linking) | `docs/content/cli/reference-linking.mdx` |
+| [corpora-template](https://github.com/exegia/corpora-template) | Source of the release workflow in `.github/` |
