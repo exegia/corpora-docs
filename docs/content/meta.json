@@ -5,9 +5,10 @@
     "install",
     "dev",
     "support",
+    "project",
     "backend",
     "libraries",
-    "content",
-    "contributing"
+    "contributing",
+    "archive"
   ]
 }

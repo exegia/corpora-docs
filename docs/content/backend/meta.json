@@ -1,0 +1,12 @@
+{
+  "title": "Backend",
+  "pages": [
+    "index",
+    "quickstart",
+    "architecture",
+    "api",
+    "database",
+    "commands",
+    "deployment"
+  ]
+}
