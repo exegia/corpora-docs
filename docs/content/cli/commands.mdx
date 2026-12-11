@@ -170,4 +170,4 @@ graph
 </Accordion>
 </Accordions>
 
-Both run Core's Doc4CF worker. Install `corpora-doc4cf` on your path or set `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
