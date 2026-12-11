@@ -18,8 +18,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=scripts/lib.sh
-. "$ROOT/scripts/lib.sh"
+# shellcheck source=.github/scripts/lib.sh
+. "$ROOT/.github/scripts/lib.sh"
 cd "$ROOT"
 
 need gh jq

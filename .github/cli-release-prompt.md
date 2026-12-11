@@ -16,7 +16,7 @@ The release is `{{VERSION}}`; the release before it is `{{PREVIOUS}}`.
   `README.md` and `install.sh`. Read the code when the help text does not
   settle how something behaves.
 - `docs/content/cli/`: the guide to update. `AGENTS.md` and
-  `contributing/multi-repo-docs.mdx` describe how this site is maintained.
+  `docs/content/contributing/multi-repo-docs.mdx` describe how this site is maintained.
 
 ## What to do
 
@@ -38,7 +38,7 @@ The release is `{{VERSION}}`; the release before it is `{{PREVIOUS}}`.
 5. Only state what the help text or the source shows. If you cannot confirm a
    behaviour, leave the existing text and list it under "Needs a human" in the
    summary instead of guessing.
-6. Do not edit images, `sections/`, `content/`, workflow files, or anything
+6. Do not edit images, `sections/`, workflow files, or anything
    outside `docs/content/` and `.cli-release/summary.md`. Do not run git or
    open a pull request; the workflow does that.
 

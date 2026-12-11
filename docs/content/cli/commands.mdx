@@ -139,10 +139,12 @@ corpora references retrieve target.json --snapshot target-snapshot.json
 </Accordion>
 </Accordions>
 
-## doc4cf
+## Reports
 
 ```bash
-corpora doc4cf inventory book-tf -o inventory
+corpora validate book-tf --tei-report tei-coverage  # offline TEI feature coverage, written to a new directory
+corpora explore book-tf -o inventory                # inventory.json: node types and features
+corpora graph book-tf -o graph                      # browsable site with a diagram and knowledge_graph.json
 ```
 
-Install `corpora-doc4cf` on your path or set `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+The reports run on the separately installed Core worker. Put it on your `PATH`, or set `CORPORA_DOC4CF_BIN` to its executable. For the hosted equivalent, use [Private corpus reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.

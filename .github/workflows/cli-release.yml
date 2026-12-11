@@ -67,7 +67,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.docs.outputs.token }}
           VERSION: ${{ github.event.client_payload.version || inputs.version }}
-        run: scripts/cli_release.sh
+        run: .github/scripts/cli_release.sh
 
       - name: Stop if this release already has a docs PR
         id: existing
