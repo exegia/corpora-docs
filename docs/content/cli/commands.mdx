@@ -145,4 +145,4 @@ corpora references retrieve target.json --snapshot target-snapshot.json
 corpora doc4cf inventory book-tf -o inventory
 ```
 
-Install `corpora-doc4cf` on your path or set `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
