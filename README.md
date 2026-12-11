@@ -104,16 +104,11 @@ them ships a release, review the matching section here.
 | --- | --- | --- |
 | [corpora-api](https://github.com/exegia/corpora-api) | Hosted HTTP and GraphQL API | [API](https://docs.exegia.co/api), [GraphQL](https://docs.exegia.co/graphql) |
 | [corpora-cli](https://github.com/exegia/corpora-cli) | Terminal tools for converting and validating corpora | [CLI](https://docs.exegia.co/cli) |
-| [corpora-py](https://github.com/exegia/corpora-py) 🔒 | Python FastAPI service and MCP tools | [MCP tools](https://docs.exegia.co/mcp-tools) |
 | [corpora-data](https://github.com/exegia/corpora-data) 🔒 | Supabase schema, migrations and local stack | [Data](https://docs.exegia.co/data), [Backend](https://docs.exegia.co/backend) |
 | [corpora-auth](https://github.com/exegia/corpora-auth) | Supabase authentication plugin for Tauri v2, with an auth UI kit | [Auth](https://docs.exegia.co/auth) |
 | [corpora-ui](https://github.com/exegia/corpora-ui) | Shared UI components and libraries | [The project](https://docs.exegia.co/project/overview) |
 | [corpora-web](https://github.com/exegia/corpora-web) | Web application | [The project](https://docs.exegia.co/project/overview) |
-| [corpora-desktop](https://github.com/exegia/corpora-desktop) | Desktop application: a Tauri v2 shell for corpora-web | [The project](https://docs.exegia.co/project/overview) |
-| [gpui-corpora](https://github.com/exegia/gpui-corpora) | Desktop workspace built with Rust, GPUI and Ely | Not yet documented |
 | [corpora-linking](https://github.com/exegia/corpora-linking) | Reference linking integration | [Reference linking](https://docs.exegia.co/cli/reference-linking) |
-| [corpora-tf](https://github.com/exegia/corpora-tf) 🔒 | Adapter between the Corpora model and Text-Fabric | Not yet documented |
-| [corpora-context-fabric](https://github.com/exegia/corpora-context-fabric) | Context-Fabric, the successor to Text-Fabric | Not yet documented |
 | [corpora-template](https://github.com/exegia/corpora-template) | Repository template that this release workflow comes from | — |
 
 🔒 marks a private repository. You need access to the `exegia` organization to
