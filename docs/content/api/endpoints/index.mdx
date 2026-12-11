@@ -113,7 +113,7 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 <Accordions>
 <Accordion title="Browse checks and conversion operations">
 
-Authenticated Doc4CF reports accept a base64 ZIP containing a single TF corpus.
+Authenticated corpus reports accept a base64 ZIP containing a single TF corpus.
 The report includes a base64 ZIP of the output files, the input digest, and
 an owner-scoped cache key. Use `inventory`, `validate-tei`, `site`, or
 `markdown` for offline exports. For model-assisted operations, including
@@ -123,7 +123,7 @@ the `X-AI-Api-Key` header. The selected provider receives corpus evidence.
 For a site or Markdown export, pass `context_key` to reuse your stored analysis, or
 `context_archive_base64` to import a ZIP containing `dataset_context.json`,
 `feature_families.json` and `feature_relationships.json` at its root.
-Doc4CF checks the imported context against the corpus inventory before rendering.
+The report checks the imported context against the corpus inventory before rendering.
 
 | Operation | Endpoint | Access |
 | --- | --- | --- |

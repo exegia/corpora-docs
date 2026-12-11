@@ -25,7 +25,7 @@ Remove the patch after upgrading to a version that fixes this upstream.
 
 ## Content sources
 
-The sidebar groups setup, contributor help and six library references. The API
+The sidebar groups setup, contributor help and seven library references, including Auth. The API
 operations keep their published URLs when grouped under Endpoints. The CLI
 examples and recordings come from `exegia/homebrew-corpora`.
 

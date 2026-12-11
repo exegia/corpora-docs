@@ -20,7 +20,7 @@ for (const file of endpoints.files) {
 }
 
 const guides = toFumadocsSource(await getCollection("docs"), await getCollection("meta"));
-const libraryPaths = new Set(["api", "graphql", "cli", "mcp-tools", "core", "data"]);
+const libraryPaths = new Set(["api", "graphql", "cli", "mcp-tools", "core", "data", "auth"]);
 for (const file of guides.files) {
   if (!libraryPaths.has(file.path.split("/")[0])) continue;
   if (file.type === "page") file.slugs = getSlugs(file.path);
