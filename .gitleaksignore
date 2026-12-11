@@ -12,3 +12,7 @@ eb2444e935e5b81fc4533cb092b23c2d29febb28:content/corpora-auth/plugin/provider-se
 9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:curl-auth-header:931
 9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:curl-auth-header:935
 9bcda6f001938b54d251c574a0b544996d5cffc8:llms-full.txt:generic-api-key:5674
+
+# The same YOUR_ANON_KEY placeholder in the tracked Fumapress backend page.
+1c1fd9feb9dbfd5305d97c73895c34968d758291:docs/content/backend/api.mdx:curl-auth-header:36
+1c1fd9feb9dbfd5305d97c73895c34968d758291:docs/content/backend/api.mdx:curl-auth-header:40
