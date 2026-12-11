@@ -120,5 +120,8 @@ Read [Documentation ownership and release updates](docs/content/contributing/mul
 before you change a guide. It says which repository owns each section and what
 to review when that repository ships a release.
 
+AI coding agents should start from [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md)
+has the full codebase guide.
+
 Keep claims tied to released behaviour. When a guide describes a shipped
 feature, link the release or the merged change that shipped it.

@@ -4,7 +4,11 @@
 
 This repository builds and publishes [docs.exegia.co](https://docs.exegia.co), the documentation site for every Corpora project. It holds guides, the API reference and product specs. It holds no product code: each project lives in its own `exegia/*` repository and is documented here.
 
-Also read `AGENTS.md` and the contributor guide at `docs/content/contributing/multi-repo-docs.mdx`.
+The agent brief in [AGENTS.md](AGENTS.md) applies to every task and is imported here:
+
+@AGENTS.md
+
+Also read the contributor guide at [docs/content/contributing/multi-repo-docs.mdx](docs/content/contributing/multi-repo-docs.mdx).
 
 ---
 
