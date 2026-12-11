@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
-  push:
-    branches: [dev]
-    paths: ["sections/*.yml", "scripts/mirror_sections.py"]
 
 permissions:
   contents: read
@@ -60,8 +57,7 @@ jobs:
           SOURCES_TOKEN: ${{ steps.sources.outputs.token }}
         run: |
           python3 -m pip install --disable-pip-version-check PyYAML==6.0.3
-          python3 scripts/release-inputs.py
-          python3 scripts/mirror_sections.py
+          python3 .github/scripts/release-inputs.py
       - name: Open a draft review for changed inputs
         if: steps.refresh.outputs.pending == '0'
         env:
@@ -70,7 +66,7 @@ jobs:
           BRANCH: ${{ steps.refresh.outputs.branch }}
         run: |
           set -euo pipefail
-          git add sections/releases.json docs/openapi.json content docs.json
+          git add sections/releases.json docs/openapi.json
           git diff --cached --quiet && exit 0
           git config user.name 'corpora-automation[bot]'
           git config user.email 'corpora-automation[bot]@users.noreply.github.com'

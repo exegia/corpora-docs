@@ -1,0 +1,19 @@
+{
+  "title": "The project",
+  "pages": [
+    "overview",
+    "specification",
+    "quality-checklist",
+    "00-foundations-and-design-language",
+    "01-application-shell-and-multi-split-workspace",
+    "02-reading-and-browsing",
+    "03-contextual-lookup-panel",
+    "04-library-and-content-management",
+    "05-version-diff-compare",
+    "06-notes-and-lists",
+    "07-community-comments-and-threads",
+    "08-ai-assistance",
+    "09-accounts-profiles-and-roles",
+    "10-plugin-system"
+  ]
+}
