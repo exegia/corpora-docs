@@ -90,7 +90,8 @@ article :is(a, button, input):focus-visible {
 @media (max-width: 767px) { .guide-start { grid-template-columns: minmax(0,1fr); } }
 @container (max-width: 42rem) { .guide-start { grid-template-columns: minmax(0,1fr); } }
 
-.corpora-brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-fd-foreground); font: 500 1.25rem/1.25 Georgia, serif; letter-spacing: -.025em; }
+@font-face { font-family: "Caudex"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/caudex-latin-700-normal.woff2") format("woff2"); }
+.corpora-brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-fd-foreground); font: 700 1.25rem/1.25 "Caudex", Georgia, serif; letter-spacing: -.01em; }
 .corpora-brand b { border-radius: .25rem; padding: .0625rem .25rem; background: var(--color-fd-foreground); color: var(--color-fd-background); font: 700 .75rem/1.15 var(--font-sans); letter-spacing: normal; }
 article figure.shiki pre, article figure.shiki pre code, article figure.shiki .line { line-height: 1.8; }
 
