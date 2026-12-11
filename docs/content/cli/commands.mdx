@@ -35,7 +35,7 @@ corpora convert scan.pdf -o scan-tf -- --languages eng+heb
 </Accordion>
 </Accordions>
 
-The bundle path is the only line on standard output.
+Standard output has one line: the bundle path, or the job ID when you pass `--job-id` or `--save-job`.
 
 **Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` characters stops early:
 
@@ -54,7 +54,7 @@ Raise the limit and run it again, for example `--max-slots 20000000`. Covers and
 
 `CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
 
-For a converted TEI bundle, `--tei-report DIR` also writes an offline feature coverage report to a new folder. A failed coverage check exits 1.
+For a converted TEI bundle, `--tei-report DIR` writes an offline feature coverage report to a new folder and prints that folder instead of running the loader checks. A failed coverage check exits 1. Run `corpora validate` again without the option when you need both.
 
 ## show
 
