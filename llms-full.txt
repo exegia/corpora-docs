@@ -467,7 +467,7 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 <Accordions>
 <Accordion title="Browse checks and conversion operations">
 
-Authenticated Doc4CF reports accept a base64 ZIP containing a single TF corpus.
+Authenticated corpus reports accept a base64 ZIP containing a single TF corpus.
 The report includes a base64 ZIP of the output files, the input digest, and
 an owner-scoped cache key. Use `inventory`, `validate-tei`, `site`, or
 `markdown` for offline exports. For model-assisted operations, including
@@ -477,7 +477,7 @@ the `X-AI-Api-Key` header. The selected provider receives corpus evidence.
 For a site or Markdown export, pass `context_key` to reuse your stored analysis, or
 `context_archive_base64` to import a ZIP containing `dataset_context.json`,
 `feature_families.json` and `feature_relationships.json` at its root.
-Doc4CF checks the imported context against the corpus inventory before rendering.
+The report checks the imported context against the corpus inventory before rendering.
 
 | Operation | Endpoint | Access |
 | --- | --- | --- |
@@ -624,7 +624,7 @@ For a corpus-wide suggestion, the signed-in client completes these steps.
 
 All paths below start with `/v1/sidecar/epub/jobs/{job_id}` and require the owner's
 user JWT. The client chooses a stable UUID. Reusing it with different source bytes
-or conversion options returns 409. `corpora epub-handoff` performs the writes.
+or conversion options returns 409. `corpora convert --job-id` performs the writes.
 
 | Method | Suffix | Behavior |
 | --- | --- | --- |
@@ -895,970 +895,7 @@ A timeout does not prove a write failed. Query its status and retain the origina
 Record the code revision, environment, synthetic corpus ID, request names, HTTP statuses, assertions, and cleanup results. Exclude tokens, passwords, full authorization headers, and private corpus text. The [cleanup checklist](/core/qa-testing#cleanup) describes the finish line.
 
 
-# API Reference (https://docs.exegia.co/backend/api)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-## Upload and convert a corpus [#upload-and-convert-a-corpus]
-
-Send a `multipart/form-data` request with the corpus archive and its metadata:
-
-```bash
-curl -X POST http://localhost:54321/functions/v1/convert-corpus \
-  -F "file=@corpus.zip" \
-  -F "name=my-corpus" \
-  -F "type=bible" \
-  -F "language=hebrew" \
-  -F "period=Biblical" \
-  -F "repository=https://github.com/..." \
-  -F "category=biblical"
-```
-
-The request returns immediately while conversion continues in the background:
-
-```json
-{
-  "job_id": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "processing"
-}
-```
-
-## Query corpora [#query-corpora]
-
-```bash
-# Get all corpora
-curl http://localhost:54321/rest/v1/corpora \
-  -H "apikey: YOUR_ANON_KEY"
-
-# Filter by language
-curl "http://localhost:54321/rest/v1/corpora?language=eq.hebrew" \
-  -H "apikey: YOUR_ANON_KEY"
-```
-
-
-**Tip**
-
-The REST API is standard PostgREST — any PostgREST filter syntax (`eq.`, `ilike.`, `in.`, ordering, pagination) works on the `corpora` table.
-
-
-
-
-## Download a converted corpus [#download-a-converted-corpus]
-
-Converted `.exg` files are publicly readable from Storage:
-
-```text
-/storage/v1/object/public/corpora/datasets/{name}.exg
-```
-
-
-# Architecture (https://docs.exegia.co/backend/architecture)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-The backend converts, stores, and serves 30+ pre-loaded text corpora with a REST API, built on Supabase, PostgreSQL, and Deno.
-
-## System overview [#system-overview]
-
-```text
-┌─────────────┐         ┌──────────────┐         ┌──────────────┐
-│   Frontend  │────────▶│   Supabase   │────────▶│  PostgreSQL  │
-│  (React)    │  REST   │ Edge Function│   SQL   │   Database   │
-└─────────────┘         └──────────────┘         └──────────────┘
-                               │
-                               ▼
-                        ┌──────────────┐
-                        │   Storage    │
-                        │  (.exg files)│
-                        └──────────────┘
-```
-
-## Corpus conversion flow [#corpus-conversion-flow]
-
-
-
-
-
-**Upload**
-
-    Client sends `POST /functions/v1/convert-corpus` with `multipart/form-data` containing `corpus.zip` plus metadata.
-
-
-
-
-**Edge Function receives the request**
-
-    The function validates file type, metadata, and size; generates a `job_id` (UUID); writes the file to ephemeral `/tmp` storage; uploads it to Storage at `uploads/job_id.zip`; and immediately returns **202 Accepted** with the `job_id`.
-
-
-
-
-**Background processing**
-
-    Via `EdgeRuntime.waitUntil`, the function reads the zip, detects the format (EPUB, PDF, TEI, XML, or plain text), and builds the `.exg` envelope:
-
-    - `manifest.json` — metadata and node types
-    - `index.json` — file listing
-    - `corpus.exgc` — compressed source
-
-    It then uploads the result to Storage at `datasets/{name}.exg`, deletes the temporary upload, and inserts a row into the `corpora` table.
-
-
-
-
-**Complete**
-
-    The corpus is available via the REST API at `/rest/v1/corpora` and via Storage at `/storage/v1/object/public/corpora/datasets/{name}.exg`.
-
-
-
-
-
-
-
-## The .exg format [#the-exg-format]
-
-Corpora are stored in an internal `.exg` envelope format — a packaged archive containing the manifest, index, and compressed source content. Direct access to raw source files is not exposed in the UI.
-
-
-# Common Commands (https://docs.exegia.co/backend/commands)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-## Database migrations [#database-migrations]
-
-The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
-
-## Deno tasks [#deno-tasks]
-
-Quick shortcuts defined in `deno.json`:
-
-```bash
-# Stack lifecycle
-deno task start             # Start Supabase
-deno task stop              # Stop Supabase
-deno task restart           # Restart Supabase
-deno task status            # Show Supabase status
-
-# Functions
-deno task functions:serve   # Serve all functions
-deno task functions:check   # Type check all functions
-deno task functions:deploy  # Deploy functions
-deno task functions:new     # Create new function
-
-# Development
-deno task dev               # Run dev server with --watch
-deno task studio            # Open Studio UI
-deno task logs              # Watch function logs (debug mode)
-deno task test              # Run Deno tests
-```
-
-## Direct Supabase CLI [#direct-supabase-cli]
-
-```bash
-# Functions
-supabase functions serve                   # Serve all functions
-deno check supabase/functions/*/index.ts   # Type check
-supabase functions deploy <name>           # Deploy specific function
-
-# Utilities
-supabase start              # Start Supabase
-supabase stop               # Stop Supabase
-supabase status             # Show service URLs and keys
-```
-
-
-# Database Schema (https://docs.exegia.co/backend/database)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-## The corpora table [#the-corpora-table]
-
-| Column | Type | Description |
-| --- | --- | --- |
-| `id` | `uuid` | Primary key |
-| `name` | `text` | Unique identifier |
-| `type` | `text` | bible, commentary, lexicon |
-| `language` | `text` | hebrew, greek, arabic, etc. |
-| `period` | `text` | Historical period |
-| `repository` | `text` | Source URL |
-| `category` | `text[]` | biblical, religious, etc. |
-| `download_uri` | `text` | Storage URL |
-
-## Example queries [#example-queries]
-
-```sql
--- Query corpora by language
-SELECT name, type, language, period
-FROM corpora
-WHERE language = 'hebrew'
-ORDER BY created_at DESC;
-```
-
-## Security [#security]
-
-- **Row-level security** is enabled on the `corpora` table.
-- **Reads are public** — anyone with the anon key can query corpora.
-- **Writes are auth-protected** — inserting, updating, or deleting rows requires authentication.
-
-## Schema migrations [#schema-migrations]
-
-The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md). The guarded baseline and subsequent migrations are in `supabase/migrations/`. The archived SQL in `supabase/history/` records migration history. Manual repairs have a separate runbook.
-
-
-# Deployment (https://docs.exegia.co/backend/deployment)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-## Database migrations [#database-migrations]
-
-The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
-
-## Deploy edge functions [#deploy-edge-functions]
-
-```bash
-# Link to remote project
-supabase link --project-ref <your-ref>
-
-# Deploy functions
-supabase functions deploy convert-corpus
-```
-
-## Environment variables [#environment-variables]
-
-Production deployments need the same variables as local development, pointed at the remote project:
-
-| Variable | Purpose |
-| --- | --- |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Anon/publishable key for client-side access |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server/functions only) |
-
-
-**Warning**
-
-Never hardcode secrets in source files or commit service role keys to version control.
-
-
-# Backend project brief (https://docs.exegia.co/backend)
-
-Corpora lets people convert source documents into corpora, validate the results, and keep track of the versions they store. This brief defines who owns each part of the backend and where a conversion should run.
-
-![In the target conversion workflow, Core supplies the CLI sidecar with tools. The sidecar reports progress and validation results to the API, which persists records using Data-owned storage contracts.](/images/backend-responsibilities.svg)
-
-## Repository responsibilities [#repository-responsibilities]
-
-| Repository | Intended responsibility |
-| --- | --- |
-| `corpora-core` | Defines conversion algorithms, validation rules, corpus versioning, shared models and types, and reusable utilities. The CLI, API, MCP tools, GraphQL adapters, and database integrations can reuse those contracts. |
-| `corpora-cli` | Runs Core tools on the user’s machine, from the terminal UI or as a sidecar alongside a client app. It owns CPU- or GPU-intensive conversion and validation, job progress at the execution site, and local MCP and Context-Fabric CLI integrations. |
-| `corpora-api` | Authenticates requests and exposes endpoints for Core features and persisted data. It records and serves job state, sidecar-reported conversion progress, and validation results. New conversion and other compute-heavy work runs in the local sidecar. |
-| `corpora-data` | Owns Supabase SDK persistence, local and remote environment configuration, migrations, and database schema versions. It manages storage for uploaded conversion inputs and corpus artifacts on Hugging Face, including the stored reference to each corpus revision. |
-
-## From an EPUB to a saved corpus [#from-an-epub-to-a-saved-corpus]
-
-For an EPUB import, the CLI sidecar runs Core’s converter and validator locally. The sidecar reports progress and findings to the API so an authenticated client can check the job later. When the user saves the corpus, the API checks access. Data-owned storage and schema rules govern the uploaded source, the corpus artifact on Hugging Face, and the database record that identifies its revision.
-
-This is the intended workflow. The [API endpoint guide](/api/endpoints) documents existing hosted operations, including bounded conversion routes. Use the [CLI guide](/cli) for commands available today.
-
-
-# Commands and arguments (https://docs.exegia.co/cli/commands)
-
-## convert [#convert]
-
-```console
-$ corpora convert field-guide.epub -o field-guide-tf
-validating: Checking the EPUB
-converting: Writing Text-Fabric
-finalizing: Publishing the bundle
-/Users/you/field-guide-tf
-```
-
-```bash
-corpora convert edition.xml -o edition-tf -- --choice edited
-corpora convert scan.pdf -o scan-tf -- --languages eng+heb
-```
-
-<Accordions>
-<Accordion title="Options and arguments">
-
-| Option | What it does |
-| --- | --- |
-| `SOURCE` | An EPUB, a TEI file or folder, or a PDF |
-| `-f`, `--format` | `epub`, `tei` or `pdf`. Guessed from the extension |
-| `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
-| `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
-| `--max-slots` | EPUB and TEI: character limit. EPUB defaults to `8000000`; there is no upper ceiling |
-| `-- OPTIONS` | TEI and PDF only: passed to `tei-to-tf` or `pdf-to-tf` unchanged |
-
-</Accordion>
-</Accordions>
-
-The bundle path is the only line on standard output. `corpora convert-epub SOURCE --output DIR` is the EPUB-only form of the same command.
-
-**Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` characters stops early:
-
-```console
-$ corpora convert field-guide.epub -o tiny-tf --max-slots 100
-validating: Checking the EPUB
-❌ error: EPUB_LIMIT: Reading and note projection exceeds 100 character slots (<archive>)
-❌ error: EPUB validation found blocking issues.
-```
-
-Raise the limit and run it again, for example `--max-slots 20000000`. Covers and other pages marked outside the reading order are kept, but separately from the main text.
-
-## validate [#validate]
-
-![Recorded terminal output for a valid corpus, with passing Text-Fabric and Context-Fabric loader checks.](/images/cli/corpora-validate.svg)
-
-`CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
-
-## show [#show]
-
-```console
-$ corpora show edition-tf --ref "6a340ca4cc9f344c3a03 2:body"
-
-📄 6a340ca4cc9f344c3a03 2:body
-ref                               passage
-──────────────────────────────────────────────────────────────
-6a340ca4cc9f344c3a03 2:body 1     First letterDear Ada, é😀. Asmall note
-                                  remains.See above.
-```
-
-<Accordions>
-<Accordion title="Options and arguments">
-
-| Option | What it does |
-| --- | --- |
-| `CORPUS` | A bundle folder or an archive, as for `validate` |
-| *(none)* | Print the section tree and node types |
-| `--ref` | Print the passages under a section. `--text-format` picks a Text-Fabric format |
-| `--node` | Print one node: type, slots, features and context |
-| `--sections` | List one level of sections; `--parent REF` lists the ones under a section |
-| `--versions` | Print the version history |
-| `--offset`, `--limit` | Page through passages or sections. Default limit `50` |
-| `--json` | Print core's result as one JSON object |
-
-</Accordion>
-</Accordions>
-
-## schema and reconcile [#schema-and-reconcile]
-
-`validate` asks whether a corpus is sound. These two ask whether it still matches its source.
-
-```bash
-corpora schema book.epub -o book.schema.json
-corpora reconcile book-tf --schema book.schema.json --yes --report report.md
-```
-
-<Accordions>
-<Accordion title="Options and arguments">
-
-| `schema` option | What it does |
-| --- | --- |
-| `DOCUMENT` | Source: EPUB, TEI/XML, Markdown or text |
-| `-f`, `--format` | `auto` `epub` `xml` `markdown`. Default `auto` |
-| `--levels` | Level names, outermost first, such as `book,chapter` |
-| `-o`, `--output` | Default `./<stem>.schema.json` |
-| `--force` | Overwrite an existing file |
-
-| `reconcile` option | What it does |
-| --- | --- |
-| `CORPUS` | A bundle folder, a folder of `.tf` files, or an archive |
-| `--schema` | **Required.** The JSON from `corpora schema` |
-| `--map REF=CORPUS` | Pair a schema level with a corpus section type. Repeatable |
-| `--map-file` | Read and save the confirmed mapping as JSON |
-| `-y`, `--yes` | Accept the guessed mapping without asking (for CI) |
-| `--level` / `--ref-level` | Compare a single level pair |
-| `--label-feature` | Feature holding section labels |
-| `--tolerance` | Slots a boundary may drift. Default `3` |
-| `--report` / `--json` | Write a Markdown or JSON report |
-| `--patch-dir` | Write append-only `.tf` patches for missing units |
-| `-q`, `--quiet` | No report on screen |
-
-</Accordion>
-</Accordions>
-
-## references [#references]
-
-Works offline from text snapshots. A stale or ambiguous anchor fails instead of guessing.
-
-```bash
-corpora references check reference.json
-corpora references retrieve target.json --snapshot target-snapshot.json
-```
-
-<Accordions>
-<Accordion title="Subcommands and options">
-
-| Subcommand | Options |
-| --- | --- |
-| `check REFERENCE` | Validate a reference JSON file and print it unchanged |
-| `retrieve ENDPOINT` | `--snapshot` (required). Print the exact selected text |
-| `select` | `--snapshot` (required), then `--quote` **or** `--start`/`--end`, and `-o` |
-| `create` | `--source`, `--target`, `--source-snapshot`, `--creator` (required); `--target-snapshot`, `--relationship` (default `core:related`), `-o` |
-
-</Accordion>
-</Accordions>
-
-## doc4cf [#doc4cf]
-
-```bash
-corpora doc4cf inventory book-tf -o inventory
-```
-
-Install `corpora-doc4cf` on your path or set `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
-
-
-# Global options (https://docs.exegia.co/cli/globals)
-
-| Option | Purpose |
-| --- | --- |
-| `-h`, `--help` | List commands at the root or options for one subcommand. |
-| `--show-completion` | Print the completion script for the current shell. |
-| `--install-completion` | Install completion for the current shell. |
-
-```bash
-corpora --help
-corpora show --help
-```
-
-Set `CORPORA_CORE_PYTHON` and `CORPORA_VALIDATE_BIN` to use the [local reader](/cli#set-up-the-reader). Flags such as `--json` belong to the individual commands that list them.
-
-
-# CLI (https://docs.exegia.co/cli)
-
-The CLI is the local execution layer. Its terminal UI and client-side sidecar run Core tools for demanding conversion and validation jobs. Local MCP and Context-Fabric CLI integrations also belong here. [Backend project brief](/backend)
-
-## Install [#install]
-
-<Tabs items={["Homebrew", "Install script"]}>
-<Tab value="Homebrew">
-
-On macOS or Linux with Homebrew:
-
-```bash
-brew install exegia/corpora/cli
-corpora --help
-```
-
-</Tab>
-<Tab value="Install script">
-
-With `python3.13` on your path:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/exegia/homebrew-corpora/main/install.sh | bash
-corpora --help
-```
-
-Pass `-s -- --version vX.Y.Z` to Bash to pin a release, or `-s -- --uninstall` to remove it.
-
-</Tab>
-</Tabs>
-
-## Set up the reader [#set-up-the-reader]
-
-With Git, uv, and Python 3.13, install the Core validator and reader in their locked environment. Run these commands from the directory where you want to keep the Core checkout.
-
-```bash
-git clone https://github.com/exegia/corpora-core.git
-uv sync --locked --project corpora-core/packages/corpus-validate
-export CORPORA_VALIDATE_BIN="$PWD/corpora-core/packages/corpus-validate/.venv/bin/corpora-validate"
-export CORPORA_CORE_PYTHON="$PWD/corpora-core/packages/corpus-validate/.venv/bin/python"
-```
-
-Try the five-word example:
-
-```bash
-curl -fsSL https://docs.exegia.co/fixtures/tiny.corpus -o tiny.corpus
-corpora validate tiny.corpus --json
-corpora show tiny.corpus --ref Mini --limit 1 --json
-```
-
-The first command after download reports `valid: true`. The second returns the passage “In the gap and out.”
-
-<Accordions>
-<Accordion title="Set up conversion tools for EPUB, TEI, or PDF">
-
-Install the helper for your source format and place it on `PATH`, or set its executable path explicitly.
-
-| For | Tools | Variables |
-| --- | --- | --- |
-| EPUB | `corpora-epub-check`, `epub-to-tf` | `CORPORA_EPUB_CHECK_BIN`, `CORPORA_EPUB_TO_TF_BIN` |
-| TEI | `tei-to-tf` | `CORPORA_TEI_TO_TF_BIN` |
-| PDF | `pdf-to-tf`, `corpora-pdf-extract` | `CORPORA_PDF_TO_TF_BIN`, `CORPORA_PDF_EXTRACT_BIN` |
-| `validate`, `show` | `corpora-validate` | `CORPORA_VALIDATE_BIN`, `CORPORA_CORE_PYTHON` |
-
-Follow the Core setup for [EPUB](https://github.com/exegia/corpora-core/tree/dev/packages/epub-to-tf), [TEI](https://github.com/exegia/corpora-core/tree/dev/packages/tei-to-tf), or [PDF](https://github.com/exegia/corpora-core/tree/dev/packages/pdf-to-tf).
-
-</Accordion>
-</Accordions>
-
-## epub-handoff [#epub-handoff]
-
-Install the CLI revision that introduced this command with Python 3.13 and uv.
-
-```sh
-uv tool install --python 3.13 'git+https://github.com/exegia/homebrew-corpora.git@627dea53ac9338f0e606e1462ad3f37cf37da9cb'
-```
-
-The command needs Core's `corpora-epub-check` and `epub-to-tf` executables.
-A signed-in owner can follow a local EPUB conversion and download its full bundle after the sidecar exits.
-Set `CORPORA_USER_TOKEN` to your Supabase user access token.
-
-```sh
-JOB_ID=$(uuidgen)
-corpora epub-handoff book.epub -o book-tf --job-id "$JOB_ID"
-```
-
-Use `--api-url` for a local or preview API, and `--repair` or `--max-slots` to
-configure conversion. Retry with the same arguments to resume a transfer.
-[Poll the job and download the ZIP](/api/endpoints#local-epub-jobs).
-
-![Terminal help for corpora epub-handoff](/images/cli/corpora-epub-handoff-help.svg)
-
-## Commands [#commands]
-
-<Tabs items={["Convert and check", "Read and link", "Integrate"]}>
-<Tab value="Convert and check">
-
-<a id="convert" href="/cli/commands#convert">Convert a source</a> into a TF bundle. <a id="validate" href="/cli/commands#validate">Validate the bundle</a> with both loaders. <a id="schema-and-reconcile" href="/cli/commands#schema-and-reconcile">Compare it to the source</a> to find missing structure.
-
-</Tab>
-<Tab value="Read and link">
-
-<a id="show" href="/cli/commands#show">Browse a section or node</a>, open the <a id="tui" href="/cli/tui">terminal app</a>, or <a id="references" href="/cli/commands#references">link exact passages</a> from offline snapshots.
-
-</Tab>
-<Tab value="Integrate">
-
-<a id="doc4cf" href="/cli/commands#doc4cf">Export Doc4CF reports</a> or <a id="sidecar" href="/cli/sidecar">serve EPUB jobs to the desktop app</a>.
-
-</Tab>
-</Tabs>
-
-These commands ship in [Corpora CLI v3.0.0](https://github.com/exegia/homebrew-corpora/releases/tag/v3.0.0). Use `corpora COMMAND --help` for command-specific options.
-
-## Run the same operations over HTTP [#run-the-same-operations-over-http]
-
-The commands above run locally. To use the hosted API from a shell, send the file or corpus UUID explicitly. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
-
-| Task | Local command | Hosted endpoint and credential |
-| --- | --- | --- |
-| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with multipart field `file` and a signed-in user's token |
-| Read one passage | `corpora show tiny.corpus --ref Mini --limit 1 --json` | `GET /v1/corpora/{corpus_id}/content?ref=Mini&limit=1` after import. Send a user token for a private corpus |
-| Convert TEI | `corpora convert edition.xml -o edition-tf -- --choice edited` | `POST /v1/conversions/tei-to-tf?choice=edited` with multipart field `file` and a trusted service token |
-
-**Validate.** Set `USER_TOKEN` to your signed-in user's access token. HTTP 200 carries the verdict. The local CLI exits 1 for an invalid corpus.
-
-```bash
-curl --fail-with-body -sS https://api.exegia.co/v1/validate \
-  -H "Authorization: Bearer $USER_TOKEN" -F 'file=@tiny.corpus' |
-  jq '{path,valid,reasons}'
-```
-
-```json
-{"path":"tiny.corpus","valid":true,"reasons":[]}
-```
-
-**Read.** Set `CORPUS_ID` to the managed corpus containing that archive. This request takes no body. The selected response fields show the first passage.
-
-```bash
-curl --fail-with-body -sS \
-  "https://api.exegia.co/v1/corpora/$CORPUS_ID/content?ref=Mini&limit=1" \
-  -H "Authorization: Bearer $USER_TOKEN" | jq '{total,text:.passages[0].text}'
-```
-
-```json
-{"total":1,"text":"In the gap and out."}
-```
-
-**Convert TEI.** From a trusted service environment, send the TEI file and write the **HTTP 200 ZIP response** to disk. The response headers include `X-Conversion-Status`, `X-Source-SHA256`, and `X-Artifact-SHA256`.
-
-```bash
-curl --fail -sS -D edition.headers -o edition.zip \
-  -H "Authorization: Bearer $SERVICE_TOKEN" -F 'file=@edition.xml' \
-  'https://api.exegia.co/v1/conversions/tei-to-tf?choice=edited'
-```
-
-The existing unversioned `/convert` service has its own contract. [Hosted endpoint directory](/api/endpoints) · [Core request and response examples](/core)
-
-
-## Exit codes [#exit-codes]
-
-If `corpora --help` works but `show` or `validate` exits 2, check both executable paths in [reader setup](#set-up-the-reader). For a conversion error, inspect stderr. Use `--json` on `validate` to inspect the verdict.
-
-| Code | Meaning |
-| --- | --- |
-| `0` | Success |
-| `1` | The work ran and failed, for example blocking EPUB issues, a PDF below the score gate or an invalid corpus |
-| `2` | The request was wrong, for example a missing file, a bad option, an existing output or a missing corpora-core tool |
-| `130` | A conversion was cancelled |
-
-
-# Reference linking in the CLI and Homebrew tap (https://docs.exegia.co/cli/reference-linking)
-
-Use these offline commands to validate a reference and retrieve its selected text:
-
-```bash
-corpora references check reference.json
-corpora references retrieve endpoint.json --snapshot snapshot.json
-```
-
-`check` validates the public Reference model and returns JSON with the same ID.
-It does not validate target existence, approve a link, or publish it. `retrieve`
-requires exactly one text locator and a full trusted TextSnapshot. It verifies
-work/edition/package/revision/document, stream, Unicode-scalar half-open offsets,
-exact quote and surrounding context. A stale/missing selection exits 1 with no
-stdout; malformed inputs, unsupported selectors or missing core exit 2.
-Successful output is JSON: `{"text":"Selected words"}`. It never relocates a
-quote, guesses a work, calls Supabase, or writes a document.
-
-The snapshot and immutable identity come from your trusted extraction/inventory
-provider. An arbitrary file claiming a revision is not independently proven
-original-file evidence. Native PDF/EPUB/HTML selection adapters and authenticated
-review belong to the Python service, outside these offline commands.
-
-## Availability [#availability]
-
-Homebrew CLI v2.2.0 ships these commands and depends directly on the independently
-published `corpora-linking>=0.1.0,<0.2`. `uv sync` installs the core from PyPI;
-no local core source or unpublished umbrella package is needed.
-
-Normal CLI commands and `references --help` import the core lazily; a broken
-installation reports the dependency to reinstall. Reference tests now require
-the dependency and fail rather than silently skipping when it is missing.
-
-Example snapshot (synthetic text and IDs):
-
-```json
-{"endpoint":{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[]},"stream_id":"body","text":"Before. Linked words. After."}
-```
-
-Matching endpoint:
-
-```json
-{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[{"kind":"text","stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
-```
-
-## Release sequence [#release-sequence]
-
-1. Verify CLI tests and the installed CLI wheel against the released core.
-2. Release the CLI through dev → next → release → main with a new VERSION.
-3. The release workflow requests the formula bump for the actual **CLI tag**. It
-   calculates the tarball checksum and updates Formula/cli.rb on main.
-4. The bump workflow validates the updated main formula on macOS. Its test
-   retrieves an exact selection through the installed CLI and rejects a stale
-   revision, alongside the existing conversion/validation round trip.
-
-The corpora-py dependency floor remains unchanged: these offline commands use
-the standalone core directly and do not require an authenticated API. Format adapters, persistent review and the API remain Corpora services.
-No fabricated package version or release checksum is used.
-
-## Create a link and try retrieval [#create-a-link-and-try-retrieval]
-
-![Actual command output from the offline demo](/images/cli/corpora-references.gif)
-
-From a [CLI checkout](https://github.com/exegia/corpora-cli), install dependencies with `uv sync`, then run:
-
-```bash
-# Use a fresh directory: the example refuses to replace an existing stable ID.
-uv run python recordings/reference_demo.py demo-link
-uv run corpora references check demo-link/reference.json
-uv run corpora references retrieve demo-link/target.json \
-  --snapshot demo-link/target-snapshot.json
-```
-
-The Python example creates a manual link from a selected sentence in a reader’s
-notes to a passage in another work. It verifies both quotes against their pinned
-snapshots and saves the reference plus both endpoints. The target contains an
-emoji, demonstrating that offsets count Unicode scalars rather than UTF-16 units.
-Quotes that occur more than once are rejected instead of picking the first.
-
-Retrieval prints:
-
-```json
-{"text": "Love your neighbor as yourself."}
-```
-
-The link is resolved, pending review, and draft. Local creation does not approve
-it, upload it, or publish it into C-USX. The sample hashes its synthetic text
-streams to distinguish versions; this is not original PDF/EPUB/HTML evidence.
-No paragraph IDs or sentence numbering are required.
-
-Try the same selection against the revised snapshot:
-
-```bash
-uv run corpora references retrieve demo-link/target.json \
-  --snapshot demo-link/stale-snapshot.json
-```
-
-It exits 1 with no selected text on stdout, even though the quote still appears
-in the new version. Nothing is silently relocated.
-
-### Select text and create a reference [#select-text-and-create-a-reference]
-
-Select the source and target passages, then create the reference:
-
-```bash
-corpora references select --snapshot demo-link/source-snapshot.json \
-  --quote "Love your neighbor." -o demo-link/cli-source.json
-corpora references select --snapshot demo-link/target-snapshot.json \
-  --quote "Love your neighbor as yourself." -o demo-link/cli-target.json
-corpora references create --source demo-link/cli-source.json --target demo-link/cli-target.json \
-  --source-snapshot demo-link/source-snapshot.json \
-  --target-snapshot demo-link/target-snapshot.json \
-  --relationship core:related --creator local-reader -o demo-link/cli-reference.json
-```
-
-A repeated quote requires explicit zero-based, half-open `--start` / `--end`
-bounds in the named stream. Offsets count Unicode scalars using the snapshot’s
-normalization policy. Creation verifies selected source/target text against their
-snapshots, preserves a stable ID, and leaves review pending and publication draft.
-A whole-work target needs no locator or target snapshot; its identity is retained
-as unresolved because this offline command has no catalog authority. Scripture
-and native-format targets likewise remain unresolved for the service to verify.
-Existing output files are refused, so another invocation cannot replace a link ID.
-
-### C-USX direction [#c-usx-direction]
-
-The released CLI converter still outputs `.corpus`. Corpora’s Python integration
-can bind anchors and export approved links into supplied C-USX XML. General
-source-document-to-C-USX conversion is being added separately; naming an output
-file `.cusx` does not make a corpus archive into C-USX.
-
-Working references remain database-authoritative; approved C-USX exports carry
-matching IDs. Native-format adapters, review, permissions and synchronization
-belong to the service integration, outside these offline commands.
-
-### Re-record the GIF [#re-record-the-gif]
-
-```bash
-uv run --with pillow python recordings/record_reference_demo.py
-```
-
-The recorder executes the actual example and CLI, verifies outputs and exit
-codes, and renders captured command results into a GIF plus a text transcript.
-Pillow is a documentation-only rendering dependency.
-
-
-# Corpora CLI sidecar protocol, version 1 (https://docs.exegia.co/cli/sidecar-protocol-v1)
-
-The sidecar runs local work for the Corpora desktop app. It owns process execution;
-the converter and Context-Fabric remain the sources of truth for their output.
-This protocol implements an initial EPUB-to-Text-Fabric job. The EPUB validator
-and exporter remain separate `corpora-core` executables and are not currently
-bundled with the `corpora-cli` package or Homebrew formula. The sidecar advertises
-`epub_to_tf` only when both tools and the platform's atomic no-replace publish
-operation are available. Install/configure `corpora-epub-check` and `epub-to-tf`
-on `PATH`, or set `CORPORA_EPUB_CHECK_BIN` and `CORPORA_EPUB_TO_TF_BIN` to their
-absolute executable paths. Without them, `ready.capabilities` is empty and a
-start request returns `runtime_unavailable`.
-
-## Human-facing command [#human-facing-command]
-
-The command is `corpora convert INPUT --output OUTPUT` for an EPUB source
-(`corpora convert-epub` is the same command restricted to EPUB). It invokes
-the same job implementation as the sidecar, writes human-readable progress and
-diagnostics to standard error, and writes the completed bundle path to standard
-output only on success. It exits 0 for success, 1 for a rejected or failed job,
-2 for invalid arguments or unavailable capability, and 130 for cancellation.
-TEI and PDF sources also go through `corpora convert`, but they run the core
-`tei-to-tf` and `pdf-to-tf` commands directly and are not sidecar jobs.
-
-## One conversion per client process [#one-conversion-per-client-process]
-
-For a client that needs one EPUB conversion, spawn `corpora sidecar convert`
-with the same arguments as the terminal's `corpora convert`. Each invocation
-handles one job and flushes newline-delimited JSON to stdout. This mode takes
-arguments directly. The persistent protocol-v1 transport below still reads requests
-from stdin.
-
-```sh
-corpora sidecar convert book.epub -o book-tf --job-id "$JOB_ID"
-```
-
-Supply a stable UUID and pass the owner's `CORPORA_USER_TOKEN` in the process
-environment to persist progress and the entire bundle. Use `--api-url` to select
-an alternate API. Without a job ID the conversion runs offline and the terminal
-event contains the local bundle directory. A new conversion emits `accepted`,
-then `progress` and optional `diagnostic` events. A completed replay may return
-only `finished`. The durable success event includes an `outputs` entry with
-`kind: "tf_bundle"`, `bundle_url`, `sha256` and `size`. The URL identifies the
-API endpoint from which the owner can obtain a fresh signed download URL.
-
-Poll `GET /v1/sidecar/epub/jobs/{job_id}` for progress after exit. Authenticate
-that request and the bundle-ticket request with the user bearer. Download the ZIP
-from the signed URL without the bearer. Resume an interrupted transfer with the
-same source, output, options and job ID from either interface. Check the process
-exit code as well as the terminal event. Argument errors can exit before a job starts.
-
-![Client conversion command help](/images/cli/corpora-sidecar-convert-help.svg)
-
-## Transport [#transport]
-
-Start `corpora sidecar --protocol 1` as a child process. Standard input and
-standard output carry UTF-8 newline-delimited JSON objects, one per line. The
-sidecar sends a `ready` event first. Standard output contains protocol messages
-only; diagnostic logs go to standard error and must not contain source text,
-credentials, or full local paths. There is no network listener.
-
-Each message includes `protocol: 1` and a `type`. Requests include an opaque,
-unique `request_id` (1–128 ASCII letters, digits, `_` or `-`); the reply echoes
-it. A client must not reuse an ID during a process lifetime. Unknown fields and
-unknown message types are errors in both directions in version 1. Frames are limited to 1 MiB,
-including the newline. Inputs are absolute local paths; they are never sent to a
-remote service by the sidecar. Relative paths, NUL, and non-local URI schemes are
-invalid. A sidecar must not accept a secret in a request or output it in an event.
-
-On malformed JSON, oversized frames, or incompatible protocol versions, emit a
-`protocol_error` when possible and close the process; do not attempt to continue
-after losing frame boundaries. Request validation errors with a valid, unique
-request ID return an `error` response and leave the process running. A missing,
-invalid, or repeated request ID is a protocol error and closes the connection.
-
-## Messages [#messages]
-
-The start command uses a new job ID generated by the sidecar. The output directory
-must not exist. Before acknowledging a job, reserve its destination and create a
-private staging directory. The acknowledgement includes its absolute path so the
-app can identify possible leftovers after a crash. Accepted means the job was
-admitted, not that it completed. If the process exits before acknowledging a
-start request, its outcome and staging path are unknown; the app must not assume
-that no work started or automatically retry into the same destination.
-
-```json
-{"protocol":1,"type":"ready","capabilities":["epub_to_tf"]}
-{"protocol":1,"type":"start","request_id":"req-1","operation":"epub_to_tf","input":{"path":"/Users/example/book.epub"},"output":{"path":"/Users/example/book-tf"},"options":{"repair":false}}
-{"protocol":1,"type":"accepted","request_id":"req-1","job_id":"job-1","staging_path":"/Users/example/.book-tf-job-1"}
-{"protocol":1,"type":"progress","job_id":"job-1","phase":"validating","message":"Checking the EPUB"}
-{"protocol":1,"type":"diagnostic","job_id":"job-1","severity":"warning","code":"EXAMPLE","message":"Review this source","location":{"member":"chapter.xhtml","line":12,"column":3}}
-{"protocol":1,"type":"progress","job_id":"job-1","phase":"converting","message":"Writing Text-Fabric"}
-{"protocol":1,"type":"finished","job_id":"job-1","outcome":"succeeded","outputs":[{"kind":"tf_bundle","path":"/Users/example/book-tf"}]}
-```
-
-Only advertise operations whose required runtime is actually available. The
-initial operation takes an unencrypted EPUB, a fresh output directory, and an
-optional `repair` boolean defaulting to `false`. Repair may only use the core
-converter's audited policy, and it applies only when validation finds blocking
-issues. The optional `max_slots` integer bounds the character slots the core
-tools may project. Any positive integer is accepted; corpora-core has no fixed
-ceiling, and its 500 MiB archive and expanded-byte limits still apply. It
-defaults to 8000000, above the core's own 1000000 default, because the sidecar
-runs on the user's own machine; a smaller value fails larger books early with
-`EPUB_LIMIT`. The sidecar rejects archives over 500 MiB with `input_too_large`. Unsupported format, unavailable converter, unsafe
-input, or an existing output directory must fail explicitly. The converter
-retains the original EPUB and provenance in the bundle when it succeeds.
-
-`progress` is a phase transition or other truthful update. `phase` is one of
-`validating`, `converting`, `finalizing`. It has no percentage unless the
-underlying worker reports a measurable fraction; this version makes no promise
-of numerical progress. `diagnostic` fields `severity` (`info`, `warning`,
-`error`), `code`, and `message` are required; `location` is optional, with
-optional archive `member`, one-based `line`, and one-based `column`. Diagnostics
-are suggestions or findings, not permission to modify the source. Large reports
-must be emitted as separate bounded messages, not truncated silently. If one
-diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
-
-## Cancellation and terminal results [#cancellation-and-terminal-results]
-
-```json
-{"protocol":1,"type":"cancel","request_id":"req-2","job_id":"job-1"}
-{"protocol":1,"type":"cancel_ack","request_id":"req-2","job_id":"job-1","status":"requested"}
-{"protocol":1,"type":"finished","job_id":"job-1","outcome":"cancelled","outputs":[]}
-```
-
-The sidecar owns the job lifecycle and emits **exactly one** `finished` event per
-accepted job while its process is alive. Outcomes are `succeeded`, `failed`, or
-`cancelled`. Only a successful job may expose an output as a completed bundle;
-failed and cancelled events have empty `outputs` and include a bounded `error`
-object for failures (`code`, `message`). A cancelled job has no error object.
-When cancellation is requested, `cancel_ack` says `requested`; it does not claim
-the worker has stopped. A job may still succeed or fail if it finishes first.
-Atomic publication is the commit point: once publication succeeds the terminal
-outcome must be `succeeded`, even if cancellation arrives concurrently.
-Cancelling an already finished or unknown job returns `error` with code
-`job_not_running`. A repeated cancellation while stopping is acknowledged as
-`requested`. A job does not emit progress or diagnostics after `finished`.
-
-```json
-{"protocol":1,"type":"error","request_id":"req-3","code":"job_not_running","message":"The job is not running"}
-{"protocol":1,"type":"finished","job_id":"job-2","outcome":"failed","outputs":[],"error":{"code":"invalid_epub","message":"EPUB validation failed"}}
-{"protocol":1,"type":"protocol_error","code":"invalid_frame","message":"Invalid protocol frame"}
-```
-
-Stop and reap the worker and its descendants before emitting a terminal event;
-no worker may write job output after `finished`. Write to a private sibling staging
-directory, then atomically publish it using a no-replace operation. Fail closed
-if the platform cannot guarantee atomic no-replace; a check followed by a normal
-rename is insufficient. On failure or cancellation, remove only staging files
-created by that job; never delete the input or a pre-existing output. If cleanup
-cannot be confirmed, emit `failed` with error code `cleanup_incomplete` and an
-absolute `error.staging_path` identifying the job-owned staging directory.
-Reserve destinations across processes, accounting for resolved parents, aliases,
-and symlinks. Reject output equal to or containing the input or staging directory;
-protect parent traversal against symlink changes. Never delete a path merely
-because its name matches a staging convention. Abrupt sidecar
-termination can leave staging files: the app must report the outcome as unknown
-and must not automatically delete or overwrite them.
-
-## Ordering and failures [#ordering-and-failures]
-
-`accepted` precedes all events for that job. Requests may be interleaved and
-responses can arrive out of order, so match responses by `request_id` and job
-events by `job_id`. There is no persistence or reconnect in v1. If the sidecar
-exits or the pipe closes before `finished`, the app reports an unknown result,
-retains any user source, and offers a fresh job only after checking the requested
-output path and the `staging_path` from `accepted`. EOF on stdin requests shutdown: stop accepting work, request
-cancellation of active jobs, flush terminal events if possible, then exit.
-Diagnostics and failures must be sanitized; no shell is used to construct
-commands, and the sidecar must not follow archive paths outside the staging area.
-
-The implementation has executable protocol tests with stand-in core tools. A
-release still requires packaging the actual core runtime or documenting how the
-desktop installer provides it; fake-tool tests do not establish that a packaged
-installation can perform a real conversion.
-
-
-# Sidecar (https://docs.exegia.co/cli/sidecar)
-
-For the desktop app, not for typing by hand. It serves EPUB jobs as newline-delimited JSON on stdin/stdout.
-
-```bash
-corpora sidecar --protocol 1
-```
-
-Job options are `repair` and `max_slots`, with the same meaning and defaults as `convert`. See the [protocol](/cli/sidecar-protocol-v1).
-
-
-# Testing (https://docs.exegia.co/cli/testing)
-
-Download [tiny.corpus](/fixtures/tiny.corpus) and complete [reader setup](/cli#set-up-the-reader).
-
-```bash
-corpora validate tiny.corpus --json
-corpora show tiny.corpus --ref Mini --limit 1 --json
-```
-
-Look for `valid: true` and a first passage reading “In the gap and out.” For automation, capture the [exit code](/cli#exit-codes) and JSON on stdout. [Agent skill](/support/agents) · [QA checklist](/core/qa-testing)
-
-
-# TUI (https://docs.exegia.co/cli/tui)
-
-```bash
-corpora tui
-```
-
-Opens Convert, Validate and Browse screens in the terminal. Tab moves between controls, Enter presses, Ctrl+C quits. It needs [NSH](https://nsh.dev) on `PATH` (or `CORPORA_NSH_BIN`).
-
-
-# Getting Started (https://docs.exegia.co/content/context-fabric/01-getting-started)
+# Getting Started (https://docs.exegia.co/archive/context-fabric/01-getting-started)
 
 > Source: [https://context-fabric.ai/docs/getting-started](https://context-fabric.ai/docs/getting-started)
 
@@ -1926,7 +963,7 @@ That's the entire Hebrew Bible—426,555 words, each one tagged with morphology,
 - [Exploring Corpus Structure](https://context-fabric.ai/docs/getting-started/basic-exploration) — Discover node types, features, and annotation layers
 
 
-# Loading Your First Corpus (https://docs.exegia.co/content/context-fabric/02-first-corpus)
+# Loading Your First Corpus (https://docs.exegia.co/archive/context-fabric/02-first-corpus)
 
 > Source: [https://context-fabric.ai/docs/getting-started/first-corpus](https://context-fabric.ai/docs/getting-started/first-corpus)
 
@@ -2079,7 +1116,7 @@ The result is a queryable graph of 1.4 million nodes encoding the complete morph
 - [Exploring Corpus Structure](https://context-fabric.ai/docs/getting-started/basic-exploration) — Discover node types and features
 
 
-# Exploring Corpus Structure (https://docs.exegia.co/content/context-fabric/03-basic-exploration)
+# Exploring Corpus Structure (https://docs.exegia.co/archive/context-fabric/03-basic-exploration)
 
 > Source: [https://context-fabric.ai/docs/getting-started/basic-exploration](https://context-fabric.ai/docs/getting-started/basic-exploration)
 
@@ -2325,7 +1362,7 @@ for i, (book, verse, word) in enumerate(results):
 - [API Reference](https://context-fabric.ai/docs/api/cfabric) — Complete method documentation
 
 
-# Available Corpora (https://docs.exegia.co/content/context-fabric/04-corpora-index)
+# Available Corpora (https://docs.exegia.co/archive/context-fabric/04-corpora-index)
 
 > Source: [https://context-fabric.ai/docs/corpora](https://context-fabric.ai/docs/corpora)
 
@@ -2395,7 +1432,7 @@ On first load, Context-Fabric compiles the corpus to its memory-mapped format (`
 - [GitHub text-fabric topic](https://github.com/topics/text-fabric) — Discover community corpora
 
 
-# Getting Corpora (https://docs.exegia.co/content/context-fabric/05-getting-corpora)
+# Getting Corpora (https://docs.exegia.co/archive/context-fabric/05-getting-corpora)
 
 > Source: [https://context-fabric.ai/docs/corpora/distribution](https://context-fabric.ai/docs/corpora/distribution)
 
@@ -2509,7 +1546,7 @@ cfabric-{corpus-name}/
 This distribution system is on the roadmap. Follow the [GitHub repository](https://github.com/context-fabric/context-fabric) for updates.
 
 
-# Creating Corpora (https://docs.exegia.co/content/context-fabric/06-creating-corpora)
+# Creating Corpora (https://docs.exegia.co/archive/context-fabric/06-creating-corpora)
 
 > Source: [https://context-fabric.ai/docs/corpora/creating](https://context-fabric.ai/docs/corpora/creating)
 
@@ -2622,7 +1659,7 @@ Refer to the [Graph Data Model](https://context-fabric.ai/docs/concepts/graph-mo
 - [tfbuilder](https://github.com/pthu/tfbuilder) — TEI XML converter
 
 
-# Concepts Overview (https://docs.exegia.co/content/context-fabric/07-concepts-overview)
+# Concepts Overview (https://docs.exegia.co/archive/context-fabric/07-concepts-overview)
 
 > Source: [https://context-fabric.ai/docs/concepts](https://context-fabric.ai/docs/concepts)
 
@@ -2661,7 +1698,7 @@ Book, chapter, verse. The canonical addressing scheme for navigating corpora. La
 These concepts form the grammar of corpus exploration. Master them, and the entire annotated text becomes navigable.
 
 
-# Graph Data Model (https://docs.exegia.co/content/context-fabric/08-graph-data-model)
+# Graph Data Model (https://docs.exegia.co/archive/context-fabric/08-graph-data-model)
 
 > Source: [https://context-fabric.ai/docs/concepts/graph-model](https://context-fabric.ai/docs/concepts/graph-model)
 
@@ -2828,7 +1865,7 @@ This representation enables:
 - Memory-mapped access for corpora larger than RAM
 
 
-# Section References (https://docs.exegia.co/content/context-fabric/09-section-references)
+# Section References (https://docs.exegia.co/archive/context-fabric/09-section-references)
 
 > Source: [https://context-fabric.ai/docs/concepts/section-references](https://context-fabric.ai/docs/concepts/section-references)
 
@@ -3026,7 +2063,7 @@ AI: [calls get_passages with sections=[["Genesis", 1, 1], ["Genesis", 1, 2], ["G
 The canonical addressing scheme that scholars have used for centuries becomes the API that AI assistants use to retrieve text. Continuity through abstraction.
 
 
-# Text-Fabric Compatibility (https://docs.exegia.co/content/context-fabric/10-text-fabric-compat)
+# Text-Fabric Compatibility (https://docs.exegia.co/archive/context-fabric/10-text-fabric-compat)
 
 > Source: [https://context-fabric.ai/docs/concepts/text-fabric-compat](https://context-fabric.ai/docs/concepts/text-fabric-compat)
 
@@ -3210,7 +2247,7 @@ Context-Fabric exists because Text-Fabric exists. The conceptual model, the API 
 The Hebrew Bible corpus (BHSA) used throughout this documentation is maintained by the Eep Talstra Centre for Bible and Computer at Vrije Universiteit Amsterdam.
 
 
-# Architecture (https://docs.exegia.co/content/context-fabric/11-architecture)
+# Architecture (https://docs.exegia.co/archive/context-fabric/11-architecture)
 
 > Source: [https://context-fabric.ai/docs/concepts/architecture](https://context-fabric.ai/docs/concepts/architecture)
 
@@ -3272,7 +2309,7 @@ With 10 corpora loaded simultaneously:
 For detailed benchmarks and methodology, see the [technical paper](https://context-fabric.ai/docs/paper).
 
 
-# TF Format (https://docs.exegia.co/content/context-fabric/12-tf-format)
+# TF Format (https://docs.exegia.co/archive/context-fabric/12-tf-format)
 
 > Source: [https://context-fabric.ai/docs/file-formats/tf-format](https://context-fabric.ai/docs/file-formats/tf-format)
 
@@ -3725,7 +2762,7 @@ This creates a corpus where:
 - Node 8 is a sentence containing all five words
 
 
-# Context-Fabric: File Formats (https://docs.exegia.co/content/context-fabric/12a-file-formats-overview)
+# Context-Fabric: File Formats (https://docs.exegia.co/archive/context-fabric/12a-file-formats-overview)
 
 > Source: [https://context-fabric.ai/docs/file-formats](https://context-fabric.ai/docs/file-formats)
 
@@ -3854,7 +2891,7 @@ The standoff architecture is particularly valuable for linguistic corpora:
 - [GitHub Repository](https://github.com/Context-Fabric/context-fabric)
 
 
-# CFM Format (https://docs.exegia.co/content/context-fabric/13-cfm-format)
+# CFM Format (https://docs.exegia.co/archive/context-fabric/13-cfm-format)
 
 > Source: [https://context-fabric.ai/docs/file-formats/cfm-format](https://context-fabric.ai/docs/file-formats/cfm-format)
 
@@ -4068,7 +3105,7 @@ The format version (`cfm_version` in meta.json) tracks breaking changes. If Cont
 Current version: `1`
 
 
-# API Reference: cfabric (https://docs.exegia.co/content/context-fabric/14-api-cfabric)
+# API Reference: cfabric (https://docs.exegia.co/archive/context-fabric/14-api-cfabric)
 
 > Source: [https://context-fabric.ai/docs/api/cfabric](https://context-fabric.ai/docs/api/cfabric)
 
@@ -4104,7 +3141,7 @@ This package provides tools for loading, navigating, and querying annotated text
 | [utils](https://context-fabric.ai/docs/api/cfabric/utils) | Utility modules |
 
 
-# API Reference: cfabric_mcp (https://docs.exegia.co/content/context-fabric/15-api-cfabric-mcp)
+# API Reference: cfabric_mcp (https://docs.exegia.co/archive/context-fabric/15-api-cfabric-mcp)
 
 > Source: [https://context-fabric.ai/docs/api/cfabric_mcp](https://context-fabric.ai/docs/api/cfabric_mcp)
 
@@ -4136,7 +3173,7 @@ mcp.run(transport="stdio")
 | [tools](https://context-fabric.ai/docs/api/cfabric_mcp/tools) | MCP tool implementations |
 
 
-# API Reference: cfabric_benchmarks (https://docs.exegia.co/content/context-fabric/16-api-cfabric-benchmarks)
+# API Reference: cfabric_benchmarks (https://docs.exegia.co/archive/context-fabric/16-api-cfabric-benchmarks)
 
 > Source: [https://context-fabric.ai/docs/api/cfabric_benchmarks](https://context-fabric.ai/docs/api/cfabric_benchmarks)
 
@@ -4159,7 +3196,7 @@ A comprehensive benchmarking package for comparing Context-Fabric and Text-Fabri
 | [visualization](https://context-fabric.ai/docs/api/cfabric_benchmarks/visualization) | Visualization tools for benchmark results |
 
 
-# Technical Paper (https://docs.exegia.co/content/context-fabric/17-technical-paper)
+# Technical Paper (https://docs.exegia.co/archive/context-fabric/17-technical-paper)
 
 > Source: [https://context-fabric.ai/docs/paper](https://context-fabric.ai/docs/paper)
 
@@ -4172,7 +3209,7 @@ A comprehensive overview of Context-Fabric's architecture, design principles, an
 - [GitHub Repository](https://github.com/context-fabric/context-fabric)
 
 
-# validate (https://docs.exegia.co/content/context-fabric/validate)
+# validate (https://docs.exegia.co/archive/context-fabric/validate)
 
 Module: `cfabric_benchmarks.corpora.validate`
 Source: https://context-fabric.ai/docs/api/cfabric_benchmarks/corpora/validate
@@ -4315,7 +3352,7 @@ __init__(
   Validate a single corpus with both TF and CF.
 
 
-# Hooks (https://docs.exegia.co/content/corpora-auth/components/hooks)
+# Hooks (https://docs.exegia.co/auth/components/hooks)
 
 Every hook talks to the plugin bindings directly. There is no provider to mount and no shared store to configure.
 
@@ -4436,7 +3473,7 @@ type IdentityActionResult =
   | { ok: false; error: AuthError };
 ```
 
-Needs the identity [permissions](/content/corpora-auth/plugin/permissions).
+Needs the identity [permissions](/auth/plugin/permissions).
 
 ## usePasskeys [#usepasskeys]
 
@@ -4506,7 +3543,7 @@ While waiting on email confirmation the hook re-checks on an interval, so the fu
 Both onboarding hooks need `allow-update-user`.
 
 
-# Overview (https://docs.exegia.co/content/corpora-auth/components/overview)
+# Overview (https://docs.exegia.co/auth/components/overview)
 
 `@exegia/use-auth` is a set of React hooks that talk to the plugin bindings directly. There is no provider or context to mount, no components, and no stylesheet — the package renders nothing, so every pixel of your auth screens stays yours.
 
@@ -4525,10 +3562,10 @@ Every hook:
 - reports loading, ready and error states explicitly, and never fakes an empty result for a failed load
 - keeps user-facing copy out of your way: `resolveMessage(error, overrides?)` maps an `AuthError` to a string you can override per `AuthErrorKind`
 
-Guards that run outside the React tree — a router loader, a middleware — reach the same actions through [`authActions` and `getSession`](/content/corpora-auth/components/hooks#authactions-and-getsession) rather than a hook.
+Guards that run outside the React tree — a router loader, a middleware — reach the same actions through [`authActions` and `getSession`](/auth/components/hooks#authactions-and-getsession) rather than a hook.
 
 
-**[Hooks reference](/content/corpora-auth/components/hooks)**
+**[Hooks reference](/auth/components/hooks)**
 
   `useSession`, `useAuth`, `useOnboarding`, `useOnboardingFlow`, `useIdentities`, `usePasskeys`, plus the hook-free `authActions` / `getSession`
 
@@ -4546,7 +3583,7 @@ Guards that run outside the React tree — a router loader, a middleware — rea
 | `useIdentities()` | `allow-get-identities`, `allow-link-identity`, `allow-unlink-identity` |
 | `usePasskeys()` | `allow-register-passkey`, `allow-list-passkeys`, `allow-rename-passkey`, `allow-delete-passkey`, `allow-get-passkey-capability` |
 
-See [Permissions](/content/corpora-auth/plugin/permissions) for the full set.
+See [Permissions](/auth/plugin/permissions) for the full set.
 
 ## Building the UI [#building-the-ui]
 
@@ -4561,9 +3598,9 @@ The hooks make no assumptions about your components. Two starting points:
 Earlier releases of this package also shipped rendered blocks (`SignInForm`, `OnboardingFlow`, `LinkedAccounts`, …) and a stylesheet. Those moved to `@exegia/corpora-ui` as prop-driven components; the hooks they were built on are unchanged and still live here.
 
 
-# Repository commands (https://docs.exegia.co/content/corpora-auth/contributing/commands)
+# Repository commands (https://docs.exegia.co/auth/contributing/commands)
 
-This page is for working *in* this repository. If you are consuming the published packages instead, [Quickstart](/content/corpora-auth/quickstart) is the page you want.
+This page is for working *in* this repository. If you are consuming the published packages instead, [Quickstart](/auth/quickstart) is the page you want.
 
 The root `Makefile` is the task runner. Running `make` with no target prints the same index this page documents:
 
@@ -4799,9 +3836,9 @@ The `mcp-*` targets drive the running app through the `tauri-mcp` CLI — screen
 The example app is multi-window, so every `tauri-mcp` CLI call needs `--window-id`. `main` is the method picker; each method opens its own `auth-<id>` window. Without the flag you drive whichever window is default and silently assert against the wrong DOM.
 
 
-# Introduction (https://docs.exegia.co/content/corpora-auth)
+# Introduction (https://docs.exegia.co/auth)
 
-<img src="/content/corpora-auth/images/banner.png" alt="Introduction banner" width="100%" />
+<img src="/auth/images/banner.png" alt="Introduction banner" width="100%" />
 
 Desktop authentication has a few problems the web does not: token storage that is not a plain-text JSON file, OAuth redirects with no web server to redirect to, sessions that survive a restart, and background refreshes that must never race a sign-out. This plugin solves them once and exposes the result to both sides of a Tauri app.
 
@@ -4863,33 +3900,33 @@ All three are versioned in lockstep from one repository.
 
 
 
-**[Quickstart](/content/corpora-auth/quickstart)**
+**[Quickstart](/auth/quickstart)**
 
     Install, configure, and sign someone in.
 
 
 
 
-**[React hooks](/content/corpora-auth/components/overview)**
+**[React hooks](/auth/components/overview)**
 
     Session state and never-throwing auth actions, with no UI of their own.
 
 
 
 
-**[JavaScript API](/content/corpora-auth/plugin/javascript-api)**
+**[JavaScript API](/auth/plugin/javascript-api)**
 
     Every binding, and the structured error type behind each rejection.
 
 
 
 
-**[Permissions](/content/corpora-auth/plugin/permissions)**
+**[Permissions](/auth/plugin/permissions)**
 
     The default command set, and the account mutations you opt into.
 
 
-# Configuration (https://docs.exegia.co/content/corpora-auth/plugin/configuration)
+# Configuration (https://docs.exegia.co/auth/plugin/configuration)
 
 Configuration lives under `plugins.supabase-auth` in `tauri.conf.json`. Two fields are required; the rest have defaults.
 
@@ -4995,7 +4032,7 @@ Supabase matches `additional_redirect_urls` exactly. If you change `oauth.callba
 
 **Warning**
 
-A missing redirect URL fails after the consent screen, inside GoTrue — it does not surface as a structured plugin error. See [OAuth](/content/corpora-auth/plugin/oauth).
+A missing redirect URL fails after the consent screen, inside GoTrue — it does not surface as a structured plugin error. See [OAuth](/auth/plugin/oauth).
 
 
 
@@ -5011,7 +4048,7 @@ A missing redirect URL fails after the consent screen, inside GoTrue — it does
 A corrupt or revoked stored session degrades to signed-out at startup. It never crashes the app and never leaves a half-restored session behind.
 
 
-# Errors (https://docs.exegia.co/content/corpora-auth/plugin/errors)
+# Errors (https://docs.exegia.co/auth/plugin/errors)
 
 No binding ever rejects with a bare string. Narrow the rejection with `isAuthError()` and switch on `kind`.
 
@@ -5090,7 +4127,7 @@ interface AuthError {
 | Kind | Raised when | Typical response |
 | --- | --- | --- |
 | `configuration` | Bad plugin config, or the provider is not enabled in Supabase | Developer error — fix the setup |
-| `permissionDenied` | The command is not granted in `capabilities/` | Developer error — [grant the permission](/content/corpora-auth/plugin/permissions) |
+| `permissionDenied` | The command is not granted in `capabilities/` | Developer error — [grant the permission](/auth/plugin/permissions) |
 | `unknown` | Anything unmapped | Generic retry |
 
 ## Timeouts [#timeouts]
@@ -5107,7 +4144,7 @@ Two flows report user cancellation as a status rather than a rejection:
 - `cancelOAuthFlow()` aborts a browser round-trip; the pending `signInWithOAuth()` call rejects with `oauthFlowInterrupted`, which is a return to idle rather than a failure — treat it as such in your UI.
 
 
-# Installation (https://docs.exegia.co/content/corpora-auth/plugin/installation)
+# Installation (https://docs.exegia.co/auth/plugin/installation)
 
 The plugin has three installable pieces. The Rust crate is required; the bindings are required if the webview needs to authenticate; the React hooks are optional.
 
@@ -5139,7 +4176,7 @@ tauri::Builder::default()
     .expect("error while running tauri application");
 ```
 
-`init()` reads its configuration from `tauri.conf.json` and validates it at startup. If you need to supply a custom WebAuthn ceremony provider, use `PluginBuilder` instead — see [Passkeys](/content/corpora-auth/plugin/passkeys).
+`init()` reads its configuration from `tauri.conf.json` and validates it at startup. If you need to supply a custom WebAuthn ceremony provider, use `PluginBuilder` instead — see [Passkeys](/auth/plugin/passkeys).
 
 ## The frontend packages [#the-frontend-packages]
 
@@ -5192,12 +4229,12 @@ npm install @exegia/plugin-supabase-auth
 ## Next [#next]
 
 
-**[Configuration](/content/corpora-auth/plugin/configuration)**
+**[Configuration](/auth/plugin/configuration)**
 
   Point the plugin at your project and tune persistence, refresh, and OAuth ports.
 
 
-# JavaScript API (https://docs.exegia.co/content/corpora-auth/plugin/javascript-api)
+# JavaScript API (https://docs.exegia.co/auth/plugin/javascript-api)
 
 `@exegia/plugin-supabase-auth` wraps Tauri's `invoke` with types. There is no client to construct and no provider to mount — import the function you need.
 
@@ -5248,7 +4285,7 @@ Sessions returned to the webview are sanitized: they carry the access token, exp
 
 `signInWithOAuth({ provider, scopes?, redirectTo? })` · `Promise<Session>`
 
-  Opens the system browser and resolves when the loopback round-trip completes. See [OAuth](/content/corpora-auth/plugin/oauth). `redirectTo` is web-only: it picks the page GoTrue returns the browser to (omitted, the project's Site URL; provided, it must be in the project's Redirect URLs allow-list). On Tauri it is accepted and ignored — the loopback listener owns the redirect.
+  Opens the system browser and resolves when the loopback round-trip completes. See [OAuth](/auth/plugin/oauth). `redirectTo` is web-only: it picks the page GoTrue returns the browser to (omitted, the project's Site URL; provided, it must be in the project's Redirect URLs allow-list). On Tauri it is accepted and ignored — the loopback listener owns the redirect.
 
 
 
@@ -5295,7 +4332,7 @@ Sessions returned to the webview are sanitized: they carry the access token, exp
 
 ## Account [#account]
 
-These require opt-in [permissions](/content/corpora-auth/plugin/permissions).
+These require opt-in [permissions](/auth/plugin/permissions).
 
 
 `resetPasswordForEmail({ email, redirectTo? })` · `Promise<void>`
@@ -5494,10 +4531,10 @@ type Provider =
   | (string & {});
 ```
 
-Rejections are always a structured [`AuthError`](/content/corpora-auth/plugin/errors), never a bare string.
+Rejections are always a structured [`AuthError`](/auth/plugin/errors), never a bare string.
 
 
-# OAuth (https://docs.exegia.co/content/corpora-auth/plugin/oauth)
+# OAuth (https://docs.exegia.co/auth/plugin/oauth)
 
 A desktop app has no web server for a provider to redirect to, and Google and GitHub both reject custom URI schemes as redirect targets. The plugin uses the provider-sanctioned native pattern instead: open the system browser, listen on a loopback port, exchange the code with PKCE.
 
@@ -5550,11 +4587,11 @@ A missing redirect URL fails after the consent screen, inside GoTrue. It does no
 
 
 
-The provider's own callback URL is different: it points at GoTrue, not at the plugin. See [Provider setup](/content/corpora-auth/plugin/provider-setup).
+The provider's own callback URL is different: it points at GoTrue, not at the plugin. See [Provider setup](/auth/plugin/provider-setup).
 
 ## In the browser [#in-the-browser]
 
-The [web bindings](/content/corpora-auth/plugin/javascript-api) hand the whole redirect to GoTrue instead of a loopback listener, so the landing page is yours to choose: pass `redirectTo` to `signInWithOAuth` / `linkIdentity` (e.g. `/auth/callback?next=…` in a multi-environment SPA where localhost dev and the production domain need different callbacks). Omitted, GoTrue returns the browser to the project's **Site URL**; provided, the URL must appear in the same Redirect URLs allow-list above or GoTrue falls back to the Site URL. On Tauri the option is accepted for signature parity and ignored — the loopback redirect is the plugin's.
+The [web bindings](/auth/plugin/javascript-api) hand the whole redirect to GoTrue instead of a loopback listener, so the landing page is yours to choose: pass `redirectTo` to `signInWithOAuth` / `linkIdentity` (e.g. `/auth/callback?next=…` in a multi-environment SPA where localhost dev and the production domain need different callbacks). Omitted, GoTrue returns the browser to the project's **Site URL**; provided, the URL must appear in the same Redirect URLs allow-list above or GoTrue falls back to the Site URL. On Tauri the option is accepted for signature parity and ignored — the loopback redirect is the plugin's.
 
 ## Cancelling [#cancelling]
 
@@ -5572,10 +4609,10 @@ The pending `signInWithOAuth()` call rejects with `oauthFlowInterrupted`. `useId
 
 If the identity already belongs to another account, the call rejects with `identityAlreadyLinked` and the current account is left untouched.
 
-Linking needs `enable_manual_linking = true` on the project and the `allow-link-identity` [permission](/content/corpora-auth/plugin/permissions).
+Linking needs `enable_manual_linking = true` on the project and the `allow-link-identity` [permission](/auth/plugin/permissions).
 
 
-# Passkeys (https://docs.exegia.co/content/corpora-auth/plugin/passkeys)
+# Passkeys (https://docs.exegia.co/auth/plugin/passkeys)
 
 **Warning**
 
@@ -5677,7 +4714,7 @@ await passkeyRegistrationVerify({
 
 `options` is passed through verbatim as the server's WebAuthn options JSON, and `CeremonyOutcome::Cancelled` is a first-class non-error outcome. Providers are invoked on a blocking thread and no timeout of the plugin's spans the prompt — the server's challenge TTL is the effective ceiling.
 
-The JavaScript route needs the four two-step [permissions](/content/corpora-auth/plugin/permissions) granted.
+The JavaScript route needs the four two-step [permissions](/auth/plugin/permissions) granted.
 
 ## Project prerequisites [#project-prerequisites]
 
@@ -5741,7 +4778,7 @@ const { capability, signIn } = usePasskeys();
 const { passkeys, register, rename, remove } = usePasskeys();
 ```
 
-Or through the [bindings](/content/corpora-auth/plugin/javascript-api) directly.
+Or through the [bindings](/auth/plugin/javascript-api) directly.
 
 ## Traps worth knowing [#traps-worth-knowing]
 
@@ -5751,7 +4788,7 @@ Or through the [bindings](/content/corpora-auth/plugin/javascript-api) directly.
 - **`rp_id` cannot stay `localhost` for macOS native ceremonies.** An associated domain must be a real domain you control, so `rp_id` and `rp_origins` both have to move — and moving `rp_id` invalidates enrolled passkeys.
 
 
-# Permissions (https://docs.exegia.co/content/corpora-auth/plugin/permissions)
+# Permissions (https://docs.exegia.co/auth/plugin/permissions)
 
 Tauri gates every command behind a capability. The plugin ships a safe default set covering the session lifecycle; anything that mutates the account is excluded and must be granted by name.
 
@@ -5838,7 +4875,7 @@ Add these individually alongside `supabase-auth:default`.
 | `allow-link-identity` | `linkIdentity` — attach a provider identity via the system browser |
 | `allow-unlink-identity` | `unlinkIdentity` — disconnect an identity |
 
-Linking also requires `enable_manual_linking = true` on the Supabase project. See [Provider setup](/content/corpora-auth/plugin/provider-setup).
+Linking also requires `enable_manual_linking = true` on the Supabase project. See [Provider setup](/auth/plugin/provider-setup).
 
 
 
@@ -5869,7 +4906,7 @@ The sign-in surface and the management surface are separate grants, so an app ca
 | Management | `allow-register-passkey`, `allow-list-passkeys`, `allow-rename-passkey`, `allow-delete-passkey` |
 | App-run ceremonies | `allow-passkey-registration-options`, `allow-passkey-registration-verify`, `allow-passkey-authentication-options`, `allow-passkey-authentication-verify` |
 
-Grant the last row only if your app runs its own WebAuthn ceremony in the webview. See [Passkeys](/content/corpora-auth/plugin/passkeys).
+Grant the last row only if your app runs its own WebAuthn ceremony in the webview. See [Passkeys](/auth/plugin/passkeys).
 
 
 
@@ -5890,7 +4927,7 @@ Capabilities are scoped to window labels. If your app opens authentication in it
 ```
 
 
-# Provider setup (https://docs.exegia.co/content/corpora-auth/plugin/provider-setup)
+# Provider setup (https://docs.exegia.co/auth/plugin/provider-setup)
 
 Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
 
@@ -6023,7 +5060,7 @@ Off by default. Without it, `useIdentities()` can list identities but `link()` f
 
 ## Passkeys [#passkeys]
 
-The server side needs `[auth.passkey] enabled = true` plus the relying-party settings described in [Passkeys](/content/corpora-auth/plugin/passkeys). What you supply beyond that is platform-dependent:
+The server side needs `[auth.passkey] enabled = true` plus the relying-party settings described in [Passkeys](/auth/plugin/passkeys). What you supply beyond that is platform-dependent:
 
 | Platform | What you need |
 | --- | --- |
@@ -6040,7 +5077,7 @@ make supabase-up     # local stack; mail UI at http://127.0.0.1:54324
 The mail UI catches confirmation and recovery messages, so email flows are testable end to end without a real inbox.
 
 
-# Rust API (https://docs.exegia.co/content/corpora-auth/plugin/rust-api)
+# Rust API (https://docs.exegia.co/auth/plugin/rust-api)
 
 The plugin manages a `SupabaseAuth<R>` handle. Reach it from any `Manager` — an `AppHandle`, a `Window`, or the `App` itself — through the `SupabaseAuthExt` trait.
 
@@ -6087,7 +5124,7 @@ let session = auth.start_oauth_flow("github", Some(vec!["read:user".into()])).aw
 auth.cancel_oauth_flow().await;
 ```
 
-`start_oauth_flow` opens the system browser, binds the loopback listener, and resolves when the PKCE exchange completes. See [OAuth](/content/corpora-auth/plugin/oauth).
+`start_oauth_flow` opens the system browser, binds the loopback listener, and resolves when the PKCE exchange completes. See [OAuth](/auth/plugin/oauth).
 
 ## Account [#account]
 
@@ -6163,7 +5200,7 @@ tauri::Builder::default()
     .plugin(PluginBuilder::new().ceremony_provider(MyCeremony).build())
 ```
 
-An app-supplied provider wins over the built-in for the target OS. See [Passkeys](/content/corpora-auth/plugin/passkeys).
+An app-supplied provider wins over the built-in for the target OS. See [Passkeys](/auth/plugin/passkeys).
 
 ## Concurrency model [#concurrency-model]
 
@@ -6172,12 +5209,9 @@ Every session mutation — sign-in, sign-up, sign-out, refresh, restore, OAuth c
 If you add mutations on top of this handle, keep them inside the same discipline rather than reading state, awaiting, and writing back.
 
 
-# Quickstart (https://docs.exegia.co/content/corpora-auth/quickstart)
+# Quickstart (https://docs.exegia.co/auth/quickstart)
 
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-Email/password, magic links and one-time codes work against a fresh local Supabase stack with no extra credentials. OAuth, account linking and passkeys need project configuration described in [Provider setup](/content/corpora-auth/plugin/provider-setup).
+Email/password, magic links and one-time codes work against a fresh local Supabase stack with no extra credentials. OAuth, account linking and passkeys need project configuration described in [Provider setup](/auth/plugin/provider-setup).
 
 ## Prerequisites [#prerequisites]
 
@@ -6246,7 +5280,7 @@ Never use the service-role key here. It is readable from the app bundle and bypa
 
 
 
-Everything else has defaults — see [Configuration](/content/corpora-auth/plugin/configuration).
+Everything else has defaults — see [Configuration](/auth/plugin/configuration).
 
 
 
@@ -6262,7 +5296,7 @@ Everything else has defaults — see [Configuration](/content/corpora-auth/plugi
 }
 ```
 
-`supabase-auth:default` covers the everyday lifecycle. Account mutations such as password reset, profile updates, identity linking and passkey management are opt-in — see [Permissions](/content/corpora-auth/plugin/permissions).
+`supabase-auth:default` covers the everyday lifecycle. Account mutations such as password reset, profile updates, identity linking and passkey management are opt-in — see [Permissions](/auth/plugin/permissions).
 
 
 
@@ -6349,16 +5383,1144 @@ make -C examples/tauri-app dev
 
 
 
-**[Handle errors](/content/corpora-auth/plugin/errors)**
+**[Handle errors](/auth/plugin/errors)**
 
     Every rejection is a structured `AuthError` with a switchable `kind`.
 
 
 
 
-**[Add social sign-in](/content/corpora-auth/plugin/oauth)**
+**[Add social sign-in](/auth/plugin/oauth)**
 
     How the loopback + PKCE round-trip works, and what to allow-list.
+
+
+# API Reference (https://docs.exegia.co/backend/api)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+## Upload and convert a corpus [#upload-and-convert-a-corpus]
+
+Send a `multipart/form-data` request with the corpus archive and its metadata:
+
+```bash
+curl -X POST http://localhost:54321/functions/v1/convert-corpus \
+  -F "file=@corpus.zip" \
+  -F "name=my-corpus" \
+  -F "type=bible" \
+  -F "language=hebrew" \
+  -F "period=Biblical" \
+  -F "repository=https://github.com/..." \
+  -F "category=biblical"
+```
+
+The request returns immediately while conversion continues in the background:
+
+```json
+{
+  "job_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "processing"
+}
+```
+
+## Query corpora [#query-corpora]
+
+```bash
+# Get all corpora
+curl http://localhost:54321/rest/v1/corpora \
+  -H "apikey: YOUR_ANON_KEY"
+
+# Filter by language
+curl "http://localhost:54321/rest/v1/corpora?language=eq.hebrew" \
+  -H "apikey: YOUR_ANON_KEY"
+```
+
+
+**Tip**
+
+The REST API is standard PostgREST — any PostgREST filter syntax (`eq.`, `ilike.`, `in.`, ordering, pagination) works on the `corpora` table.
+
+
+
+
+## Download a converted corpus [#download-a-converted-corpus]
+
+Converted `.exg` files are publicly readable from Storage:
+
+```text
+/storage/v1/object/public/corpora/datasets/{name}.exg
+```
+
+
+# Architecture (https://docs.exegia.co/backend/architecture)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+The backend converts, stores, and serves 30+ pre-loaded text corpora with a REST API, built on Supabase, PostgreSQL, and Deno.
+
+## System overview [#system-overview]
+
+```text
+┌─────────────┐         ┌──────────────┐         ┌──────────────┐
+│   Frontend  │────────▶│   Supabase   │────────▶│  PostgreSQL  │
+│  (React)    │  REST   │ Edge Function│   SQL   │   Database   │
+└─────────────┘         └──────────────┘         └──────────────┘
+                               │
+                               ▼
+                        ┌──────────────┐
+                        │   Storage    │
+                        │  (.exg files)│
+                        └──────────────┘
+```
+
+## Corpus conversion flow [#corpus-conversion-flow]
+
+
+
+
+
+**Upload**
+
+    Client sends `POST /functions/v1/convert-corpus` with `multipart/form-data` containing `corpus.zip` plus metadata.
+
+
+
+
+**Edge Function receives the request**
+
+    The function validates file type, metadata, and size; generates a `job_id` (UUID); writes the file to ephemeral `/tmp` storage; uploads it to Storage at `uploads/job_id.zip`; and immediately returns **202 Accepted** with the `job_id`.
+
+
+
+
+**Background processing**
+
+    Via `EdgeRuntime.waitUntil`, the function reads the zip, detects the format (EPUB, PDF, TEI, XML, or plain text), and builds the `.exg` envelope:
+
+    - `manifest.json` — metadata and node types
+    - `index.json` — file listing
+    - `corpus.exgc` — compressed source
+
+    It then uploads the result to Storage at `datasets/{name}.exg`, deletes the temporary upload, and inserts a row into the `corpora` table.
+
+
+
+
+**Complete**
+
+    The corpus is available via the REST API at `/rest/v1/corpora` and via Storage at `/storage/v1/object/public/corpora/datasets/{name}.exg`.
+
+
+
+
+
+
+
+## The .exg format [#the-exg-format]
+
+Corpora are stored in an internal `.exg` envelope format — a packaged archive containing the manifest, index, and compressed source content. Direct access to raw source files is not exposed in the UI.
+
+
+# Common Commands (https://docs.exegia.co/backend/commands)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+## Database migrations [#database-migrations]
+
+The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
+
+## Deno tasks [#deno-tasks]
+
+Quick shortcuts defined in `deno.json`:
+
+```bash
+# Stack lifecycle
+deno task start             # Start Supabase
+deno task stop              # Stop Supabase
+deno task restart           # Restart Supabase
+deno task status            # Show Supabase status
+
+# Functions
+deno task functions:serve   # Serve all functions
+deno task functions:check   # Type check all functions
+deno task functions:deploy  # Deploy functions
+deno task functions:new     # Create new function
+
+# Development
+deno task dev               # Run dev server with --watch
+deno task studio            # Open Studio UI
+deno task logs              # Watch function logs (debug mode)
+deno task test              # Run Deno tests
+```
+
+## Direct Supabase CLI [#direct-supabase-cli]
+
+```bash
+# Functions
+supabase functions serve                   # Serve all functions
+deno check supabase/functions/*/index.ts   # Type check
+supabase functions deploy <name>           # Deploy specific function
+
+# Utilities
+supabase start              # Start Supabase
+supabase stop               # Stop Supabase
+supabase status             # Show service URLs and keys
+```
+
+
+# Database Schema (https://docs.exegia.co/backend/database)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+## The corpora table [#the-corpora-table]
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | `uuid` | Primary key |
+| `name` | `text` | Unique identifier |
+| `type` | `text` | bible, commentary, lexicon |
+| `language` | `text` | hebrew, greek, arabic, etc. |
+| `period` | `text` | Historical period |
+| `repository` | `text` | Source URL |
+| `category` | `text[]` | biblical, religious, etc. |
+| `download_uri` | `text` | Storage URL |
+
+## Example queries [#example-queries]
+
+```sql
+-- Query corpora by language
+SELECT name, type, language, period
+FROM corpora
+WHERE language = 'hebrew'
+ORDER BY created_at DESC;
+```
+
+## Security [#security]
+
+- **Row-level security** is enabled on the `corpora` table.
+- **Reads are public** — anyone with the anon key can query corpora.
+- **Writes are auth-protected** — inserting, updating, or deleting rows requires authentication.
+
+## Schema migrations [#schema-migrations]
+
+The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md). The guarded baseline and subsequent migrations are in `supabase/migrations/`. The archived SQL in `supabase/history/` records migration history. Manual repairs have a separate runbook.
+
+
+# Deployment (https://docs.exegia.co/backend/deployment)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+## Database migrations [#database-migrations]
+
+The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
+
+## Deploy edge functions [#deploy-edge-functions]
+
+```bash
+# Link to remote project
+supabase link --project-ref <your-ref>
+
+# Deploy functions
+supabase functions deploy convert-corpus
+```
+
+## Environment variables [#environment-variables]
+
+Production deployments need the same variables as local development, pointed at the remote project:
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_ANON_KEY` | Anon/publishable key for client-side access |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server/functions only) |
+
+
+**Warning**
+
+Never hardcode secrets in source files or commit service role keys to version control.
+
+
+# Backend project brief (https://docs.exegia.co/backend)
+
+Corpora lets people convert source documents into corpora, validate the results, and keep track of the versions they store. This brief defines who owns each part of the backend and where a conversion should run.
+
+![In the target conversion workflow, Core supplies the CLI sidecar with tools. The sidecar reports progress and validation results to the API, which persists records using Data-owned storage contracts.](/images/backend-responsibilities.svg)
+
+## Repository responsibilities [#repository-responsibilities]
+
+| Repository | Intended responsibility |
+| --- | --- |
+| `corpora-core` | Defines conversion algorithms, validation rules, corpus versioning, shared models and types, and reusable utilities. The CLI, API, MCP tools, GraphQL adapters, and database integrations can reuse those contracts. |
+| `corpora-cli` | Runs Core tools on the user’s machine, from the terminal UI or as a sidecar alongside a client app. It owns CPU- or GPU-intensive conversion and validation, job progress at the execution site, and local MCP and Context-Fabric CLI integrations. |
+| `corpora-api` | Authenticates requests and exposes endpoints for Core features and persisted data. It records and serves job state, sidecar-reported conversion progress, and validation results. New conversion and other compute-heavy work runs in the local sidecar. |
+| `corpora-data` | Owns Supabase SDK persistence, local and remote environment configuration, migrations, and database schema versions. It manages storage for uploaded conversion inputs and corpus artifacts on Hugging Face, including the stored reference to each corpus revision. |
+
+## From an EPUB to a saved corpus [#from-an-epub-to-a-saved-corpus]
+
+For an EPUB import, the CLI sidecar runs Core’s converter and validator locally. The sidecar reports progress and findings to the API so an authenticated client can check the job later. When the user saves the corpus, the API checks access. Data-owned storage and schema rules govern the uploaded source, the corpus artifact on Hugging Face, and the database record that identifies its revision.
+
+This is the intended workflow. The [API endpoint guide](/api/endpoints) documents existing hosted operations, including bounded conversion routes. Use the [CLI guide](/cli) for commands available today.
+
+
+# Quickstart (https://docs.exegia.co/backend/quickstart)
+
+This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
+
+## Prerequisites [#prerequisites]
+
+Install the required tooling:
+
+```bash
+# Install Supabase CLI
+brew install supabase/tap/supabase
+
+# Install Deno (only runtime needed)
+brew install deno
+```
+
+You also need [Docker Desktop](https://www.docker.com/products/docker-desktop), which Supabase local development requires.
+
+## Setup [#setup]
+
+```bash
+# Start Supabase
+supabase start
+
+# Get your API keys
+supabase status
+```
+
+## Local development [#local-development]
+
+```bash
+# Serve Edge Functions
+supabase functions serve
+
+# Open Studio
+open http://localhost:54323
+
+# Run dev server (optional)
+deno run --allow-net --allow-env index.ts
+```
+
+## Environment variables [#environment-variables]
+
+Edge Functions automatically load environment variables from `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+Get the keys from `supabase status`:
+
+```dotenv
+SUPABASE_URL=http://localhost:54321
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+## Local services [#local-services]
+
+| Service | URL |
+| --- | --- |
+| API | `http://localhost:54321` |
+| Studio | `http://localhost:54323` |
+| Database | `postgresql://localhost:54322` |
+| Dev Server | `http://localhost:3000` |
+
+## Project structure [#project-structure]
+
+```text
+exegia-backend/
+├── supabase/
+│   ├── functions/          # Edge Functions (Deno)
+│   │   └── convert-corpus/ # Corpus conversion API
+│   └── seeds/              # 30+ pre-loaded corpora
+└── index.ts                # Local dev server
+```
+
+The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
+
+## Troubleshooting [#troubleshooting]
+
+
+
+
+
+**Supabase won't start**
+
+    - Ensure Docker is running
+    - Check ports: `lsof -i :54321,54322,54323`
+    - Reset: `supabase stop && supabase start`
+
+
+
+
+**Function errors**
+
+    - Check logs: `supabase functions serve --debug`
+    - Verify env vars: `cat .env.local`
+
+
+
+
+**Database issues**
+
+    - Follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md) to create a disposable local database.
+    - Connect directly: `psql postgresql://postgres:postgres@localhost:54322/postgres`
+
+
+
+
+
+
+
+## Resources [#resources]
+
+- [Supabase Docs](https://supabase.com/docs)
+- [Deno Manual](https://docs.deno.com)
+- [Text-Fabric Docs](https://annotation.github.io/text-fabric/)
+
+
+# Commands and arguments (https://docs.exegia.co/cli/commands)
+
+## convert [#convert]
+
+```console
+$ corpora convert field-guide.epub -o field-guide-tf
+validating: Checking the EPUB
+converting: Writing Text-Fabric
+finalizing: Publishing the bundle
+/Users/you/field-guide-tf
+```
+
+```bash
+corpora convert edition.xml -o edition-tf -- --choice edited
+corpora convert scan.pdf -o scan-tf -- --languages eng+heb
+```
+
+<Accordions>
+<Accordion title="Options and arguments">
+
+| Option | What it does |
+| --- | --- |
+| `SOURCE` | An EPUB, a TEI file or folder, or a PDF |
+| `-f`, `--format` | `epub`, `tei` or `pdf`. Guessed from the extension |
+| `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
+| `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
+| `--max-slots` | EPUB and TEI: character limit. EPUB defaults to `8000000`; there is no upper ceiling |
+| `--job-id UUID` | EPUB only: [save progress and the bundle](/cli#save-an-epub-job) to your account. Reuse the ID to retry |
+| `--save-job` | EPUB only: create that job ID for you and print it |
+| `--api-url` | API origin for the saved job |
+| `-- OPTIONS` | TEI and PDF only: passed to `tei-to-tf` or `pdf-to-tf` unchanged |
+
+</Accordion>
+</Accordions>
+
+Standard output has one line: the bundle path, or the job ID when you pass `--job-id` or `--save-job`.
+
+**Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` characters stops early:
+
+```console
+$ corpora convert field-guide.epub -o tiny-tf --max-slots 100
+validating: Checking the EPUB
+❌ error: EPUB_LIMIT: Reading and note projection exceeds 100 character slots (<archive>)
+❌ error: EPUB validation found blocking issues.
+```
+
+Raise the limit and run it again, for example `--max-slots 20000000`. Covers and other pages marked outside the reading order are kept, but separately from the main text.
+
+## validate [#validate]
+
+![Recorded terminal output for a valid corpus, with passing Text-Fabric and Context-Fabric loader checks.](/images/cli/corpora-validate.svg)
+
+`CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
+
+For a converted TEI bundle, `--tei-report DIR` writes an offline feature coverage report to a new folder and prints that folder instead of running the loader checks. A failed coverage check exits 1. Run `corpora validate` again without the option when you need both.
+
+## show [#show]
+
+```console
+$ corpora show edition-tf --ref "6a340ca4cc9f344c3a03 2:body"
+
+📄 6a340ca4cc9f344c3a03 2:body
+ref                               passage
+──────────────────────────────────────────────────────────────
+6a340ca4cc9f344c3a03 2:body 1     First letterDear Ada, é😀. Asmall note
+                                  remains.See above.
+```
+
+<Accordions>
+<Accordion title="Options and arguments">
+
+| Option | What it does |
+| --- | --- |
+| `CORPUS` | A bundle folder or an archive, as for `validate` |
+| *(none)* | Print the section tree and node types |
+| `--ref` | Print the passages under a section. `--text-format` picks a Text-Fabric format |
+| `--node` | Print one node: type, slots, features and context |
+| `--sections` | List one level of sections; `--parent REF` lists the ones under a section |
+| `--versions` | Print the version history |
+| `--offset`, `--limit` | Page through passages or sections. Default limit `50` |
+| `--json` | Print core's result as one JSON object |
+
+</Accordion>
+</Accordions>
+
+## schema and reconcile [#schema-and-reconcile]
+
+`validate` asks whether a corpus is sound. These two ask whether it still matches its source.
+
+```bash
+corpora schema book.epub -o book.schema.json
+corpora reconcile book-tf --schema book.schema.json --yes --report report.md
+```
+
+<Accordions>
+<Accordion title="Options and arguments">
+
+| `schema` option | What it does |
+| --- | --- |
+| `DOCUMENT` | Source: EPUB, TEI/XML, Markdown or text |
+| `-f`, `--format` | `auto` `epub` `xml` `markdown`. Default `auto` |
+| `--levels` | Level names, outermost first, such as `book,chapter` |
+| `-o`, `--output` | Default `./<stem>.schema.json` |
+| `--force` | Overwrite an existing file |
+
+| `reconcile` option | What it does |
+| --- | --- |
+| `CORPUS` | A bundle folder, a folder of `.tf` files, or an archive |
+| `--schema` | **Required.** The JSON from `corpora schema` |
+| `--map REF=CORPUS` | Pair a schema level with a corpus section type. Repeatable |
+| `--map-file` | Read and save the confirmed mapping as JSON |
+| `-y`, `--yes` | Accept the guessed mapping without asking (for CI) |
+| `--level` / `--ref-level` | Compare a single level pair |
+| `--label-feature` | Feature holding section labels |
+| `--tolerance` | Slots a boundary may drift. Default `3` |
+| `--report` / `--json` | Write a Markdown or JSON report |
+| `--patch-dir` | Write append-only `.tf` patches for missing units |
+| `-q`, `--quiet` | No report on screen |
+
+</Accordion>
+</Accordions>
+
+## references [#references]
+
+Works offline from text snapshots. A stale or ambiguous anchor fails instead of guessing.
+
+```bash
+corpora references check reference.json
+corpora references retrieve target.json --snapshot target-snapshot.json
+```
+
+<Accordions>
+<Accordion title="Subcommands and options">
+
+| Subcommand | Options |
+| --- | --- |
+| `check REFERENCE` | Validate a reference JSON file and print it unchanged |
+| `retrieve ENDPOINT` | `--snapshot` (required). Print the exact selected text |
+| `select` | `--snapshot` (required), then `--quote` **or** `--start`/`--end`, and `-o` |
+| `create` | `--source`, `--target`, `--source-snapshot`, `--creator` (required); `--target-snapshot`, `--relationship` (default `core:related`), `-o` |
+
+</Accordion>
+</Accordions>
+
+## explore and graph [#explore-and-graph]
+
+```console
+$ corpora explore book-tf -o inventory
+inventory
+$ corpora graph book-tf -o graph
+graph
+```
+
+![Recorded terminal run of corpora explore and corpora graph, listing the pages of the exported site.](/images/cli/corpora-explore.gif)
+
+`explore` writes `inventory.json`, the node types and features of a dataset. `graph` writes a site with `index.html`, `diagram.html` and `knowledge_graph.json`. Both print the output folder on standard output and write the worker's log to standard error.
+
+<Accordions>
+<Accordion title="Options and arguments">
+
+| Option | What it does |
+| --- | --- |
+| `SOURCE` | A TF folder or a bundle folder from `convert` |
+| `-o`, `--output` | **Required.** A new folder for the report |
+| `--report` | `explore` only: `inventory` (default), `site`, `markdown` for the site plus Markdown feature pages, or `analyze` for a model-written analysis |
+| *other options* | Passed to the worker unchanged. `--report analyze` needs `--model`, and accepts `--provider` and `--cache` |
+
+</Accordion>
+</Accordions>
+
+Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+
+
+# Global options (https://docs.exegia.co/cli/globals)
+
+| Option | Purpose |
+| --- | --- |
+| `-h`, `--help` | List commands at the root or options for one subcommand. |
+| `--show-completion` | Print the completion script for the current shell. |
+| `--install-completion` | Install completion for the current shell. |
+
+```bash
+corpora --help
+corpora show --help
+```
+
+Set `CORPORA_CORE_PYTHON` and `CORPORA_VALIDATE_BIN` to use the [local reader](/cli#set-up-the-reader). Flags such as `--json` belong to the individual commands that list them.
+
+
+# CLI (https://docs.exegia.co/cli)
+
+The CLI is the local execution layer. Its terminal UI and client-side sidecar run Core tools for demanding conversion and validation jobs. Local MCP and Context-Fabric CLI integrations also belong here. [Backend project brief](/backend)
+
+## Install [#install]
+
+With Python 3.13 or newer on your path:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/exegia/corpora-cli/main/install.sh | bash
+corpora --help
+```
+
+The script builds `corpora` into `~/.corpora` and links it into `~/.local/bin`. Pass `-s -- --version vX.Y.Z` to Bash to pin a release, or `-s -- --uninstall` to remove it.
+
+From v4.0.0 the CLI is no longer distributed through Homebrew. If you installed it with `brew install exegia/corpora/cli`, uninstall that copy and use the script.
+
+## Set up the reader [#set-up-the-reader]
+
+With Git, uv, and Python 3.13, install the Core validator and reader in their locked environment. Run these commands from the directory where you want to keep the Core checkout.
+
+```bash
+git clone https://github.com/exegia/corpora-core.git
+uv sync --locked --project corpora-core/packages/corpus-validate
+export CORPORA_VALIDATE_BIN="$PWD/corpora-core/packages/corpus-validate/.venv/bin/corpora-validate"
+export CORPORA_CORE_PYTHON="$PWD/corpora-core/packages/corpus-validate/.venv/bin/python"
+```
+
+Try the five-word example:
+
+```bash
+curl -fsSL https://docs.exegia.co/fixtures/tiny.corpus -o tiny.corpus
+corpora validate tiny.corpus --json
+corpora show tiny.corpus --ref Mini --limit 1 --json
+```
+
+The first command after download reports `valid: true`. The second returns the passage “In the gap and out.”
+
+<Accordions>
+<Accordion title="Set up conversion tools for EPUB, TEI, or PDF">
+
+Install the helper for your source format and place it on `PATH`, or set its executable path explicitly.
+
+| For | Tools | Variables |
+| --- | --- | --- |
+| EPUB | `corpora-epub-check`, `epub-to-tf` | `CORPORA_EPUB_CHECK_BIN`, `CORPORA_EPUB_TO_TF_BIN` |
+| TEI | `tei-to-tf` | `CORPORA_TEI_TO_TF_BIN` |
+| PDF | `pdf-to-tf`, `corpora-pdf-extract` | `CORPORA_PDF_TO_TF_BIN`, `CORPORA_PDF_EXTRACT_BIN` |
+| `validate`, `show` | `corpora-validate` | `CORPORA_VALIDATE_BIN`, `CORPORA_CORE_PYTHON` |
+| `explore`, `graph` | `corpora-report-worker` | `CORPORA_REPORT_WORKER_BIN` |
+| `tui` | [Cargo](https://doc.rust-lang.org/cargo/), for the first launch | `CORPORA_RATATUI_BIN` to use a built binary |
+
+Follow the Core setup for [EPUB](https://github.com/exegia/corpora-core/tree/dev/packages/epub-to-tf), [TEI](https://github.com/exegia/corpora-core/tree/dev/packages/tei-to-tf), or [PDF](https://github.com/exegia/corpora-core/tree/dev/packages/pdf-to-tf).
+
+</Accordion>
+</Accordions>
+
+## Save an EPUB job [#save-an-epub-job]
+
+A signed-in owner can follow a local EPUB conversion and download its full bundle afterwards. The conversion still runs on your computer with Core's `corpora-epub-check` and `epub-to-tf`. Set `CORPORA_USER_TOKEN` to your Supabase user access token.
+
+```sh
+JOB_ID=$(uuidgen)
+corpora convert book.epub -o book-tf --job-id "$JOB_ID"
+```
+
+Use `--save-job` instead of `--job-id` to have the CLI create the ID and print it. `--api-url` selects a local or preview API, and `--repair` or `--max-slots` configure conversion. Retry with the same ID, source, output and options to resume a transfer.
+
+```sh
+corpora sidecar job "$JOB_ID"              # current progress
+corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
+```
+
+[Poll the job and download the ZIP over HTTP](/api/endpoints#local-epub-jobs).
+
+## Commands [#commands]
+
+<Tabs items={["Convert and check", "Read and link", "Explore", "Integrate"]}>
+<Tab value="Convert and check">
+
+<a id="convert" href="/cli/commands#convert">Convert a source</a> into a TF bundle. <a id="validate" href="/cli/commands#validate">Validate the bundle</a> with both loaders. <a id="schema-and-reconcile" href="/cli/commands#schema-and-reconcile">Compare it to the source</a> to find missing structure.
+
+</Tab>
+<Tab value="Read and link">
+
+<a id="show" href="/cli/commands#show">Browse a section or node</a>, open the <a id="tui" href="/cli/tui">terminal app</a>, or <a id="references" href="/cli/commands#references">link exact passages</a> from offline snapshots.
+
+</Tab>
+<Tab value="Explore">
+
+<a id="explore" href="/cli/commands#explore-and-graph">Write an inventory</a> of a dataset's node types and features, or <a id="graph" href="/cli/commands#explore-and-graph">export its knowledge graph</a> as a site you can browse.
+
+</Tab>
+<Tab value="Integrate">
+
+<a id="sidecar" href="/cli/sidecar">Serve EPUB jobs to the desktop app</a>, or <a id="save-job" href="#save-an-epub-job">save a job to your account</a>.
+
+</Tab>
+</Tabs>
+
+These commands ship in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1). Use `corpora COMMAND --help` for command-specific options.
+
+<Accordions>
+<Accordion title="Changed in v4.0.0">
+
+| Before | Now |
+| --- | --- |
+| `brew install exegia/corpora/cli` | The [install script](#install) |
+| `corpora epub-handoff` | `corpora convert --job-id` and `corpora sidecar job` |
+| `corpora convert-epub` | `corpora convert` |
+| `corpora doc4cf inventory` | `corpora explore` and `corpora graph` |
+| `corpora rex` | Removed |
+
+</Accordion>
+</Accordions>
+
+## Run the same operations over HTTP [#run-the-same-operations-over-http]
+
+The commands above run locally. To use the hosted API from a shell, send the file or corpus UUID explicitly. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
+
+| Task | Local command | Hosted endpoint and credential |
+| --- | --- | --- |
+| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with multipart field `file` and a signed-in user's token |
+| Read one passage | `corpora show tiny.corpus --ref Mini --limit 1 --json` | `GET /v1/corpora/{corpus_id}/content?ref=Mini&limit=1` after import. Send a user token for a private corpus |
+| Convert TEI | `corpora convert edition.xml -o edition-tf -- --choice edited` | `POST /v1/conversions/tei-to-tf?choice=edited` with multipart field `file` and a trusted service token |
+
+**Validate.** Set `USER_TOKEN` to your signed-in user's access token. HTTP 200 carries the verdict. The local CLI exits 1 for an invalid corpus.
+
+```bash
+curl --fail-with-body -sS https://api.exegia.co/v1/validate \
+  -H "Authorization: Bearer $USER_TOKEN" -F 'file=@tiny.corpus' |
+  jq '{path,valid,reasons}'
+```
+
+```json
+{"path":"tiny.corpus","valid":true,"reasons":[]}
+```
+
+**Read.** Set `CORPUS_ID` to the managed corpus containing that archive. This request takes no body. The selected response fields show the first passage.
+
+```bash
+curl --fail-with-body -sS \
+  "https://api.exegia.co/v1/corpora/$CORPUS_ID/content?ref=Mini&limit=1" \
+  -H "Authorization: Bearer $USER_TOKEN" | jq '{total,text:.passages[0].text}'
+```
+
+```json
+{"total":1,"text":"In the gap and out."}
+```
+
+**Convert TEI.** From a trusted service environment, send the TEI file and write the **HTTP 200 ZIP response** to disk. The response headers include `X-Conversion-Status`, `X-Source-SHA256`, and `X-Artifact-SHA256`.
+
+```bash
+curl --fail -sS -D edition.headers -o edition.zip \
+  -H "Authorization: Bearer $SERVICE_TOKEN" -F 'file=@edition.xml' \
+  'https://api.exegia.co/v1/conversions/tei-to-tf?choice=edited'
+```
+
+The existing unversioned `/convert` service has its own contract. [Hosted endpoint directory](/api/endpoints) · [Core request and response examples](/core)
+
+
+## Exit codes [#exit-codes]
+
+If `corpora --help` works but `show` or `validate` exits 2, check both executable paths in [reader setup](#set-up-the-reader). For a conversion error, inspect stderr. Use `--json` on `validate` to inspect the verdict.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success |
+| `1` | The work ran and failed, for example blocking EPUB issues, a PDF below the score gate or an invalid corpus |
+| `2` | The request was wrong, for example a missing file, a bad option, an existing output or a missing corpora-core tool |
+| `130` | A conversion was cancelled |
+
+
+# Reference linking in the CLI and Homebrew tap (https://docs.exegia.co/cli/reference-linking)
+
+Use these offline commands to validate a reference and retrieve its selected text:
+
+```bash
+corpora references check reference.json
+corpora references retrieve endpoint.json --snapshot snapshot.json
+```
+
+`check` validates the public Reference model and returns JSON with the same ID.
+It does not validate target existence, approve a link, or publish it. `retrieve`
+requires exactly one text locator and a full trusted TextSnapshot. It verifies
+work/edition/package/revision/document, stream, Unicode-scalar half-open offsets,
+exact quote and surrounding context. A stale/missing selection exits 1 with no
+stdout; malformed inputs, unsupported selectors or missing core exit 2.
+Successful output is JSON: `{"text":"Selected words"}`. It never relocates a
+quote, guesses a work, calls Supabase, or writes a document.
+
+The snapshot and immutable identity come from your trusted extraction/inventory
+provider. An arbitrary file claiming a revision is not independently proven
+original-file evidence. Native PDF/EPUB/HTML selection adapters and authenticated
+review belong to the Python service, outside these offline commands.
+
+## Availability [#availability]
+
+Homebrew CLI v2.2.0 ships these commands and depends directly on the independently
+published `corpora-linking>=0.1.0,<0.2`. `uv sync` installs the core from PyPI;
+no local core source or unpublished umbrella package is needed.
+
+Normal CLI commands and `references --help` import the core lazily; a broken
+installation reports the dependency to reinstall. Reference tests now require
+the dependency and fail rather than silently skipping when it is missing.
+
+Example snapshot (synthetic text and IDs):
+
+```json
+{"endpoint":{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[]},"stream_id":"body","text":"Before. Linked words. After."}
+```
+
+Matching endpoint:
+
+```json
+{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[{"kind":"text","stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
+```
+
+## Release sequence [#release-sequence]
+
+1. Verify CLI tests and the installed CLI wheel against the released core.
+2. Release the CLI through dev → next → release → main with a new VERSION.
+3. The release workflow requests the formula bump for the actual **CLI tag**. It
+   calculates the tarball checksum and updates Formula/cli.rb on main.
+4. The bump workflow validates the updated main formula on macOS. Its test
+   retrieves an exact selection through the installed CLI and rejects a stale
+   revision, alongside the existing conversion/validation round trip.
+
+The corpora-py dependency floor remains unchanged: these offline commands use
+the standalone core directly and do not require an authenticated API. Format adapters, persistent review and the API remain Corpora services.
+No fabricated package version or release checksum is used.
+
+## Create a link and try retrieval [#create-a-link-and-try-retrieval]
+
+![Actual command output from the offline demo](/images/cli/corpora-references.gif)
+
+From a [CLI checkout](https://github.com/exegia/corpora-cli), install dependencies with `uv sync`, then run:
+
+```bash
+# Use a fresh directory: the example refuses to replace an existing stable ID.
+uv run python recordings/reference_demo.py demo-link
+uv run corpora references check demo-link/reference.json
+uv run corpora references retrieve demo-link/target.json \
+  --snapshot demo-link/target-snapshot.json
+```
+
+The Python example creates a manual link from a selected sentence in a reader’s
+notes to a passage in another work. It verifies both quotes against their pinned
+snapshots and saves the reference plus both endpoints. The target contains an
+emoji, demonstrating that offsets count Unicode scalars rather than UTF-16 units.
+Quotes that occur more than once are rejected instead of picking the first.
+
+Retrieval prints:
+
+```json
+{"text": "Love your neighbor as yourself."}
+```
+
+The link is resolved, pending review, and draft. Local creation does not approve
+it, upload it, or publish it into C-USX. The sample hashes its synthetic text
+streams to distinguish versions; this is not original PDF/EPUB/HTML evidence.
+No paragraph IDs or sentence numbering are required.
+
+Try the same selection against the revised snapshot:
+
+```bash
+uv run corpora references retrieve demo-link/target.json \
+  --snapshot demo-link/stale-snapshot.json
+```
+
+It exits 1 with no selected text on stdout, even though the quote still appears
+in the new version. Nothing is silently relocated.
+
+### Select text and create a reference [#select-text-and-create-a-reference]
+
+Select the source and target passages, then create the reference:
+
+```bash
+corpora references select --snapshot demo-link/source-snapshot.json \
+  --quote "Love your neighbor." -o demo-link/cli-source.json
+corpora references select --snapshot demo-link/target-snapshot.json \
+  --quote "Love your neighbor as yourself." -o demo-link/cli-target.json
+corpora references create --source demo-link/cli-source.json --target demo-link/cli-target.json \
+  --source-snapshot demo-link/source-snapshot.json \
+  --target-snapshot demo-link/target-snapshot.json \
+  --relationship core:related --creator local-reader -o demo-link/cli-reference.json
+```
+
+A repeated quote requires explicit zero-based, half-open `--start` / `--end`
+bounds in the named stream. Offsets count Unicode scalars using the snapshot’s
+normalization policy. Creation verifies selected source/target text against their
+snapshots, preserves a stable ID, and leaves review pending and publication draft.
+A whole-work target needs no locator or target snapshot; its identity is retained
+as unresolved because this offline command has no catalog authority. Scripture
+and native-format targets likewise remain unresolved for the service to verify.
+Existing output files are refused, so another invocation cannot replace a link ID.
+
+### C-USX direction [#c-usx-direction]
+
+The released CLI converter still outputs `.corpus`. Corpora’s Python integration
+can bind anchors and export approved links into supplied C-USX XML. General
+source-document-to-C-USX conversion is being added separately; naming an output
+file `.cusx` does not make a corpus archive into C-USX.
+
+Working references remain database-authoritative; approved C-USX exports carry
+matching IDs. Native-format adapters, review, permissions and synchronization
+belong to the service integration, outside these offline commands.
+
+### Re-record the GIF [#re-record-the-gif]
+
+```bash
+uv run --with pillow python recordings/record_reference_demo.py
+```
+
+The recorder executes the actual example and CLI, verifies outputs and exit
+codes, and renders captured command results into a GIF plus a text transcript.
+Pillow is a documentation-only rendering dependency.
+
+
+# Corpora CLI sidecar protocol, version 1 (https://docs.exegia.co/cli/sidecar-protocol-v1)
+
+The sidecar runs local work for the Corpora desktop app. It owns process execution;
+the converter and Context-Fabric remain the sources of truth for their output.
+This protocol implements an initial EPUB-to-Text-Fabric job. The EPUB validator
+and exporter remain separate `corpora-core` executables and are not currently
+bundled with the `corpora-cli` package or Homebrew formula. The sidecar advertises
+`epub_to_tf` only when both tools and the platform's atomic no-replace publish
+operation are available. Install/configure `corpora-epub-check` and `epub-to-tf`
+on `PATH`, or set `CORPORA_EPUB_CHECK_BIN` and `CORPORA_EPUB_TO_TF_BIN` to their
+absolute executable paths. Without them, `ready.capabilities` is empty and a
+start request returns `runtime_unavailable`.
+
+## Human-facing command [#human-facing-command]
+
+The command is `corpora convert INPUT --output OUTPUT` for an EPUB source. It invokes
+the same job implementation as the sidecar, writes human-readable progress and
+diagnostics to standard error, and writes the completed bundle path to standard
+output only on success. It exits 0 for success, 1 for a rejected or failed job,
+2 for invalid arguments or unavailable capability, and 130 for cancellation.
+TEI and PDF sources also go through `corpora convert`, but they run the core
+`tei-to-tf` and `pdf-to-tf` commands directly and are not sidecar jobs.
+
+## One conversion per client process [#one-conversion-per-client-process]
+
+For a client that needs one EPUB conversion, spawn `corpora sidecar convert`
+with the same arguments as the terminal's `corpora convert`. Each invocation
+handles one job and flushes newline-delimited JSON to stdout. This mode takes
+arguments directly. The persistent protocol-v1 transport below still reads requests
+from stdin.
+
+```sh
+corpora sidecar convert book.epub -o book-tf --job-id "$JOB_ID"
+```
+
+Supply a stable UUID and pass the owner's `CORPORA_USER_TOKEN` in the process
+environment to persist progress and the entire bundle. Use `--api-url` to select
+an alternate API. Without a job ID the conversion runs offline and the terminal
+event contains the local bundle directory. A new conversion emits `accepted`,
+then `progress` and optional `diagnostic` events. A completed replay may return
+only `finished`. The durable success event includes an `outputs` entry with
+`kind: "tf_bundle"`, `bundle_url`, `sha256` and `size`. The URL identifies the
+API endpoint from which the owner can obtain a fresh signed download URL.
+
+Poll `GET /v1/sidecar/epub/jobs/{job_id}` for progress after exit. Authenticate
+that request and the bundle-ticket request with the user bearer. Download the ZIP
+from the signed URL without the bearer. Resume an interrupted transfer with the
+same source, output, options and job ID from either interface. Check the process
+exit code as well as the terminal event. Argument errors can exit before a job starts.
+
+![Client conversion command help](/images/cli/corpora-sidecar-convert-help.svg)
+
+## Transport [#transport]
+
+Start `corpora sidecar --protocol 1` as a child process. Standard input and
+standard output carry UTF-8 newline-delimited JSON objects, one per line. The
+sidecar sends a `ready` event first. Standard output contains protocol messages
+only; diagnostic logs go to standard error and must not contain source text,
+credentials, or full local paths. There is no network listener.
+
+Each message includes `protocol: 1` and a `type`. Requests include an opaque,
+unique `request_id` (1–128 ASCII letters, digits, `_` or `-`); the reply echoes
+it. A client must not reuse an ID during a process lifetime. Unknown fields and
+unknown message types are errors in both directions in version 1. Frames are limited to 1 MiB,
+including the newline. Inputs are absolute local paths; they are never sent to a
+remote service by the sidecar. Relative paths, NUL, and non-local URI schemes are
+invalid. A sidecar must not accept a secret in a request or output it in an event.
+
+On malformed JSON, oversized frames, or incompatible protocol versions, emit a
+`protocol_error` when possible and close the process; do not attempt to continue
+after losing frame boundaries. Request validation errors with a valid, unique
+request ID return an `error` response and leave the process running. A missing,
+invalid, or repeated request ID is a protocol error and closes the connection.
+
+## Messages [#messages]
+
+The start command uses a new job ID generated by the sidecar. The output directory
+must not exist. Before acknowledging a job, reserve its destination and create a
+private staging directory. The acknowledgement includes its absolute path so the
+app can identify possible leftovers after a crash. Accepted means the job was
+admitted, not that it completed. If the process exits before acknowledging a
+start request, its outcome and staging path are unknown; the app must not assume
+that no work started or automatically retry into the same destination.
+
+```json
+{"protocol":1,"type":"ready","capabilities":["epub_to_tf"]}
+{"protocol":1,"type":"start","request_id":"req-1","operation":"epub_to_tf","input":{"path":"/Users/example/book.epub"},"output":{"path":"/Users/example/book-tf"},"options":{"repair":false}}
+{"protocol":1,"type":"accepted","request_id":"req-1","job_id":"job-1","staging_path":"/Users/example/.book-tf-job-1"}
+{"protocol":1,"type":"progress","job_id":"job-1","phase":"validating","message":"Checking the EPUB"}
+{"protocol":1,"type":"diagnostic","job_id":"job-1","severity":"warning","code":"EXAMPLE","message":"Review this source","location":{"member":"chapter.xhtml","line":12,"column":3}}
+{"protocol":1,"type":"progress","job_id":"job-1","phase":"converting","message":"Writing Text-Fabric"}
+{"protocol":1,"type":"finished","job_id":"job-1","outcome":"succeeded","outputs":[{"kind":"tf_bundle","path":"/Users/example/book-tf"}]}
+```
+
+Only advertise operations whose required runtime is actually available. The
+initial operation takes an unencrypted EPUB, a fresh output directory, and an
+optional `repair` boolean defaulting to `false`. Repair may only use the core
+converter's audited policy, and it applies only when validation finds blocking
+issues. The optional `max_slots` integer bounds the character slots the core
+tools may project. Any positive integer is accepted; corpora-core has no fixed
+ceiling, and its 500 MiB archive and expanded-byte limits still apply. It
+defaults to 8000000, above the core's own 1000000 default, because the sidecar
+runs on the user's own machine; a smaller value fails larger books early with
+`EPUB_LIMIT`. The sidecar rejects archives over 500 MiB with `input_too_large`. Unsupported format, unavailable converter, unsafe
+input, or an existing output directory must fail explicitly. The converter
+retains the original EPUB and provenance in the bundle when it succeeds.
+
+`progress` is a phase transition or other truthful update. `phase` is one of
+`validating`, `converting`, `finalizing`. It has no percentage unless the
+underlying worker reports a measurable fraction; this version makes no promise
+of numerical progress. `diagnostic` fields `severity` (`info`, `warning`,
+`error`), `code`, and `message` are required; `location` is optional, with
+optional archive `member`, one-based `line`, and one-based `column`. Diagnostics
+are suggestions or findings, not permission to modify the source. Large reports
+must be emitted as separate bounded messages, not truncated silently. If one
+diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
+
+## Cancellation and terminal results [#cancellation-and-terminal-results]
+
+```json
+{"protocol":1,"type":"cancel","request_id":"req-2","job_id":"job-1"}
+{"protocol":1,"type":"cancel_ack","request_id":"req-2","job_id":"job-1","status":"requested"}
+{"protocol":1,"type":"finished","job_id":"job-1","outcome":"cancelled","outputs":[]}
+```
+
+The sidecar owns the job lifecycle and emits **exactly one** `finished` event per
+accepted job while its process is alive. Outcomes are `succeeded`, `failed`, or
+`cancelled`. Only a successful job may expose an output as a completed bundle;
+failed and cancelled events have empty `outputs` and include a bounded `error`
+object for failures (`code`, `message`). A cancelled job has no error object.
+When cancellation is requested, `cancel_ack` says `requested`; it does not claim
+the worker has stopped. A job may still succeed or fail if it finishes first.
+Atomic publication is the commit point: once publication succeeds the terminal
+outcome must be `succeeded`, even if cancellation arrives concurrently.
+Cancelling an already finished or unknown job returns `error` with code
+`job_not_running`. A repeated cancellation while stopping is acknowledged as
+`requested`. A job does not emit progress or diagnostics after `finished`.
+
+```json
+{"protocol":1,"type":"error","request_id":"req-3","code":"job_not_running","message":"The job is not running"}
+{"protocol":1,"type":"finished","job_id":"job-2","outcome":"failed","outputs":[],"error":{"code":"invalid_epub","message":"EPUB validation failed"}}
+{"protocol":1,"type":"protocol_error","code":"invalid_frame","message":"Invalid protocol frame"}
+```
+
+Stop and reap the worker and its descendants before emitting a terminal event;
+no worker may write job output after `finished`. Write to a private sibling staging
+directory, then atomically publish it using a no-replace operation. Fail closed
+if the platform cannot guarantee atomic no-replace; a check followed by a normal
+rename is insufficient. On failure or cancellation, remove only staging files
+created by that job; never delete the input or a pre-existing output. If cleanup
+cannot be confirmed, emit `failed` with error code `cleanup_incomplete` and an
+absolute `error.staging_path` identifying the job-owned staging directory.
+Reserve destinations across processes, accounting for resolved parents, aliases,
+and symlinks. Reject output equal to or containing the input or staging directory;
+protect parent traversal against symlink changes. Never delete a path merely
+because its name matches a staging convention. Abrupt sidecar
+termination can leave staging files: the app must report the outcome as unknown
+and must not automatically delete or overwrite them.
+
+## Ordering and failures [#ordering-and-failures]
+
+`accepted` precedes all events for that job. Requests may be interleaved and
+responses can arrive out of order, so match responses by `request_id` and job
+events by `job_id`. There is no persistence or reconnect in v1. If the sidecar
+exits or the pipe closes before `finished`, the app reports an unknown result,
+retains any user source, and offers a fresh job only after checking the requested
+output path and the `staging_path` from `accepted`. EOF on stdin requests shutdown: stop accepting work, request
+cancellation of active jobs, flush terminal events if possible, then exit.
+Diagnostics and failures must be sanitized; no shell is used to construct
+commands, and the sidecar must not follow archive paths outside the staging area.
+
+The implementation has executable protocol tests with stand-in core tools. A
+release still requires packaging the actual core runtime or documenting how the
+desktop installer provides it; fake-tool tests do not establish that a packaged
+installation can perform a real conversion.
+
+
+# Sidecar (https://docs.exegia.co/cli/sidecar)
+
+For the desktop app, not for typing by hand. It serves EPUB jobs as newline-delimited JSON on stdin/stdout.
+
+```bash
+corpora sidecar --protocol 1
+```
+
+Job options are `repair` and `max_slots`, with the same meaning and defaults as `convert`. See the [protocol](/cli/sidecar-protocol-v1).
+
+A client that runs one conversion per process can spawn `sidecar convert` instead. It takes the same arguments as `corpora convert` and prints one JSON event per line.
+
+```bash
+corpora sidecar convert book.epub -o book-tf --save-job
+corpora sidecar job "$JOB_ID"
+corpora sidecar job "$JOB_ID" -o book.zip
+```
+
+`sidecar job` reads a [saved job's](/cli#save-an-epub-job) progress, or with `-o` downloads its verified bundle to a new file.
+
+
+# Testing (https://docs.exegia.co/cli/testing)
+
+Download [tiny.corpus](/fixtures/tiny.corpus) and complete [reader setup](/cli#set-up-the-reader).
+
+```bash
+corpora validate tiny.corpus --json
+corpora show tiny.corpus --ref Mini --limit 1 --json
+```
+
+Look for `valid: true` and a first passage reading “In the gap and out.” For automation, capture the [exit code](/cli#exit-codes) and JSON on stdout. [Agent skill](/support/agents) · [QA checklist](/core/qa-testing)
+
+
+# TUI (https://docs.exegia.co/cli/tui)
+
+```bash
+corpora tui
+```
+
+![The terminal app converts an EPUB from Import, then opens the result from Completed and shows a chapter's reading text.](/images/cli/corpora-tui.gif)
+
+Use **1** for Import, **2** for Queue and **3** for Completed. Tab moves between controls, Enter activates the focused control and Ctrl+C quits. Press **t** to switch the palette and **?** for every key. The first launch builds the app with [Cargo](https://doc.rust-lang.org/cargo/) into your user cache. Set `CORPORA_RATATUI_BIN` to an existing binary to skip that build.
+
+In **Import**, select files with Space, press **o** to browse folders or **p** to type a path, and **c** to convert the selection in order. **Queue** shows the current file and its stages; **l** toggles the log and **r** retries a failed file.
+
+**Completed** keeps the attempts made by the TUI on this computer across restarts. It also recognizes older terminal EPUB handoff receipts beside outputs in the launch directory. Select an attempt to inspect its conversion outcome, source and available error details. **Retry** uses a failed attempt’s original local inputs and settings and creates another history entry.
+
+Press Enter on a successful conversion’s row or choose **Open dataset**. Local Core EPUB v2 bundles show their exported document and element hierarchy with TF node IDs. Use ↑/↓ to select a node, ←/→ to collapse or expand a branch, or click a branch. **Show more…** continues a long list. Other datasets open Core’s section and passage browser.
+
+The selected node’s reading text and feature values come from Core. **HTML** (**h**) displays the retained original or repaired XHTML for a document or element that has a source location. **Features** (**f**) lists the feature names and values, and **Reading** (**r**) returns to the text. On macOS, **WebKit** (**w**) opens the selected EPUB document in a window. Previews show up to 4,000 characters. The node reader requires `corpora-validate` on PATH or its Python interpreter in `CORPORA_CORE_PYTHON`.
+
+**← Completed** returns to the selected attempt. **Validate dataset** in the selected conversion’s details runs Core’s checks and records the verdict separately from the conversion outcome. Click **Validate a corpus…** in the footer or press **F4** to choose a bundle directory, TF ZIP or `.corpus` archive, or paste its path. **Back** returns to your previous selection. If Core’s validator is missing, press **I** or **Enter**, or click **Install validator**. Corpora installs the validator for your user account and retries the same dataset. Convert source EPUB, TEI and PDF files before running these dataset checks.
+
+To reopen an account-saved EPUB job, start the TUI with your signed-in user’s `CORPORA_USER_TOKEN`. Enter the job ID at the bottom of Completed and press **Enter**. A terminal job joins the history. **Open dataset** can retrieve its verified bundle when there is no local copy. The API requires a known job ID and does not supply historical failure messages or the original local input for retry.
 
 
 # Updating documentation (https://docs.exegia.co/contributing/multi-repo-docs)
@@ -6369,16 +6531,16 @@ Edit shared guides and navigation in `exegia/corpora-docs`. Runtime repositories
 | --- | --- | --- |
 | Hosted HTTP API | Deployed [OpenAPI](https://api.exegia.co/v1/openapi.json) | Review `docs/openapi.json`, examples, endpoint index and auth requirements. Keep published operation URLs. |
 | GraphQL and hosted MCP | Gateway SDL and tool definitions in the API release | Refresh the SDL and local explorer instructions. Verify the tools and host prompts on the intended MCP server. Label development-only capabilities. |
-| CLI and local MCP | Released CLI in `exegia/homebrew-corpora` | Run the released commands and update CLI help, installation, sidecar, and handoff examples. |
+| CLI and local MCP | Released CLI in `exegia/corpora-cli` | Each CLI release starts the **Update CLI guide** workflow, which opens a PR into `dev` when readers would notice a change. Review it against the released commands: CLI help, installation, sidecar, and saved-job examples. |
 | Core | Released models, generated bindings and validators in `exegia/corpora-core` | Run `python3 docs/scripts/refresh-core-reference.py /path/to/corpora-core <reviewed-revision>`. Commit the snapshot and verify model downloads. |
 | Data and Python | Reviewed database migrations and published Python releases | Update public contracts, prerequisites and compatibility notes. Confirm deployment before describing a migration as live. |
-| Auth, UI, Text-Fabric and other libraries | Their release tags or registered source documentation | Review the appropriate guide or section mirror. Register a new release source in `sections/releases.json`. |
+| Auth, UI, Text-Fabric and other libraries | Their release tags or registered source documentation | Review the appropriate guide in `docs/content/`. Register a new release source in `sections/releases.json`. |
 
 Whenever a Core, CLI or API feature merges to production, update the owning repository’s section here. Link the docs change to the production merge, describe the released behavior, and verify the published page after the docs release.
 
 ## From an upstream release to a docs PR [#from-an-upstream-release-to-a-docs-pr]
 
-1. The [documentation update workflow](https://github.com/exegia/corpora-docs/actions/workflows/mirror-sections.yml) checks stable GitHub releases, active section mirrors and the live API contract daily at 06:00 UTC. It also accepts manual runs, the existing `docs-updated` dispatch and `docs-release`.
+1. The [documentation update workflow](https://github.com/exegia/corpora-docs/actions/workflows/mirror-sections.yml) checks stable GitHub releases and the live API contract daily at 06:00 UTC. It also accepts manual runs, the existing `docs-updated` dispatch and `docs-release`.
 2. Changed inputs open a draft PR against `dev`. Read the changes since the previous tag. Edit affected prose and examples. For releases without new features, explain when the existing guides already cover the release. A pending refresh PR keeps its edits until review concludes. The next run picks up subsequent changes.
 3. Mark the PR ready, verify its Vercel preview, then merge it into `dev` for promotion to `next`. Merging the release PR to `main` publishes the site. Check the public guide, its sidebar entry and any changed downloads.
 
@@ -6390,11 +6552,9 @@ gh api --method POST repos/exegia/corpora-docs/dispatches -f event_type=docs-rel
 
 The receiving workflow independently fetches source data. The docs App needs read access to the private Data, Python and Text-Fabric repositories for release tags. Only public-facing guides and the reviewed tag enter the docs PR.
 
-## Source-owned sections [#source-owned-sections]
+## Library guides [#library-guides]
 
-An active YAML manifest in `sections/` identifies the repository, branch, source docs directory and public label. The mirror reads the source's Mintlify navigation, copies the referenced pages and assets to `content/<slug>/`, and updates the root `docs.json`. The site builds the committed pages at `/content/<slug>`. Keep new requests pending until the section is ready. The Context-Fabric snapshot stays available under its original directory.
-
-The main sidebar and stable URLs live in `docs/content/**/meta.json` and `docs/press.config.tsx`. Root `docs.json` indexes the existing repository guides and source mirrors.
+Library guides live in `docs/content/<library>/`. Each folder's `meta.json` sets its sidebar order, and `docs/press.config.tsx` sets the stable URLs for the libraries. The Auth guide is maintained in this repository. The Context-Fabric snapshot is archived under `docs/content/archive/`.
 
 
 # Core (https://docs.exegia.co/core)
@@ -15654,7 +15814,7 @@ The `gpui-corpora` `qa` branch exercises the API through a basic native screen. 
 | [Converters](/api/endpoints#checks-and-conversion) | TEI, EPUB or PDF | Downloadable conversion bundle and source/artifact hashes |
 | [Validator](/core#validate-an-archive) | Corpus archive | Loader checks, verdict and reasons |
 | [Reader](/core#read-a-managed-corpus) | Corpus ID plus section, offset or node ID | Index, passages, individual node, or versions |
-| [Doc4CF reports](/mcp-tools#private-doc4cf-reports) | Text-Fabric ZIP and report operation | Owner-scoped report and cache key |
+| [Corpus reports](/mcp-tools#private-corpus-reports) | Text-Fabric ZIP and report operation | Owner-scoped report and cache key |
 
 Use the [model catalog](/core/models) to inspect shared payloads and their field types.
 
@@ -15679,7 +15839,7 @@ For a schema change, follow the repository’s [migration and bootstrap guide](h
 | --- | --- | --- |
 | [corpora-core](https://github.com/exegia/corpora-core) | Conversion, corpus validation and shared model definitions | [Actions](https://github.com/exegia/corpora-core/actions) |
 | [corpora-api](https://github.com/exegia/corpora-api) | Hosted HTTP and MCP | [Actions](https://github.com/exegia/corpora-api/actions) |
-| [homebrew-corpora](https://github.com/exegia/homebrew-corpora) | CLI, terminal UI and installation | [Actions](https://github.com/exegia/homebrew-corpora/actions) |
+| [corpora-cli](https://github.com/exegia/corpora-cli) | CLI, terminal UI and installation | [Actions](https://github.com/exegia/corpora-cli/actions) |
 | [corpora-data](https://github.com/exegia/corpora-data) | Shared migrations and database contracts | [Actions](https://github.com/exegia/corpora-data/actions) |
 | [corpora-docs](https://github.com/exegia/corpora-docs) | This site, its navigation and published reference snapshots | [Documentation updates](/contributing/multi-repo-docs) |
 
@@ -15705,6 +15865,13 @@ Mark the PR ready for review to run checks. Squash into `dev` after review. The 
 ### Verify the release [#verify-the-release]
 
 A push to `next` cuts a versioned release branch and opens the release PR into `main`. Check required migrations before production deployment. After merge, verify the tag, publishing run and deployed endpoint. [Release workflow](https://github.com/exegia/corpora-api/actions/workflows/release.yml) · [Published releases](https://github.com/exegia/corpora-api/releases)
+
+</Step>
+<Step>
+
+### Refresh the docs [#refresh-the-docs]
+
+Each published release notifies [corpora-docs](https://github.com/exegia/corpora-docs), which opens a draft PR into `dev` with the updated version and reference pages. Review and merge it like any other docs change. The source repository sends the notification with the [release notification template](/support/agents#keep-the-docs-current-on-release).
 
 </Step>
 </Steps>
@@ -16144,7 +16311,7 @@ Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
 </Tabs>
 
 <span id="source-check-tools"></span>
-<span id="private-doc4cf-reports"></span>
+<span id="private-corpus-reports"></span>
 
 [Browse tools and examples](/mcp-tools/tools) · [Run a test call](/mcp-tools/testing)
 
@@ -16214,7 +16381,7 @@ Pass the base64 ZIP in `archive_base64` to `check_text_fabric_archive` for bound
 </Accordion>
 </Accordions>
 
-## Private Doc4CF reports [#private-doc4cf-reports]
+## Private corpus reports [#private-corpus-reports]
 
 Call `create_corpus_report` with the archive and operation, then pass the returned key to `read_corpus_report`. Replace the placeholders with your own values.
 
@@ -16230,10 +16397,889 @@ Call `create_corpus_report` with the archive and operation, then pass the return
 For an HTTP client, create a report with `POST /v1/doc4cf/reports`, then retrieve it with `GET /v1/doc4cf/reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)
 
 
+# Foundations & Design Language (https://docs.exegia.co/project/00-foundations-and-design-language)
+
+> **Read first.** Every other brief builds on this one and links back instead of repeating it.
+
+## At a glance [#at-a-glance]
+
+- **Corpora** (by Exegia) is a desktop app for comparative study of religious and secular texts.
+- It treats primary texts, translations, scholarship and community discussion as one linked knowledge base.
+- Central UX rule: **progressive disclosure**. A newcomer sees a clean page. An expert can open the full apparatus.
+
+## Audience [#audience]
+
+| Reader               | Wants                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Lay reader           | Comfortable reading; depth only when curious                                   |
+| Student / clergy     | Cross-references, original languages, notes, comparison                        |
+| Scholar / theologian | Dense apparatus, citation rigor, saved workspaces, authoritative contributions |
+
+## Corpus scope [#corpus-scope]
+
+- **Scripture:** Bible (many translations), Quran (Surah/Ayah), Tanakh, Book of Mormon, Septuagint, Targums.
+- **Reference:** lexicons (Hebrew/Greek/Aramaic), commentaries, Church Fathers, historians, Apocrypha, papers.
+- **Secular texts:** general reading mode.
+- **Your own sources:** EPUB, TEI or PDF files, converted into corpora on your machine ([Brief 04](/project/04-library-and-content-management)).
+
+Every brief must handle **right-to-left scripts**, **interlinear display**, **versification differences** and **non-verse structures** (paragraphs, pages).
+
+## Glossary [#glossary]
+
+Use these terms in the UI and in every brief.
+
+| Term | Meaning |
+| --- | --- |
+| Corpus | One text collection, stored as a Text-Fabric archive (`.corpus`) |
+| Section | A navigable unit: book, chapter, verse, surah, page |
+| Passage | The text of a section, as shown to the reader |
+| Node | Any addressable unit in a corpus (word, phrase, verse) with its features |
+| Feature | Data attached to a node, such as lemma, morphology or gloss |
+| Content version | An imported state of a corpus's text. Each one is immutable and checked by hash |
+| Metadata revision | A change to title, description, language or visibility. It does not touch the text |
+| Reference | A stable pointer to text: work, edition, revision and the exact quote |
+
+## Design language [#design-language]
+
+The target feel: a modern scholarly reading room. Think university-press seriousness, a well-set book, and a precise productivity tool. References: Logos, Zotero, Obsidian, critical editions.
+
+**Principles**
+
+1. **Reading comes first.** Chrome stays quiet. The text is the hero.
+2. **Typography is the design.** Type, not color or ornament, carries the look.
+3. **Restraint.** Neutral palette, whitespace, hairline rules, few accents.
+4. **Provenance is always visible.** Source and authority read at a glance.
+5. **Neutral across traditions.** No choice favors one tradition's framing.
+6. **AI assists, never rules.** It is always sourced, labeled and dismissible.
+
+**Type**
+
+- Serif for reading; humanist sans for UI and metadata.
+- Hebrew and Arabic get the same care as Latin. RTL is a first-class layout, not a patch.
+- Two densities: **Comfortable** (reading) and **Compact** (apparatus).
+
+**Color & layering**
+
+- Paper/ink base. Light and dark themes; dark stays readable (not pure black).
+- One restrained accent for interactive elements.
+- **Content-layer language**, defined once here and reused everywhere: primary text · authoritative scholarship · community · AI-generated.
+- Color roles are shared between the desktop and web components (`corpora-ui`), so both apps look the same.
+
+## Technical frame [#technical-frame]
+
+| Layer | What it is | Design impact |
+| --- | --- | --- |
+| Desktop app | Native Rust app built on GPUI (`gpui-corpora`) | Native window, menus and keyboard norms on macOS, Windows and Linux. It is an application, not a website. |
+| Web companion | React app (`corpora-web`) with the shared `corpora-ui` components | The same components and tokens as desktop |
+| Local sidecar | `corpora` CLI, runs beside the app | Conversion and validation run on the user's machine. The UI shows job progress and results. |
+| Core | Converters (TEI, EPUB, PDF), validators, corpus reader | Results are verdicts with reasons. Design for "valid" and "not valid, here's why". |
+| API | `api.exegia.co/v1`, with sign-in via Supabase | Owns accounts, corpus records, visibility and versions |
+| Storage | Corpus files on Hugging Face; one private repository per corpus | A "public" corpus is readable through the app. The storage stays private. |
+
+Constraints:
+
+- **Offline-first.** The library is local. Sync and community add on top.
+- **Large corpora.** Virtualized long documents, fast local search, responsive panes.
+- **Source text is never rewritten.** Validators and AI may report or propose. They never edit the archived wording silently.
+
+Developer docs: [docs.exegia.co](https://docs.exegia.co).
+
+## Cross-cutting requirements [#cross-cutting-requirements]
+
+Every brief covers its own part of each of these:
+
+- **States:** empty, loading, partial, offline, error, "available to download", and "job running".
+- **Keyboard-first:** every primary action has a shortcut; the command palette is the global accelerator.
+- **Accessibility:** contrast, focus order, screen-reader labels, reduced motion, RTL.
+- **Trust:** contested theology, moderation, AI humility and attribution, handled with care.
+
+## Decided policies [#decided-policies]
+
+**Monetization: free by default**
+
+- Content is free or paid **by license**. Open and public-domain works are free. Commercially licensed works are paid ([Brief 04](/project/04-library-and-content-management)).
+- **AI features are paid**, including AI-capable content ([Brief 08](/project/08-ai-assistance)).
+- **Plugins are paid** ([Brief 10](/project/10-plugin-system)).
+- **Everything else is free:** reading, notes, non-AI search, diff, community, import.
+- Purchases attach to the account and follow it to every device. Nothing charges twice. No paywall nags on free features ([Brief 09](/project/09-accounts-profiles-and-roles)).
+
+**Moderation: verified scholars correct facts**
+
+- Verified scholars and professionals can moderate, and can add **attributed corrections** to factual claims ([Brief 07](/project/07-community-comments-and-threads)).
+- A correction never replaces the original. Both stay visible.
+- Interpretation and theology are shown as plurality, never overruled.
+- Only **verified** roles get these powers. Everyone can flag.
+
+## Deliverables (per brief) [#deliverables-per-brief]
+
+1. Scope and user stories
+2. Where it lives in the shell
+3. Annotated user flows
+4. Wireframe descriptions (layout, hierarchy, states)
+5. Component inventory (new + reused)
+6. Interaction and keyboard model
+7. Edge cases and failure states
+8. Open questions
+
+## Build order [#build-order]
+
+00 Foundations → [01 Shell](/project/01-application-shell-and-multi-split-workspace) → [02 Reading](/project/02-reading-and-browsing) → [03 Context](/project/03-contextual-lookup-panel) → [04 Library](/project/04-library-and-content-management) → [05 Diff](/project/05-version-diff-compare) → [06 Notes](/project/06-notes-and-lists) → [07 Community](/project/07-community-comments-and-threads) → [08 AI](/project/08-ai-assistance) → [09 Accounts](/project/09-accounts-profiles-and-roles) → [10 Plugins](/project/10-plugin-system)
+
+The shell and reading come first because every other feature renders inside them.
+
+
+# Application Shell & Multi-Split Workspace (https://docs.exegia.co/project/01-application-shell-and-multi-split-workspace)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language). Design this first: every other feature lives inside it.
+
+## At a glance [#at-a-glance]
+
+- The frame: navigation, a pane workspace in the center, and a context region that the user can open.
+- Panes split, resize, link and save as named **workspaces**.
+- At one pane it feels calm and complete. At four it feels powerful.
+
+## User stories [#user-stories]
+
+- Know where I am and how to move around.
+- Split the workspace (text | translation | commentary | notes) and resize, rearrange, add or close panes.
+- Link panes so they follow the same reference, then unlink them.
+- Start from a preset layout; save my own as a named workspace.
+- Feel native on macOS, Windows and Linux.
+
+## Structure [#structure]
+
+| Region | Holds |
+| --- | --- |
+| Navigation rail (collapsible) | Library, current reading, Notes, Community, Search/palette, Account |
+| Workspace (center) | The pane grid |
+| Context region (right) | Lookup panel ([Brief 03](/project/03-contextual-lookup-panel)) and inspectors. It can dock, float or hide. |
+| Global chrome | Native window controls, palette entry, workspace switcher, theme and density |
+| Activity indicator | Background jobs: downloads, imports, sync ([Brief 04](/project/04-library-and-content-management)) |
+
+## Pane model [#pane-model]
+
+- **Splits:** horizontal and vertical, nestable. Set a maximum depth and a minimum pane size so no pane shrinks to a sliver.
+- **Generic containers:** each pane declares its content type: reader, commentary, notes, diff, search, discussion or a plugin pane.
+- **Pane header:** reference/title, content-type chip, and the controls (split, link, maximize, close).
+- **Linking:** scroll sync and reference sync. Several independent link groups, each with a visible indicator.
+- **Presets:** *Read* (1-up), *Translation Compare* (2-up), *Study* (text + commentary + notes), *Original Language* (interlinear + lexicon). All editable.
+- **Saved workspaces:** layout, loaded corpora and link groups. Restore in one step.
+
+## Key screens [#key-screens]
+
+- **First run:** one reading pane, a quiet rail, the context region hidden. It should feel like a book.
+- **Study (3-up):** text | commentary | notes. Text and commentary are linked; notes are independent.
+- **Pane header:** title left, type chip, icon controls right. Controls show on hover in Comfortable and stay visible in Compact.
+- **Split and rearrange:** drag a divider to resize. Drop targets show while dragging a pane.
+- **Workspace switcher:** saved workspaces and presets, with new, rename and delete.
+
+## Components [#components]
+
+Window frame · navigation rail · pane container + header + controls · split divider · link-group indicator · workspace switcher · palette entry ([Brief 08](/project/08-ai-assistance)) · context region host · background-activity indicator
+
+## Keyboard [#keyboard]
+
+New split (H/V) · close pane · next pane · maximize/restore · toggle rail · toggle context region · command palette · switch workspace. Every drag has a keyboard equivalent. Exactly one **active pane** at a time; global actions target it.
+
+## Edge cases [#edge-cases]
+
+- **Small screens:** a minimum pane size, then panes stack or tab.
+- **Missing corpus on restore:** a placeholder with a download action ([Brief 04](/project/04-library-and-content-management)).
+- **Changed corpus on restore:** the saved content version is gone. Offer to open the current version and say so.
+- **Mismatched versification** in linked panes: alignment rules live in [Brief 05](/project/05-version-diff-compare).
+
+## Open questions [#open-questions]
+
+- Pop-out windows in v1, or in-window tiling only?
+- Maximum split depth?
+- Do saved workspaces sync across devices ([Brief 09](/project/09-accounts-profiles-and-roles))?
+
+
+# Reading & Browsing (https://docs.exegia.co/project/02-reading-and-browsing)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language) and [Brief 01](/project/01-application-shell-and-multi-split-workspace), and renders inside a pane. It is the most-used surface, so treat it as the hero.
+
+## At a glance [#at-a-glance]
+
+- Shows a corpus's **passages**, navigated by its **sections** (book → chapter → verse, Surah → Ayah, page).
+- Every word is a **node**. Clicking it starts a lookup ([Brief 03](/project/03-contextual-lookup-panel)).
+- Multi-script and RTL are first-class. Long corpora stay smooth.
+
+## User stories [#user-stories]
+
+- Open any installed or imported corpus and read it comfortably.
+- Navigate by structure: verses, surahs, table of contents or pages.
+- Jump straight to a reference ("John 3:16", "Surah 2:255").
+- Adjust font, size, spacing, margins and theme.
+- Toggle interlinear and original-language display, and read RTL text correctly.
+- Have my place remembered, with easy back and forward.
+- *For imported corpora:* check extracted text against the original file.
+
+## Structure [#structure]
+
+- The reader lives in a **pane** ([Brief 01](/project/01-application-shell-and-multi-split-workspace)). Several readers can run side by side.
+- **Section navigator:** an outline of the corpus's own sections. Never assume one versification scheme.
+- **Reference jump:** a quick input, also reachable from the command palette.
+- **Running header:** current reference, corpus and content version ([Brief 04](/project/04-library-and-content-management)).
+
+## Key screens [#key-screens]
+
+- **Reading surface:** a centered column at a comfortable line length. Section markers stay quiet. The header shows the current reference, and progress is subtle.
+- **Markers:** verse and section numbers are present but low-key. Clicking selects the passage and opens the lookup ([Brief 03](/project/03-contextual-lookup-panel)).
+- **Word popover:** a small inline popover for the selected word, with a quick gloss and "Open in context panel". It must dismiss cleanly.
+- **Section navigator:** slide-in or docked, a collapsible tree, current position highlighted, type to filter.
+- **Typography popover:** reading typeface vs. original-language typeface, size, spacing, column width, theme, density. Previews live.
+- **Interlinear mode:** the original with an aligned translation, either interlinear or parallel, correct in both RTL and LTR.
+- **Non-verse texts** (papers, prose, PDFs): sections, footnotes, and page references instead of verses.
+- **Source view (imported corpora):** open the original page or file next to the extracted text, so readers can verify it.
+
+## Multi-script & RTL [#multi-script--rtl]
+
+- Correct letter shaping and fonts for Hebrew and Arabic, the right base direction per corpus, and mixed-direction runs (a Latin citation inside Hebrew).
+- Interlinear stays readable in both directions.
+- Selection, cursor and verse clicks behave correctly in RTL.
+
+## Components [#components]
+
+Text renderer (virtualized) · section marker · running header + progress · section navigator · reference jump · word popover · typography popover · interlinear renderer · footnote/apparatus marker · source view
+
+## Keyboard [#keyboard]
+
+Next/previous section · jump to reference · open navigator · toggle original language · text size · typography popover. Click places the cursor; drag selects a span. The last position per corpus is restored on reopen.
+
+## Edge cases [#edge-cases]
+
+- **No verse structure** (papers) vs. dense versification.
+- **Versification differences:** the reader follows each corpus's own sections.
+- **No original-language data:** hide the toggle, or offer a download ([Brief 04](/project/04-library-and-content-management)).
+- **Large corpora:** smooth scroll and instant jumps.
+- **Partial content:** show what's available and mark what isn't.
+- **Imported corpus with known extraction problems:** mark the affected passages and link to the review report ([Brief 04](/project/04-library-and-content-management)).
+- **Content version changed while reading:** offer to reload; don't swap the text silently.
+
+## Open questions [#open-questions]
+
+- Parallel reading inside the reader, or leave it all to panes ([Brief 01](/project/01-application-shell-and-multi-split-workspace)) and diff ([Brief 05](/project/05-version-diff-compare))?
+- How are the source's own footnotes told apart from app context ([Brief 03](/project/03-contextual-lookup-panel))?
+- Pagination, continuous scroll, or the user's choice?
+
+
+# Contextual Lookup Panel (https://docs.exegia.co/project/03-contextual-lookup-panel)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 01](/project/01-application-shell-and-multi-split-workspace) and [Brief 02](/project/02-reading-and-browsing). This is the signature interaction, so design it with the most care.
+
+## At a glance [#at-a-glance]
+
+- Select a word, phrase or verse. The panel shows everything related to it.
+- Every selection resolves to a **node** in the corpus and a stable **reference** (work, edition, revision, exact quote).
+- Results are limited to what is installed. Gaps show a way to get the content, never a dead end.
+
+## User stories [#user-stories]
+
+- Click a word or verse and see context for it.
+- Lexical data: original word, lemma, root, morphology, glosses.
+- Cross-references across corpora.
+- Scholarship: modern scholars, classical commentary, Church Fathers, historians.
+- Community comments, **off by default**, clearly separate.
+- Act on it: open in a pane, note it ([Brief 06](/project/06-notes-and-lists)), discuss it ([Brief 07](/project/07-community-comments-and-threads)), search deeper ([Brief 08](/project/08-ai-assistance)).
+
+## Structure [#structure]
+
+The panel lives in the context region ([Brief 01](/project/01-application-shell-and-multi-split-workspace)) and follows the active pane's selection. It has four filterable layers:
+
+| Layer               | Source                                                |
+| ------------------- | ----------------------------------------------------- |
+| 1. Lexical          | The selected node's features in the corpus            |
+| 2. Cross-references | Linked passages in other corpora                      |
+| 3. Scholarship      | Commentaries and papers, grouped by tradition and era |
+| 4. Community        | User comments; opt-in and visually distinct           |
+
+## Key screens [#key-screens]
+
+- **Trigger:** a selection fills the panel. An inline mark confirms what is selected, and it stays while the user works in the panel.
+- **Header:** reference + snippet, a **pin** to keep the panel while navigating, and the layer filters.
+- **Context card:** an attribution chip (source, type, authority tier, era, tradition). Community cards show the author's role ([Brief 09](/project/09-accounts-profiles-and-roles)). AI items carry the AI label.
+- **Density:** Comfortable shows summaries that expand. Compact shows the full apparatus.
+- **Card actions:** open in pane · save to note · start thread · copy reference.
+
+## Availability states [#availability-states]
+
+| State | Show |
+| --- | --- |
+| Installed | The full card |
+| Exists but not installed | A stub with the source name + a "Get" action ([Brief 04](/project/04-library-and-content-management)) |
+| Does not exist | Nothing. Never imply the user is missing something. |
+
+Make "you don't have it" and "it doesn't exist" look clearly different.
+
+## Components [#components]
+
+Panel host (dock/float/hide) · selection header + pin + filters · context card · community card · download stub · card action menu
+
+## Keyboard [#keyboard]
+
+Toggle panel · cycle layers · expand/collapse card · primary card action · toggle community layer. Pinning detaches the panel from the selection. Opening a source either replaces the active pane or opens a new one (the user sets the default).
+
+## Trust [#trust]
+
+- Authority tier and provenance are always visible. Community opinion never blends with scholarship.
+- When sources conflict, show the range of views, not one answer.
+- Attribution names a tradition without ranking it.
+
+## Open questions [#open-questions]
+
+- How is the related-content graph built: publisher metadata, cross-reference datasets, the reference-linking service, AI ([Brief 08](/project/08-ai-assistance)), or a mix?
+- How much should the UI adjudicate conflicts, versus only presenting them?
+- Default order within Scholarship: era, authority, tradition or relevance?
+
+
+# Library & Content Management (https://docs.exegia.co/project/04-library-and-content-management)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language) and [Brief 01](/project/01-application-shell-and-multi-split-workspace). Every other feature reads its content from here.
+
+## At a glance [#at-a-glance]
+
+- Three ways in: **Catalog** (published corpora), **My Library** (owned and downloaded), **Import** (convert your own EPUB, TEI or PDF).
+- Import runs on the user's machine through the local sidecar. The UI shows progress and a clear validation verdict.
+- Every corpus has stable **content versions** and **visibility** (private or public). Price and ownership are visible before any commitment.
+
+## User stories [#user-stories]
+
+- Browse what's available and what I own.
+- Download corpora: texts, translations, lexicons, commentaries, papers.
+- Import my own EPUB, TEI or PDF and see whether it converted cleanly.
+- See and install updates (new content versions).
+- Manage storage: sizes, local vs. remote, remove safely.
+- See license and attribution.
+- Filter by tradition, type, language or title.
+- Tell free from paid at a glance, and buy simply.
+
+## Structure [#structure]
+
+| View | Purpose |
+| --- | --- |
+| My Library | Owned, downloaded and imported corpora. Searchable, with local/remote indicators. |
+| Catalog | Published corpora. Filter by tradition, type, language, source, free/paid. |
+| Import | Choose a file → convert → validate → save as a private corpus |
+| Downloads & jobs | Downloads, conversions and validations with progress |
+
+**Corpus metadata:** title, description, type, tradition, language, edition, source/publisher, size, license, visibility, current content version, price/ownership state.
+
+## Import flow [#import-flow]
+
+1. **Choose a file:** EPUB, TEI or PDF.
+2. **Convert locally:** the sidecar runs the Core converter. Show progress per job, and let it run in the background.
+3. **Validate:** the corpus is loaded and checked. Show **Valid**, or **Not valid** with readable reasons.
+4. **PDF:** extraction is scored. Below the quality threshold, show the review report with problems located on the page, instead of producing a weak corpus.
+5. **Save:** a private corpus is created and the first content version is recorded.
+6. **Publish (optional):** switch the corpus to public. Its storage stays private; readers get it through the app.
+
+Rule: conversion never rewrites the source. The original file stays available so readers can check extracted text against it.
+
+## Versions [#versions]
+
+- **Content version:** a new import of the text. Immutable, checked by hash. "Update available" means a new content version exists.
+- **Metadata revision:** a change to title, description, language or visibility. It never changes the text.
+- Show the user which content version a pane, note or workspace is pinned to.
+
+## Free vs. paid (decided) [#free-vs-paid-decided]
+
+- Price follows the license: open and public-domain works are free, commercial ones are paid.
+- AI-capable content and plugins are paid ([Brief 08](/project/08-ai-assistance), [Brief 10](/project/10-plugin-system)). Import is free.
+- Ownership states: **free · price · owned · included in plan**.
+- No dark patterns. Price shows up front, and nothing charges without an explicit purchase.
+- Purchases attach to the account ([Brief 09](/project/09-accounts-profiles-and-roles)).
+
+## Key screens [#key-screens]
+
+- **My Library:** grid or list with type and tradition chips, a filter sidebar, search, local/remote and visibility badges. Bulk update and storage tools.
+- **Catalog:** item cards with source, size, license, price/ownership and the main action. States: queued · downloading · installed · update available.
+- **Item detail:** metadata, content versions, dependencies (such as a commentary's base text), license, price and what it includes, size. Actions: get, buy, update, remove.
+- **Import:** a drop zone → job card (converting · validating · valid / not valid) → save.
+- **Purchase:** summary (what, price, terms) → confirm → download. Owned items never ask again.
+- **Storage:** total, per-item, largest items. Warn before removing anything a workspace or note uses.
+
+## Cross-feature hooks [#cross-feature-hooks]
+
+- [Brief 02](/project/02-reading-and-browsing) and [Brief 03](/project/03-contextual-lookup-panel) route missing content here through "Get" stubs.
+- [Brief 05](/project/05-version-diff-compare) needs both versions installed and routes here when one is missing.
+- [Brief 10](/project/10-plugin-system): plugins can register content sources.
+
+## Components [#components]
+
+Library destination (My Library / Catalog / Import) · filter sidebar · corpus card · item detail · import drop zone + job card · validation verdict (reasons list) · purchase flow · downloads & jobs manager · storage view + safe remove · update center · visibility toggle
+
+## Keyboard [#keyboard]
+
+Search library · filter · get/update · open detail · start import. Jobs run in the background; a global indicator shows activity without blocking reading.
+
+## Edge cases [#edge-cases]
+
+- **Offline:** My Library works fully. Catalog shows the last-known list and "Reconnect to browse". Downloads queue for later.
+- **Failed download:** resumable, with a clear retry.
+- **Import fails validation:** show the reasons, keep the source file, offer to retry or report.
+- **Uncertain save** (the network dropped mid-save): show "Pending, checking…". Never retry silently or create a duplicate.
+- **Dependencies:** offer to fetch a commentary and its base text together.
+- **License limits:** view-only or attribution-required, shown honestly.
+- **Owned but not downloaded** (new device): show Owned with a Download action, never Buy.
+- **Offline purchase:** requires a connection; owned content reads offline.
+
+## Open questions [#open-questions]
+
+- AI pricing: one-time, subscription or both?
+- Who curates the catalog, and how is source authority checked?
+- Do plugins own their content lifecycle, or register into this manager?
+- Publisher revenue split (a business question, flagged for product).
+
+
+# Version Diff / Compare (https://docs.exegia.co/project/05-version-diff-compare)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 01](/project/01-application-shell-and-multi-split-workspace), [Brief 02](/project/02-reading-and-browsing) and [Brief 04](/project/04-library-and-content-management).
+
+## At a glance [#at-a-glance]
+
+- Compare two **editions** (KJV vs. NIV, two manuscript traditions) or two **content versions** of one corpus (what changed in an update).
+- Units align by section (verse, ayah, paragraph). Differences show at word level.
+- When alignment is uncertain, say so. Never invent a correspondence.
+
+## User stories [#user-stories]
+
+- Pick two versions and see how they differ.
+- Word- and phrase-level highlights.
+- Side-by-side or inline.
+- Both sides stay aligned while I scroll.
+- It works when versification differs.
+- Act on a difference: note it, look it up, discuss it.
+
+## Structure [#structure]
+
+- A diff runs in a **pane** ([Brief 01](/project/01-application-shell-and-multi-split-workspace)) or a 2-up preset.
+- Both versions must be installed. A missing one routes to the Library ([Brief 04](/project/04-library-and-content-management)).
+- Alignment maps sections first, then diffs the words inside each aligned pair.
+
+## Key screens [#key-screens]
+
+- **Selector bar:** Version A / Version B (limited to the same work, or versions of the same corpus), a swap button, and a mode toggle.
+- **Side by side:** two columns, row-aligned units, highlighted spans, a legend, synced scroll.
+- **Inline:** one merged column showing additions, removals and substitutions. Calm academic styling, not loud colors.
+- **Alignment bridges:** connectors for splits, merges and renumbering. Unmatched units are marked as unmatched.
+- **Navigator:** next/previous difference, plus an overview scrollbar showing where differences cluster.
+- **Per-difference actions:** note · look up · thread · copy both readings.
+
+## Alignment rules [#alignment-rules]
+
+- Match section IDs first; diff words inside each match.
+- **Versification mismatch:** handle splits, merges, renumbering and one-sided content explicitly.
+- **Loose parallels** (paraphrase, reordering): best effort, low-confidence matches flagged.
+- **Mixed scripts:** each side keeps its own direction (RTL/LTR).
+
+## Components [#components]
+
+Diff pane · selector bar · aligned two-column renderer · inline renderer · highlight styles + legend · alignment bridges · unmatched markers · difference navigator · action menu
+
+## Keyboard [#keyboard]
+
+Next/previous difference · toggle mode · swap · jump to reference (both sides follow). Sync is on by default and can be turned off briefly.
+
+## Edge cases [#edge-cases]
+
+- **One version missing:** prompt to get it.
+- **No usable alignment:** explain why and offer plain side-by-side reading.
+- **Very large works:** virtualize and compute differences as the user scrolls.
+- **Whitespace or punctuation only:** a toggle to ignore or show these.
+
+## Open questions [#open-questions]
+
+- Strictly two-way in v1, or more?
+- Where does alignment data come from: precomputed mappings, on-device diffing, or AI-assisted ([Brief 08](/project/08-ai-assistance))?
+- Does original vs. translation belong here or in interlinear reading ([Brief 02](/project/02-reading-and-browsing))?
+
+
+# Notes & Lists (with AI organization) (https://docs.exegia.co/project/06-notes-and-lists)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 01](/project/01-application-shell-and-multi-split-workspace), [Brief 02](/project/02-reading-and-browsing) and [Brief 03](/project/03-contextual-lookup-panel).
+
+## At a glance [#at-a-glance]
+
+- Notes anchor to a **reference**: the exact text at a specific content version. They survive corpus updates honestly.
+- Notes group into **lists**.
+- AI can suggest how to organize them. The user decides, and can always undo.
+
+## User stories [#user-stories]
+
+- Anchor a note to a verse, a span or a comment.
+- Write free-form notes with light formatting.
+- Organize notes into lists.
+- Let AI suggest lists when I create a note, or when I ask.
+- See why AI suggested something, and undo it.
+- Find notes fast and jump back to the text.
+
+## Structure [#structure]
+
+- A **Notes** destination in the rail, plus a **notes pane** for writing beside the text.
+- **Note:** body, anchors, tags, lists, created/updated. Private by default.
+- **List:** name, description, notes, AI-grouping metadata if any.
+- Anchored notes appear as margin markers in the reader ([Brief 02](/project/02-reading-and-browsing)) and as actions in the context panel ([Brief 03](/project/03-contextual-lookup-panel)).
+
+## Key screens [#key-screens]
+
+- **Create:** selection → quick composer prefilled with the reference and quote.
+- **Notes pane:** notes for this text or all notes. Each shows reference, snippet, preview, tags and list.
+- **Notes destination:** search; filter by tag, list, tradition or date; lists in a sidebar.
+- **Note detail:** editor, anchors with jump links, tags, lists.
+- **AI organization:**
+  - *On create:* a dismissible chip ("Add to list X?"). Never files a note silently.
+  - *On demand:* "Organize" shows a preview of proposed changes. Accept all, some or none.
+  - Every AI grouping is labeled, explained in one line, and undoable.
+
+## AI rules [#ai-rules]
+
+1. **Suggest, never take over.** The user confirms every change.
+2. **Reviewable.** Show what moves where, and why, before applying.
+3. **Reversible.** One-step undo. Manual structure is never destroyed.
+4. **Labeled.** AI-made lists stay marked until the user adopts them.
+5. AI organization is paid ([Brief 00](/project/00-foundations-and-design-language)). Notes and lists are free. The mechanics live in [Brief 08](/project/08-ai-assistance).
+
+## Components [#components]
+
+Note composer (popover + full editor) · note card · Notes destination · list · in-text marker · AI suggestion chip · reorganization preview with accept/partial/reject + undo
+
+## Keyboard [#keyboard]
+
+New note from selection · open notes pane · search notes · jump to anchor · organize · accept/undo a suggestion. Jumping to an anchor opens it in a pane and highlights the text.
+
+## Edge cases [#edge-cases]
+
+- **Source removed:** the note stays, marked "Source unavailable", with a download action ([Brief 04](/project/04-library-and-content-management)).
+- **Corpus updated:** if the quoted text still matches, keep the anchor. If not, mark it **stale** and show the old quote. Never move an anchor silently.
+- **Anchored comment removed or corrected** ([Brief 07](/project/07-community-comments-and-threads)): keep the note, mark the anchor, and show the correction.
+- **Large collections:** fast search and virtualized lists.
+- **Manual vs. AI structure:** manual always wins.
+
+## Open questions [#open-questions]
+
+- Do notes sync across devices, and can they be shared ([Brief 09](/project/09-accounts-profiles-and-roles))?
+- Can a note become a public contribution ([Brief 07](/project/07-community-comments-and-threads))?
+- Images and diagrams in notes for v1?
+
+
+# Community Comments & Discussion Threads (https://docs.exegia.co/project/07-community-comments-and-threads)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 01](/project/01-application-shell-and-multi-split-workspace), [Brief 02](/project/02-reading-and-browsing), [Brief 03](/project/03-contextual-lookup-panel) and [Brief 09](/project/09-accounts-profiles-and-roles). It must never be mistaken for authoritative scholarship.
+
+## At a glance [#at-a-glance]
+
+- Comments and threads anchor to a reference or to another comment.
+- **Off by default.** When it is off, reading shows no community chrome at all.
+- Verified scholars can **moderate**, and can **correct** factual claims. Corrections are attributed and additive.
+
+## User stories [#user-stories]
+
+- See other users' comments, if I opt in.
+- Tell community content from scholarship at a glance.
+- Start a thread on a verse or a comment, and reply.
+- See each author's role (community, writer, scholar, theologian).
+- *As a verified scholar:* moderate comments and correct wrong facts.
+- *As a reader:* see when a claim was corrected, and by whom.
+
+## Structure [#structure]
+
+- Comments appear mainly as an opt-in layer in the context panel ([Brief 03](/project/03-contextual-lookup-panel)).
+- Threads open in a **discussion pane** next to the text ([Brief 01](/project/01-application-shell-and-multi-split-workspace)).
+- **Comment:** body, anchor, author + role, timestamps, thread, reactions/flags, moderation state, correction state (*none · corrected · disputed*).
+- **Thread:** root anchor, ordered replies, participants.
+
+## Moderation & correction (decided) [#moderation--correction-decided]
+
+| Action | Who | Effect |
+| --- | --- | --- |
+| Flag / report | Everyone | Sends the comment for review |
+| Moderate | Verified scholars and professionals | Hide or remove for guideline violations. The state is shown, never erased. |
+| Correct | Verified scholars and professionals | Attaches an attributed correction. The original stays readable. |
+
+- Corrections cover **factual or historical** claims only. Interpretation is shown as plurality.
+- Every action is attributed and auditable.
+
+## Key screens [#key-screens]
+
+- **Community card:** author + role badge, time, body, reply count, reactions, "Open thread". An optional AI fact-check can attach ([Brief 08](/project/08-ai-assistance)).
+- **Start a thread:** "Discuss this passage" from a selection, or "Reply" from a comment. The anchor is prefilled.
+- **Thread view:** root anchor at the top, nested replies, role badges, composer at the bottom. Sort by time or relevance.
+- **Correction card:** sits under the original. Shows who corrected (with verified badge), what was corrected, and sources. It reads as scholarly annotation, not punishment.
+- **Correction composer** (verified only): select a comment → write the correction → cite sources from the library.
+- **Moderation states:** "Under review" and "Removed" are shown honestly, so threads and notes don't break.
+
+## Components [#components]
+
+Community card · opt-in toggle · thread composer · discussion pane · reactions/flag · moderation tools · correction card · correction composer · moderation-state markers · role badge (shared with [Brief 09](/project/09-accounts-profiles-and-roles))
+
+## Keyboard [#keyboard]
+
+Toggle community layer · start a thread from a selection · reply · move between replies · flag. Reply and mention notifications follow [Brief 09](/project/09-accounts-profiles-and-roles).
+
+## Trust [#trust]
+
+- Never blur authority. Community content is separate in both look and structure.
+- A role badge signals a credential, not infallibility.
+- Design for civility: reporting, cooldowns, a guidelines link. Avoid heavy-handed censorship.
+- Be transparent: when something is removed, explain it. Don't let it vanish.
+
+## Edge cases [#edge-cases]
+
+- **No comments yet:** "Be the first to discuss."
+- **Removed comment with replies or anchored notes:** keep the thread intact and mark the gap.
+- **Offline:** read from cache. New posts queue and the state is shown.
+- **Spam:** reporting and rate limits.
+- **Corrected comment later edited:** flag the correction as possibly stale for re-review.
+- **Disputed correction:** a "Disputed" state and replies, not an edit war. The issuing scholar or a higher moderator can reverse it.
+
+## Open questions [#open-questions]
+
+- Is there a staff or admin tier above scholars?
+- Are threads public, or can they be scoped to groups or study circles?
+- How do reactions affect ordering without becoming a popularity contest?
+- What is the appeal path for moderation decisions?
+
+
+# AI Assistance (https://docs.exegia.co/project/08-ai-assistance)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 03](/project/03-contextual-lookup-panel), [Brief 06](/project/06-notes-and-lists) and [Brief 07](/project/07-community-comments-and-threads). AI assists and never decides. This brief defines the trust rules every AI feature shares.
+
+## At a glance [#at-a-glance]
+
+Four AI features:
+
+1. **Semantic search** across passages and their related context.
+2. **Fact-check assist** for community comments. It cites sources and gives no verdicts.
+3. **Note organization** (the interaction is in [Brief 06](/project/06-notes-and-lists)).
+4. **Import assist:** reviewing conversion findings and proposing fixes for hard text such as OCR'd historical scripts ([Brief 04](/project/04-library-and-content-management)).
+
+Every AI output is **sourced, labeled, editable and dismissible**.
+
+## Monetization (decided) [#monetization-decided]
+
+- All AI features are paid. Everything non-AI is free ([Brief 00](/project/00-foundations-and-design-language)).
+- Reference lookup and keyword search stay free. Only the semantic layer is gated.
+- **Locked state:** explains what the feature does and how to unlock it. It never blocks free features.
+- Entitlement belongs to the account ([Brief 09](/project/09-accounts-profiles-and-roles)).
+
+## User stories [#user-stories]
+
+- Search by reference, keyword, or a plain-language question.
+- See results that respect what I have installed, with citations.
+- Get sourced help checking a comment's factual claims.
+- Get help organizing my notes without losing control.
+- Always know when something is AI, and be able to dismiss it.
+
+## Structure [#structure]
+
+- **Command palette + search** (from [Brief 01](/project/01-application-shell-and-multi-split-workspace)): references, keywords and questions in one input.
+- **Fact-check** is an opt-in action on community cards ([Brief 07](/project/07-community-comments-and-threads)).
+- **Note organization** lives in Notes ([Brief 06](/project/06-notes-and-lists)).
+- **Import assist** lives in the import job view ([Brief 04](/project/04-library-and-content-management)).
+
+## Key screens [#key-screens]
+
+- **Search:** one input. Results are grouped by type (primary text, scholarship, notes, community). Each result shows attribution and relevance. Semantic ranking is labeled.
+- **Result card:** snippet, exact reference, attribution chip, "Open in pane".
+- **AI answer** (optional): a labeled layer above the results, with inline citations. Dismiss it to see the raw results.
+- **Fact-check card:** claims checked, what the sources say, confidence, links. Phrased as "Here's what the sources say", never true/false.
+- **Proposal review** (notes and import): a preview of proposed changes with a one-line rationale. Accept, partially accept or reject, then undo.
+
+## Trust language (defined once) [#trust-language-defined-once]
+
+- **Label:** the same "AI-generated" treatment everywhere ([Brief 00](/project/00-foundations-and-design-language)).
+- **Source:** factual claims cite installed sources. No unsourced assertions.
+- **Humility:** state confidence honestly. On contested theology, show the range of views; don't judge doctrine.
+- **Dismissible:** any AI output can be closed, revealing the raw data underneath.
+- **Scope honesty:** AI works only from what is available, and says when it lacks sources.
+- **Source text is protected:** AI may propose a reading. Only a person can approve it. The original wording stays archived and is never rewritten.
+
+## Fact-check rules [#fact-check-rules]
+
+- Check **factual or historical** claims only. **Interpretive** claims get perspectives, not checks.
+- Never pass a moral or doctrinal verdict on a person's belief.
+- Frame it as help for the reader's own judgment.
+
+## Components [#components]
+
+Search input + palette · grouped results + result card · AI answer layer · fact-check card · proposal review (shared with [Brief 06](/project/06-notes-and-lists)) · AI label + citation chip · locked-state card
+
+## Keyboard [#keyboard]
+
+Open palette · switch result groups · open in pane · fact-check the focused comment · dismiss AI. Literal matching shows first; semantic interpretation is a clearly separate step.
+
+## Edge cases [#edge-cases]
+
+- **No sources:** say so and offer downloads ([Brief 04](/project/04-library-and-content-management)).
+- **Offline:** state which features work locally and which need a connection.
+- **Low confidence:** "Inconclusive", and what's missing.
+- **Conflicting sources:** show the range.
+- **Not purchased:** locked state, with free search right beside it.
+- **Entitlement lapses:** AI re-locks cleanly. Notes and data stay.
+
+## Open questions [#open-questions]
+
+- AI pricing: subscription, one-time or hybrid? Metered or unlimited?
+- Which models run on-device and which are hosted? This affects privacy and offline use.
+- Synthesized answers in v1, or attributed retrieval only?
+- Consent rules for using notes and comments with AI ([Brief 09](/project/09-accounts-profiles-and-roles))?
+
+
+# Accounts, Profiles & Roles (https://docs.exegia.co/project/09-accounts-profiles-and-roles)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language). It supports Community ([Brief 07](/project/07-community-comments-and-threads)), sync for notes ([Brief 06](/project/06-notes-and-lists)) and workspaces ([Brief 01](/project/01-application-shell-and-multi-split-workspace)), and ownership ([Brief 04](/project/04-library-and-content-management)).
+
+## At a glance [#at-a-glance]
+
+- **Local first:** reading, notes and import work without an account. Sign in to sync, publish, buy and contribute.
+- The account owns your **corpora**, **purchases**, notes and contributions. Your data is private by default.
+- **Verified** roles unlock moderation and correction. Claimed roles are for display only.
+
+## User stories [#user-stories]
+
+- Sign up, sign in, and use the app on all my devices.
+- Have a profile that carries my library, notes, comments and role.
+- Show my role on my contributions; understand what others' badges mean.
+- Control what's public (comments, role, published corpora) and what's private (notes, reading, library).
+- Use the app offline without signing in.
+- See everything I've bought or own in one place.
+- *As a verified scholar:* use my moderation and correction tools.
+
+## Structure [#structure]
+
+- **Account entry** in the chrome: sign-in state, profile, settings.
+- **Profile:** name, avatar, role, bio, public contributions, published corpora, join date.
+- **Ownership:** corpora I created or imported (private or public), notes, comments, workspaces, purchases.
+- **Entitlements:** the source of truth for "owned / unlocked", across devices and reinstalls.
+
+## Roles [#roles]
+
+| Role | How it's granted | Capabilities |
+| --- | --- | --- |
+| Community member | Default | Read, comment, flag |
+| Writer | Claimed or verified | Badge only |
+| Scholar / theologian / professional | **Verified** | Moderate + correct ([Brief 07](/project/07-community-comments-and-threads)) |
+| Admin | Set on the server, never editable from a profile | Platform administration |
+
+- A badge signals a credential, not correctness.
+- Claimed and verified must look clearly different.
+- Neutral across traditions: no tradition's credentials rank above another's.
+
+## Key screens [#key-screens]
+
+- **Auth:** sign up, sign in, recover. Message: "Use the app now. Sign in to sync and contribute."
+- **Own profile:** identity, role with explanation, and tabs for library, notes/lists and comments/threads. Privacy controls.
+- **Public profile:** identity, badge, public contributions. Minimal.
+- **Verification:** what evidence is needed, plus pending and verified states. State plainly that verification unlocks moderation.
+- **Privacy:** per-item public/private settings. Personal study data is private by default.
+- **Purchases:** owned items, history, payment methods. Buying starts in context ([Brief 04](/project/04-library-and-content-management), [Brief 10](/project/10-plugin-system)); this screen is the home for what you own.
+- **Settings:** devices and sync, data export, sign out, delete account (with clear consequences).
+
+## Components [#components]
+
+Auth flows · account entry · own profile (tabs + privacy) · public profile · role badge + explainer (shared with [Brief 07](/project/07-community-comments-and-threads)) · verification flow · purchases view · sync and account settings
+
+## Keyboard [#keyboard]
+
+Open account · open settings · search my contributions. Sync runs in the background with a status indicator. Offline changes queue up and reconcile later.
+
+## Edge cases [#edge-cases]
+
+- **Never signed in:** everything local works. Contributing and syncing prompt sign-in; it's a prompt, not a wall.
+- **Signed out on one device:** new actions from that session stop. Explain what happened instead of failing silently.
+- **Sync conflict:** reconcile safely, and let the user see both versions.
+- **Role revoked:** powers are removed. Past corrections stay attributed and may be re-reviewed.
+- **Account deleted:** define what happens to public comments (anonymize or keep), to published corpora, and to proof of purchase.
+- **New device:** owned items show as owned and download without buying again.
+
+## Open questions [#open-questions]
+
+- Who runs verification, and what evidence counts as "professional"?
+- AI pricing model, and the payment provider for each platform?
+- How much profile and social surface goes in v1?
+- Data residency for religious study data, which may be sensitive?
+
+
+# Plugin System (https://docs.exegia.co/project/10-plugin-system)
+
+> Depends on [Brief 00](/project/00-foundations-and-design-language), [Brief 01](/project/01-application-shell-and-multi-split-workspace) and [Brief 04](/project/04-library-and-content-management). Design it last, but plan for it from the start.
+
+## At a glance [#at-a-glance]
+
+- Plugins add panes, context layers, content sources and commands, **only at declared extension points**.
+- Each plugin is sandboxed, declares its permissions, and shows its author.
+- **All plugins are paid**, tied to the account.
+
+## User stories [#user-stories]
+
+- Discover, install, enable, disable and remove plugins.
+- Gain features without clutter or instability.
+- Trust a plugin: know what it accesses and who made it.
+- See plugins inside the surfaces I already use.
+- *As a developer:* clear, bounded places to add UI and capabilities.
+
+## Extension points [#extension-points]
+
+| Point | Extends | Example |
+| --- | --- | --- |
+| Pane types | [Brief 01](/project/01-application-shell-and-multi-split-workspace) | Map or timeline pane |
+| Context providers | [Brief 03](/project/03-contextual-lookup-panel) | A new context layer |
+| Content sources | [Brief 04](/project/04-library-and-content-management) | A new catalog provider or import format |
+| Commands / search | [Brief 08](/project/08-ai-assistance) | Palette actions, search sources |
+| Notes extensions *(maybe)* | [Brief 06](/project/06-notes-and-lists) | Annotation tools |
+
+Each plugin declares its extension points, permissions and provenance (author, verification).
+
+## Pricing (decided) [#pricing-decided]
+
+- Every plugin is paid. Cards show **purchasable** or **owned**.
+- A locked plugin explains its value before asking you to buy.
+- Owned plugins reinstall free on any device ([Brief 09](/project/09-accounts-profiles-and-roles)).
+
+## Key screens [#key-screens]
+
+- **Directory:** cards with name, author, what it extends, a permissions summary, a trust badge, price/ownership, and Buy/Install.
+- **Detail:** description, extension points, permissions, data access, version and changelog, author, what the purchase includes, reviews *(optional)*.
+- **Buy → install:** summary → own → install → grant permissions → enabled.
+- **Installed:** enable/disable, updates, permissions review, uninstall, and "where this appears".
+- **In context:** plugin content carries a "from *plugin X*" label. Plugin panes appear in the pane picker with that label.
+- **Permission prompt:** plain language (content, notes, network, community data), with grant or deny.
+
+## Coherence & trust [#coherence--trust]
+
+- **Containment:** plugins render only at extension points, using shared design tokens. They can't restyle the app.
+- **Provenance:** plugin content never poses as core scholarship ([Brief 03](/project/03-contextual-lookup-panel)).
+- **Permissions:** explicit. Sensitive access (notes, community, network) is flagged.
+- **Sandbox:** plugins run isolated from the core app, with only the capabilities they declare.
+- **Performance:** a misbehaving plugin can't slow reading. It can be disabled and recovered.
+
+## Components [#components]
+
+Directory + plugin card · plugin detail · buy-and-install flow · installed manager · permission prompt · plugin attribution · extension-point surfaces (pane picker, context providers, catalog sources, palette)
+
+## Keyboard [#keyboard]
+
+Open plugins · search the directory · toggle a plugin · run plugin commands from the palette. Toggling takes effect immediately, and the UI shows what changed.
+
+## Edge cases [#edge-cases]
+
+- **Crash:** isolate it, disable it, keep reading stable, offer recovery.
+- **Incompatible version:** block the load and explain why.
+- **Two plugins claim the same surface:** apply a visible precedence rule.
+- **Uninstall while in use** (workspaces, notes): warn first, then degrade gracefully.
+- **Offline:** limited directory. Plugins that need the network say so.
+- **Entitlement lapses:** disable gracefully and keep the user's data.
+
+## Open questions [#open-questions]
+
+- Plugin pricing: one-time or subscription? Developer revenue share?
+- Reviewed directory or open distribution? (This matters for a scholarly tool.)
+- Plugin API and sandbox model for the native Rust app and the web companion. One model or two?
+- v1: ship the framework, or ship core features and reserve the extension points?
+
+
 # Project Overview (https://docs.exegia.co/project/overview)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
 
 ## Overview [#overview]
 
@@ -16380,9 +17426,6 @@ The MVP focuses on admin operations; it is not (yet) a user-facing research inte
 
 # Quality Checklist (https://docs.exegia.co/project/quality-checklist)
 
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
 This checklist validates specification completeness and quality before proceeding to planning. It covers the [MVP Specification](/project/specification).
 
 ## Content quality [#content-quality]
@@ -16419,9 +17462,6 @@ This checklist validates specification completeness and quality before proceedin
 
 
 # MVP Specification (https://docs.exegia.co/project/specification)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
 
 **Feature branch:** `001-corpora-mvp` · **Status:** Draft
 
@@ -16523,133 +17563,98 @@ A researcher removes a duplicate or deprecated entry: select it, choose delete o
 - Seed data (30+ pre-loaded corpora) is present in development for testing Story 2 independently.
 
 
-# Quickstart (https://docs.exegia.co/quickstart)
-
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
-## Prerequisites [#prerequisites]
-
-Install the required tooling:
-
-```bash
-# Install Supabase CLI
-brew install supabase/tap/supabase
-
-# Install Deno (only runtime needed)
-brew install deno
-```
-
-You also need [Docker Desktop](https://www.docker.com/products/docker-desktop), which Supabase local development requires.
-
-## Setup [#setup]
-
-```bash
-# Start Supabase
-supabase start
-
-# Get your API keys
-supabase status
-```
-
-## Local development [#local-development]
-
-```bash
-# Serve Edge Functions
-supabase functions serve
-
-# Open Studio
-open http://localhost:54323
-
-# Run dev server (optional)
-deno run --allow-net --allow-env index.ts
-```
-
-## Environment variables [#environment-variables]
-
-Edge Functions automatically load environment variables from `.env.local`:
-
-```bash
-cp .env.example .env.local
-```
-
-Get the keys from `supabase status`:
-
-```dotenv
-SUPABASE_URL=http://localhost:54321
-SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-## Local services [#local-services]
-
-| Service | URL |
-| --- | --- |
-| API | `http://localhost:54321` |
-| Studio | `http://localhost:54323` |
-| Database | `postgresql://localhost:54322` |
-| Dev Server | `http://localhost:3000` |
-
-## Project structure [#project-structure]
-
-```text
-exegia-backend/
-├── supabase/
-│   ├── functions/          # Edge Functions (Deno)
-│   │   └── convert-corpus/ # Corpus conversion API
-│   └── seeds/              # 30+ pre-loaded corpora
-└── index.ts                # Local dev server
-```
-
-The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).
-
-## Troubleshooting [#troubleshooting]
-
-
-
-
-
-**Supabase won't start**
-
-    - Ensure Docker is running
-    - Check ports: `lsof -i :54321,54322,54323`
-    - Reset: `supabase stop && supabase start`
-
-
-
-
-**Function errors**
-
-    - Check logs: `supabase functions serve --debug`
-    - Verify env vars: `cat .env.local`
-
-
-
-
-**Database issues**
-
-    - Follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md) to create a disposable local database.
-    - Connect directly: `psql postgresql://postgres:postgres@localhost:54322/postgres`
-
-
-
-
-
-
-
-## Resources [#resources]
-
-- [Supabase Docs](https://supabase.com/docs)
-- [Deno Manual](https://docs.deno.com)
-- [Text-Fabric Docs](https://annotation.github.io/text-fabric/)
-
-
 # Agents and skills (https://docs.exegia.co/support/agents)
 
 <ResourceFile href="/reference/agents/SKILL.md" label="Text-Fabric skill" />
 <ResourceFile href="/reference/agents/SYSTEM.md" label="Agent instructions" />
 
 Install the skill as `text-fabric-expert/SKILL.md` in your agent's skills directory. Use the system instructions when configuring a dedicated Text-Fabric assistant. The [bundle README](https://github.com/exegia/corpora-core/blob/0d9678925fcef76ba8ff18111fcc3d066cb2fa0c/agent/text-fabric-expert/README.md) lists its companion resources and verification steps.
+
+## Keep the docs current on release [#keep-the-docs-current-on-release]
+
+Source repositories announce each published release to the docs repository. The docs workflow then refreshes the Fumapress pages and opens a draft PR into `dev`. Copy the template below into the repository's `.github/workflows/notify-docs.yml`.
+
+The template lives in `corpora-docs` at `.github/workflow-templates/notify-docs-release.yml`. Keep the copy in sync with it.
+
+Requirements:
+
+- Secrets `AUTOMATION_APP_ID` and `AUTOMATION_APP_PRIVATE_KEY`, at organization or repository level.
+- The GitHub App needs **Contents: write** on `exegia/corpora-docs`.
+- A release created with `GITHUB_TOKEN` does not start `release` workflows. Call this template from the release workflow with `uses:` and pass the tag, or trigger it manually with `workflow_dispatch`.
+
+```yaml
+# Copy to .github/workflows/notify-docs.yml in a source repository (for example
+# corpora-core, corpora-api or homebrew-corpora). When a release is published, it
+# sends the docs-release event that corpora-docs listens for, and the docs workflow
+# refreshes the Fumapress site in a draft PR against dev.
+#
+# Required secrets (org or repo level): AUTOMATION_APP_ID, AUTOMATION_APP_PRIVATE_KEY.
+# The GitHub App needs Contents: write on corpora-docs.
+#
+# A release created with GITHUB_TOKEN does not trigger `release` workflows. Call this
+# workflow from the release workflow instead (see the `workflow_call` trigger).
+name: Notify docs of release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to announce, for example v1.2.3
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to announce, for example v1.2.3
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify-docs-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  notify-docs:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: release
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: echo "tag=${EVENT_TAG:-$INPUT_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Create docs token
+        id: docs
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          owner: exegia
+          repositories: corpora-docs
+          permission-contents: write
+
+      - name: Dispatch docs-release
+        env:
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
+          SOURCE_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          test -n "$RELEASE_TAG"
+          gh api --method POST repos/exegia/corpora-docs/dispatches \
+            -f event_type=docs-release \
+            -F "client_payload[repo]=$SOURCE_REPO" \
+            -F "client_payload[tag]=$RELEASE_TAG"
+```
+
+Check the result in the docs repository's [review workflow](https://github.com/exegia/corpora-docs/actions/workflows/mirror-sections.yml), which handles `docs-release` events.
 
 
 # Support (https://docs.exegia.co/support)

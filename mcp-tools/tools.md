@@ -30,7 +30,7 @@ Pass the base64 ZIP in `archive_base64` to `check_text_fabric_archive` for bound
 </Accordion>
 </Accordions>
 
-## Private Doc4CF reports [#private-doc4cf-reports]
+## Private corpus reports [#private-corpus-reports]
 
 Call `create_corpus_report` with the archive and operation, then pass the returned key to `read_corpus_report`. Replace the placeholders with your own values.
 

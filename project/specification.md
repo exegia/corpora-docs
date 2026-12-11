@@ -1,8 +1,5 @@
 # MVP Specification (https://docs.exegia.co/project/specification)
 
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
 **Feature branch:** `001-corpora-mvp` · **Status:** Draft
 
 ## User stories [#user-stories]

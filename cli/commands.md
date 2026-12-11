@@ -25,12 +25,15 @@ corpora convert scan.pdf -o scan-tf -- --languages eng+heb
 | `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
 | `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
 | `--max-slots` | EPUB and TEI: character limit. EPUB defaults to `8000000`; there is no upper ceiling |
+| `--job-id UUID` | EPUB only: [save progress and the bundle](/cli#save-an-epub-job) to your account. Reuse the ID to retry |
+| `--save-job` | EPUB only: create that job ID for you and print it |
+| `--api-url` | API origin for the saved job |
 | `-- OPTIONS` | TEI and PDF only: passed to `tei-to-tf` or `pdf-to-tf` unchanged |
 
 </Accordion>
 </Accordions>
 
-The bundle path is the only line on standard output. `corpora convert-epub SOURCE --output DIR` is the EPUB-only form of the same command.
+Standard output has one line: the bundle path, or the job ID when you pass `--job-id` or `--save-job`.
 
 **Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` characters stops early:
 
@@ -48,6 +51,8 @@ Raise the limit and run it again, for example `--max-slots 20000000`. Covers and
 ![Recorded terminal output for a valid corpus, with passing Text-Fabric and Context-Fabric loader checks.](/images/cli/corpora-validate.svg)
 
 `CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
+
+For a converted TEI bundle, `--tei-report DIR` writes an offline feature coverage report to a new folder and prints that folder instead of running the loader checks. A failed coverage check exits 1. Run `corpora validate` again without the option when you need both.
 
 ## show [#show]
 
@@ -137,10 +142,30 @@ corpora references retrieve target.json --snapshot target-snapshot.json
 </Accordion>
 </Accordions>
 
-## doc4cf [#doc4cf]
+## explore and graph [#explore-and-graph]
 
-```bash
-corpora doc4cf inventory book-tf -o inventory
+```console
+$ corpora explore book-tf -o inventory
+inventory
+$ corpora graph book-tf -o graph
+graph
 ```
 
-Install `corpora-doc4cf` on your path or set `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+![Recorded terminal run of corpora explore and corpora graph, listing the pages of the exported site.](/images/cli/corpora-explore.gif)
+
+`explore` writes `inventory.json`, the node types and features of a dataset. `graph` writes a site with `index.html`, `diagram.html` and `knowledge_graph.json`. Both print the output folder on standard output and write the worker's log to standard error.
+
+<Accordions>
+<Accordion title="Options and arguments">
+
+| Option | What it does |
+| --- | --- |
+| `SOURCE` | A TF folder or a bundle folder from `convert` |
+| `-o`, `--output` | **Required.** A new folder for the report |
+| `--report` | `explore` only: `inventory` (default), `site`, `markdown` for the site plus Markdown feature pages, or `analyze` for a model-written analysis |
+| *other options* | Passed to the worker unchanged. `--report analyze` needs `--model`, and accepts `--provider` and `--cache` |
+
+</Accordion>
+</Accordions>
+
+Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.

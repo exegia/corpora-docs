@@ -1,8 +1,5 @@
 # Quality Checklist (https://docs.exegia.co/project/quality-checklist)
 
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
 This checklist validates specification completeness and quality before proceeding to planning. It covers the [MVP Specification](/project/specification).
 
 ## Content quality [#content-quality]

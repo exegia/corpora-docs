@@ -1,8 +1,5 @@
 # Project Overview (https://docs.exegia.co/project/overview)
 
-This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
-
-
 ## Overview [#overview]
 
 - **Project name:** Corpora

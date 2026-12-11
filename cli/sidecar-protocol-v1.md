@@ -13,8 +13,7 @@ start request returns `runtime_unavailable`.
 
 ## Human-facing command [#human-facing-command]
 
-The command is `corpora convert INPUT --output OUTPUT` for an EPUB source
-(`corpora convert-epub` is the same command restricted to EPUB). It invokes
+The command is `corpora convert INPUT --output OUTPUT` for an EPUB source. It invokes
 the same job implementation as the sidecar, writes human-readable progress and
 diagnostics to standard error, and writes the completed bundle path to standard
 output only on success. It exits 0 for success, 1 for a rejected or failed job,

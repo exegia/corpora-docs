@@ -38,7 +38,7 @@ Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
 </Tabs>
 
 <span id="source-check-tools"></span>
-<span id="private-doc4cf-reports"></span>
+<span id="private-corpus-reports"></span>
 
 [Browse tools and examples](/mcp-tools/tools) · [Run a test call](/mcp-tools/testing)
 

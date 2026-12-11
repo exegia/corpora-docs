@@ -2,7 +2,6 @@
 
 This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
 
-
 ## The corpora table [#the-corpora-table]
 
 | Column | Type | Description |

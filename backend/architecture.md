@@ -2,7 +2,6 @@
 
 This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
 
-
 The backend converts, stores, and serves 30+ pre-loaded text corpora with a REST API, built on Supabase, PostgreSQL, and Deno.
 
 ## System overview [#system-overview]

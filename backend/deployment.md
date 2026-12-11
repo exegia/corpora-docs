@@ -2,7 +2,6 @@
 
 This archived guide describes the original backend project. See the [current backend brief](/backend) and [deployed API](/api).
 
-
 ## Database migrations [#database-migrations]
 
 The shared application schema is maintained in [corpora-data](https://github.com/exegia/corpora-data/tree/dev/supabase/migrations). For a fresh local database or an existing project, follow the [corpora-data bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md).

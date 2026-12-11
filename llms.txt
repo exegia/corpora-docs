@@ -8,12 +8,28 @@
   - [Testing](https://docs.exegia.co/api/testing)
   - [QA and cleanup](https://docs.exegia.co/core/qa-testing)
   - [Agents and skills](https://docs.exegia.co/support/agents): Give an agent the Core team's guidance for working with Text-Fabric datasets.
-- Backend project brief
+- The project
+  - [Project Overview](https://docs.exegia.co/project/overview): Vision, architecture, and scope of the Corpora MVP
+  - [MVP Specification](https://docs.exegia.co/project/specification): User stories, functional requirements, and success criteria for the Corpora MVP
+  - [Quality Checklist](https://docs.exegia.co/project/quality-checklist): Specification completeness validation for the Corpora MVP
+  - [Foundations & Design Language](https://docs.exegia.co/project/00-foundations-and-design-language): Product scope, glossary, design language, technical frame and app-wide policies that every other brief assumes.
+  - [Application Shell & Multi-Split Workspace](https://docs.exegia.co/project/01-application-shell-and-multi-split-workspace): Window frame, navigation and the multi-split pane workspace that every other feature renders inside.
+  - [Reading & Browsing](https://docs.exegia.co/project/02-reading-and-browsing): The reader, the app's main surface. Covers navigation by section, jump-to-reference, typography, interlinear mode and RTL.
+  - [Contextual Lookup Panel](https://docs.exegia.co/project/03-contextual-lookup-panel): The signature interaction. Select text to see its lexical data, cross-references, scholarship and opt-in community comments.
+  - [Library & Content Management](https://docs.exegia.co/project/04-library-and-content-management): How users find, download, import, version, buy and manage corpora, offline-first.
+  - [Version Diff / Compare](https://docs.exegia.co/project/05-version-diff-compare): Compare two editions or two content versions of the same text, aligned by section, with word-level differences.
+  - [Notes & Lists (with AI organization)](https://docs.exegia.co/project/06-notes-and-lists): Notes anchored to stable references, organized into lists, with AI organization that suggests and never takes over.
+  - [Community Comments & Discussion Threads](https://docs.exegia.co/project/07-community-comments-and-threads): Opt-in community comments and threads, with role badges and attributed corrections from verified scholars.
+  - [AI Assistance](https://docs.exegia.co/project/08-ai-assistance): Semantic search, fact-check assist, note organization and import assist, under one shared AI trust language.
+  - [Accounts, Profiles & Roles](https://docs.exegia.co/project/09-accounts-profiles-and-roles): Sign-in, profiles, ownership of corpora and purchases, privacy, and verified roles that unlock moderation.
+  - [Plugin System](https://docs.exegia.co/project/10-plugin-system): Paid, sandboxed plugins that extend panes, context, content sources and commands without breaking coherence or trust.
+- Backend
   - [Backend project brief](https://docs.exegia.co/backend): Where conversion runs, who records job progress, and how Corpora stores a corpus.
-  - [API Reference](https://docs.exegia.co/backend/api): Upload, convert, and query corpora over REST
+  - [Quickstart](https://docs.exegia.co/backend/quickstart): Get the Corpora backend running locally
   - [Architecture](https://docs.exegia.co/backend/architecture): How the Supabase-powered backend converts, stores, and serves corpora
-  - [Common Commands](https://docs.exegia.co/backend/commands): Deno tasks and Supabase CLI commands for everyday development
+  - [API Reference](https://docs.exegia.co/backend/api): Upload, convert, and query corpora over REST
   - [Database Schema](https://docs.exegia.co/backend/database): The corpora table and how to query it
+  - [Common Commands](https://docs.exegia.co/backend/commands): Deno tasks and Supabase CLI commands for everyday development
   - [Deployment](https://docs.exegia.co/backend/deployment): Database migration ownership and edge function deployment
 - Libraries
   - API
@@ -186,7 +202,7 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [Reference linking in the CLI and Homebrew tap](https://docs.exegia.co/cli/reference-linking)
     - [Testing](https://docs.exegia.co/cli/testing): Verify the installed CLI with a known corpus.
   - MCP
-    - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to source checks or your private Doc4CF reports.
+    - [MCP](https://docs.exegia.co/mcp-tools): Connect an MCP client to source checks or your private corpus reports.
     - [Tools and arguments](https://docs.exegia.co/mcp-tools/tools)
     - [Testing](https://docs.exegia.co/mcp-tools/testing): Check which server is connected and run a small tool call.
   - Core
@@ -284,44 +300,44 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [QA testing and cleanup](https://docs.exegia.co/core/qa-testing): Test with disposable data, prove the result, and remove temporary access
   - Data
     - [Data](https://docs.exegia.co/data): Database schema versions, Supabase environments, and storage for conversion inputs and corpus artifacts.
-- More libraries
-  - Context-Fabric
-    - [Getting Started](https://docs.exegia.co/content/context-fabric/01-getting-started)
-    - [Loading Your First Corpus](https://docs.exegia.co/content/context-fabric/02-first-corpus)
-    - [Exploring Corpus Structure](https://docs.exegia.co/content/context-fabric/03-basic-exploration)
-    - [Available Corpora](https://docs.exegia.co/content/context-fabric/04-corpora-index)
-    - [Getting Corpora](https://docs.exegia.co/content/context-fabric/05-getting-corpora)
-    - [Creating Corpora](https://docs.exegia.co/content/context-fabric/06-creating-corpora)
-    - [Concepts Overview](https://docs.exegia.co/content/context-fabric/07-concepts-overview)
-    - [Graph Data Model](https://docs.exegia.co/content/context-fabric/08-graph-data-model)
-    - [Section References](https://docs.exegia.co/content/context-fabric/09-section-references)
-    - [Text-Fabric Compatibility](https://docs.exegia.co/content/context-fabric/10-text-fabric-compat)
-    - [Architecture](https://docs.exegia.co/content/context-fabric/11-architecture)
-    - [TF Format](https://docs.exegia.co/content/context-fabric/12-tf-format)
-    - [Context-Fabric: File Formats](https://docs.exegia.co/content/context-fabric/12a-file-formats-overview)
-    - [CFM Format](https://docs.exegia.co/content/context-fabric/13-cfm-format)
-    - [API Reference: cfabric](https://docs.exegia.co/content/context-fabric/14-api-cfabric)
-    - [API Reference: cfabric_mcp](https://docs.exegia.co/content/context-fabric/15-api-cfabric-mcp)
-    - [API Reference: cfabric_benchmarks](https://docs.exegia.co/content/context-fabric/16-api-cfabric-benchmarks)
-    - [Technical Paper](https://docs.exegia.co/content/context-fabric/17-technical-paper)
-    - [validate](https://docs.exegia.co/content/context-fabric/validate)
   - Auth
-    - [Introduction](https://docs.exegia.co/content/corpora-auth): Supabase authentication for Tauri v2 desktop apps: a Rust plugin, typed webview bindings, and React hooks shipped from one lockstep version.
-    - [Quickstart](https://docs.exegia.co/content/corpora-auth/quickstart): Install the plugin and bindings, point them at a Supabase project, and sign someone in.
-    - Components
-      - [Hooks](https://docs.exegia.co/content/corpora-auth/components/hooks): The whole published surface of @exegia/use-auth: state and actions, no UI.
-      - [Overview](https://docs.exegia.co/content/corpora-auth/components/overview): @exegia/use-auth: React hooks over the plugin bindings, with no UI of their own.
-    - Contributing
-      - [Repository commands](https://docs.exegia.co/content/corpora-auth/contributing/commands): Every make target in the repository task runner: setup, running the examples, building the three artifacts, the test suites, quality gates, the local Supabase stack, and cleaning.
+    - [Introduction](https://docs.exegia.co/auth): Supabase authentication for Tauri v2 desktop apps: a Rust plugin, typed webview bindings, and React hooks shipped from one lockstep version.
+    - [Quickstart](https://docs.exegia.co/auth/quickstart): Install the plugin and bindings, point them at a Supabase project, and sign someone in.
     - Plugin
-      - [Configuration](https://docs.exegia.co/content/corpora-auth/plugin/configuration): Every plugin option in tauri.conf.json, its default, and what it changes.
-      - [Errors](https://docs.exegia.co/content/corpora-auth/plugin/errors): Every rejection is a structured AuthError with an exhaustive, switchable kind.
-      - [Installation](https://docs.exegia.co/content/corpora-auth/plugin/installation): Add the Rust plugin to a Tauri v2 app and install the typed webview bindings.
-      - [JavaScript API](https://docs.exegia.co/content/corpora-auth/plugin/javascript-api): Every function exported by @exegia/plugin-supabase-auth, and the auth-state event stream.
-      - [OAuth](https://docs.exegia.co/content/corpora-auth/plugin/oauth): How the desktop OAuth round-trip works: system browser, loopback listener, PKCE exchange.
-      - [Passkeys](https://docs.exegia.co/content/corpora-auth/plugin/passkeys): WebAuthn sign-in and management, the pluggable ceremony seam, and what each platform requires.
-      - [Permissions](https://docs.exegia.co/content/corpora-auth/plugin/permissions): The default command set, and the account mutations a capability has to opt into explicitly.
-      - [Provider setup](https://docs.exegia.co/content/corpora-auth/plugin/provider-setup): The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites.
-      - [Rust API](https://docs.exegia.co/content/corpora-auth/plugin/rust-api): Authenticate from the Rust side of a Tauri app, with full sessions and state-change callbacks.
+      - [Installation](https://docs.exegia.co/auth/plugin/installation): Add the Rust plugin to a Tauri v2 app and install the typed webview bindings.
+      - [Configuration](https://docs.exegia.co/auth/plugin/configuration): Every plugin option in tauri.conf.json, its default, and what it changes.
+      - [Permissions](https://docs.exegia.co/auth/plugin/permissions): The default command set, and the account mutations a capability has to opt into explicitly.
+      - [Provider setup](https://docs.exegia.co/auth/plugin/provider-setup): The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites.
+      - [JavaScript API](https://docs.exegia.co/auth/plugin/javascript-api): Every function exported by @exegia/plugin-supabase-auth, and the auth-state event stream.
+      - [Rust API](https://docs.exegia.co/auth/plugin/rust-api): Authenticate from the Rust side of a Tauri app, with full sessions and state-change callbacks.
+      - [Errors](https://docs.exegia.co/auth/plugin/errors): Every rejection is a structured AuthError with an exhaustive, switchable kind.
+      - [OAuth](https://docs.exegia.co/auth/plugin/oauth): How the desktop OAuth round-trip works: system browser, loopback listener, PKCE exchange.
+      - [Passkeys](https://docs.exegia.co/auth/plugin/passkeys): WebAuthn sign-in and management, the pluggable ceremony seam, and what each platform requires.
+    - React
+      - [Overview](https://docs.exegia.co/auth/components/overview): @exegia/use-auth: React hooks over the plugin bindings, with no UI of their own.
+      - [Hooks](https://docs.exegia.co/auth/components/hooks): The whole published surface of @exegia/use-auth: state and actions, no UI.
+    - Contributing
+      - [Repository commands](https://docs.exegia.co/auth/contributing/commands): Every make target in the repository task runner: setup, running the examples, building the three artifacts, the test suites, quality gates, the local Supabase stack, and cleaning.
 - Contributing
-  - [Updating documentation](https://docs.exegia.co/contributing/multi-repo-docs): Publish changes to the library guides, deployed API reference and mirrored sections.
+  - [Updating documentation](https://docs.exegia.co/contributing/multi-repo-docs): Publish changes to the library guides and the deployed API reference.
+- Archive
+  - Context-Fabric (archived)
+    - [Getting Started](https://docs.exegia.co/archive/context-fabric/01-getting-started)
+    - [Loading Your First Corpus](https://docs.exegia.co/archive/context-fabric/02-first-corpus)
+    - [Exploring Corpus Structure](https://docs.exegia.co/archive/context-fabric/03-basic-exploration)
+    - [Available Corpora](https://docs.exegia.co/archive/context-fabric/04-corpora-index)
+    - [Getting Corpora](https://docs.exegia.co/archive/context-fabric/05-getting-corpora)
+    - [Creating Corpora](https://docs.exegia.co/archive/context-fabric/06-creating-corpora)
+    - [Concepts Overview](https://docs.exegia.co/archive/context-fabric/07-concepts-overview)
+    - [Graph Data Model](https://docs.exegia.co/archive/context-fabric/08-graph-data-model)
+    - [Section References](https://docs.exegia.co/archive/context-fabric/09-section-references)
+    - [Text-Fabric Compatibility](https://docs.exegia.co/archive/context-fabric/10-text-fabric-compat)
+    - [Architecture](https://docs.exegia.co/archive/context-fabric/11-architecture)
+    - [TF Format](https://docs.exegia.co/archive/context-fabric/12-tf-format)
+    - [Context-Fabric: File Formats](https://docs.exegia.co/archive/context-fabric/12a-file-formats-overview)
+    - [CFM Format](https://docs.exegia.co/archive/context-fabric/13-cfm-format)
+    - [API Reference: cfabric](https://docs.exegia.co/archive/context-fabric/14-api-cfabric)
+    - [API Reference: cfabric_mcp](https://docs.exegia.co/archive/context-fabric/15-api-cfabric-mcp)
+    - [API Reference: cfabric_benchmarks](https://docs.exegia.co/archive/context-fabric/16-api-cfabric-benchmarks)
+    - [Technical Paper](https://docs.exegia.co/archive/context-fabric/17-technical-paper)
+    - [validate](https://docs.exegia.co/archive/context-fabric/validate)
