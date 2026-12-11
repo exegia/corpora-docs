@@ -40,6 +40,9 @@ def show(path: list[str]) -> None:
     result = subprocess.run(
         [CORPORA, *path, "--help"], env=ENV, capture_output=True, text=True, check=False
     )
+    if result.returncode:
+        sys.stderr.write(result.stderr)
+        sys.exit(f"corpora {' '.join([*path, '--help'])} exited {result.returncode}")
     print(f"$ corpora {' '.join([*path, '--help'])}")
     print("\n".join(line.rstrip() for line in result.stdout.splitlines()))
     print()
