@@ -1,0 +1,10 @@
+{
+  "title": "Auth",
+  "pages": [
+    "index",
+    "quickstart",
+    "plugin",
+    "components",
+    "contributing"
+  ]
+}

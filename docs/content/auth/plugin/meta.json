@@ -1,0 +1,14 @@
+{
+  "title": "Plugin",
+  "pages": [
+    "installation",
+    "configuration",
+    "permissions",
+    "provider-setup",
+    "javascript-api",
+    "rust-api",
+    "errors",
+    "oauth",
+    "passkeys"
+  ]
+}
