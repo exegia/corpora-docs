@@ -51,14 +51,14 @@ jobs:
             +refs/heads/next:refs/remotes/origin/next \
             +refs/heads/main:refs/remotes/origin/main
 
-          auto_bump="$(scripts/semver.sh bump origin/dev)"
+          auto_bump="$(.github/scripts/semver.sh bump origin/dev)"
           if [ "$auto_bump" = none ]; then auto_bump="patch"; fi
           if [ "$BUMP_INPUT" = auto ]; then
             bump="$auto_bump"
           else
             bump="$BUMP_INPUT"
           fi
-          version="$(scripts/semver.sh next "$bump" origin/dev)"
+          version="$(.github/scripts/semver.sh next "$bump" origin/dev)"
 
           {
             echo "### Promote"

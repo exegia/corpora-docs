@@ -1,0 +1,155 @@
+# A new Corpora CLI release: bring docs/content/cli up to date with it.
+#
+# exegia/corpora-cli sends `cli-release` from its Release workflow once the tag
+# is published. This workflow compares the help text of that release with the
+# one before it, has Claude edit the CLI guide where readers would notice a
+# difference, and opens a PR into dev. When nothing reader-visible changed, no
+# PR is opened.
+#
+# Run it by hand to redo a release, or to document one whose dispatch was
+# missed. The PR is reviewed and released like any other docs change.
+name: Update CLI guide
+
+on:
+  repository_dispatch:
+    types: [cli-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: CLI release tag, such as v4.0.0 (default is the latest release)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # `secrets` cannot be read from an `if:`; only emptiness is tested.
+      CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        id: docs
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          token: ${{ steps.docs.outputs.token }}
+
+      # The CLI is public; full history so two releases can be compared.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: exegia/corpora-cli
+          path: .cli-src
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # Passed as environment, never interpolated into the shell: the payload
+      # of a dispatch is text another workflow chose.
+      - name: Collect what changed in the release
+        id: release
+        env:
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
+          VERSION: ${{ github.event.client_payload.version || inputs.version }}
+        run: .github/scripts/cli_release.sh
+
+      - name: Stop if this release already has a docs PR
+        id: existing
+        env:
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
+          BRANCH: docs/cli-${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          count=$(gh pr list --head "$BRANCH" --state all --json number --jq length)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" != 0 ]; then
+            echo "### No update: \`$BRANCH\` already has a pull request" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Note that Claude is unconfigured
+        if: ${{ steps.existing.outputs.count == '0' && env.CLAUDE_TOKEN == '' }}
+        run: |
+          echo "::error::CLAUDE_CODE_OAUTH_TOKEN is not set; the CLI guide was not updated."
+          exit 1
+
+      - name: Prepare the instructions
+        if: ${{ steps.existing.outputs.count == '0' }}
+        id: prompt
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
+        run: |
+          set -euo pipefail
+          {
+            echo 'text<<CLI_RELEASE_PROMPT'
+            sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{PREVIOUS}}/${PREVIOUS:-none}/g" \
+              .github/cli-release-prompt.md
+            echo 'CLI_RELEASE_PROMPT'
+          } >> "$GITHUB_OUTPUT"
+
+      # Claude only reads and edits files. Committing and opening the PR stay
+      # in the steps below, where the paths that may change are fixed.
+      - name: Update the guide
+        if: ${{ steps.existing.outputs.count == '0' }}
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ steps.docs.outputs.token }}
+          prompt: ${{ steps.prompt.outputs.text }}
+          claude_args: |
+            --allowedTools "Read,Glob,Grep,Edit,Write"
+            --max-turns 80
+
+      - name: Open a pull request when the guide changed
+        if: ${{ steps.existing.outputs.count == '0' }}
+        env:
+          GH_TOKEN: ${{ steps.docs.outputs.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
+          BRANCH: docs/cli-${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          summary=.cli-release/summary.md
+          [ -s "$summary" ] || echo "Claude left no summary." > "$summary"
+          git add docs/content
+          if git diff --cached --quiet; then
+            {
+              echo "### No update needed for CLI $VERSION"
+              echo
+              cat "$summary"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "Updates the CLI guide for [Corpora CLI $VERSION](https://github.com/exegia/corpora-cli/releases/tag/$VERSION)."
+            [ -z "$PREVIOUS" ] || echo "Compared with $PREVIOUS: https://github.com/exegia/corpora-cli/compare/$PREVIOUS...$VERSION"
+            echo
+            cat "$summary"
+            echo
+            echo "---"
+            echo "Written by the Update CLI guide workflow. Check the edited pages against the release before merging."
+          } > "$body"
+          git config user.name 'corpora-automation[bot]'
+          git config user.email 'corpora-automation[bot]@users.noreply.github.com'
+          git switch --create "$BRANCH"
+          git commit -m "📝 docs(cli): Update the CLI guide for $VERSION"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --base dev --head "$BRANCH" \
+            --title "docs: Update the CLI guide for $VERSION" --body-file "$body"
