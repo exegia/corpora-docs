@@ -7,30 +7,16 @@ The CLI is the local execution layer. Its terminal UI and client-side sidecar ru
 
 ## Install
 
-<Tabs items={["Homebrew", "Install script"]}>
-<Tab value="Homebrew">
-
-On macOS or Linux with Homebrew:
+With Python 3.13 or newer on your path:
 
 ```bash
-brew install exegia/corpora/cli
+curl -fsSL https://raw.githubusercontent.com/exegia/corpora-cli/main/install.sh | bash
 corpora --help
 ```
 
-</Tab>
-<Tab value="Install script">
+The script builds `corpora` into `~/.corpora` and links it into `~/.local/bin`. Pass `-s -- --version vX.Y.Z` to Bash to pin a release, or `-s -- --uninstall` to remove it.
 
-With `python3.13` on your path:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/exegia/homebrew-corpora/main/install.sh | bash
-corpora --help
-```
-
-Pass `-s -- --version vX.Y.Z` to Bash to pin a release, or `-s -- --uninstall` to remove it.
-
-</Tab>
-</Tabs>
+From v4.0.0 the CLI is no longer distributed through Homebrew. If you installed it with `brew install exegia/corpora/cli`, uninstall that copy and use the script.
 
 ## Set up the reader
 
@@ -64,38 +50,35 @@ Install the helper for your source format and place it on `PATH`, or set its exe
 | TEI | `tei-to-tf` | `CORPORA_TEI_TO_TF_BIN` |
 | PDF | `pdf-to-tf`, `corpora-pdf-extract` | `CORPORA_PDF_TO_TF_BIN`, `CORPORA_PDF_EXTRACT_BIN` |
 | `validate`, `show` | `corpora-validate` | `CORPORA_VALIDATE_BIN`, `CORPORA_CORE_PYTHON` |
+| `explore`, `graph` | `corpora-doc4cf` | `CORPORA_DOC4CF_BIN` |
+| `tui` | [Cargo](https://doc.rust-lang.org/cargo/), for the first launch | `CORPORA_RATATUI_BIN` to use a built binary |
 
 Follow the Core setup for [EPUB](https://github.com/exegia/corpora-core/tree/dev/packages/epub-to-tf), [TEI](https://github.com/exegia/corpora-core/tree/dev/packages/tei-to-tf), or [PDF](https://github.com/exegia/corpora-core/tree/dev/packages/pdf-to-tf).
 
 </Accordion>
 </Accordions>
 
-## epub-handoff
+## Save an EPUB job
 
-Install the CLI revision that introduced this command with Python 3.13 and uv.
-
-```sh
-uv tool install --python 3.13 'git+https://github.com/exegia/homebrew-corpora.git@627dea53ac9338f0e606e1462ad3f37cf37da9cb'
-```
-
-The command needs Core's `corpora-epub-check` and `epub-to-tf` executables.
-A signed-in owner can follow a local EPUB conversion and download its full bundle after the sidecar exits.
-Set `CORPORA_USER_TOKEN` to your Supabase user access token.
+A signed-in owner can follow a local EPUB conversion and download its full bundle afterwards. The conversion still runs on your computer with Core's `corpora-epub-check` and `epub-to-tf`. Set `CORPORA_USER_TOKEN` to your Supabase user access token.
 
 ```sh
 JOB_ID=$(uuidgen)
-corpora epub-handoff book.epub -o book-tf --job-id "$JOB_ID"
+corpora convert book.epub -o book-tf --job-id "$JOB_ID"
 ```
 
-Use `--api-url` for a local or preview API, and `--repair` or `--max-slots` to
-configure conversion. Retry with the same arguments to resume a transfer.
-[Poll the job and download the ZIP](/api/endpoints#local-epub-jobs).
+Use `--save-job` instead of `--job-id` to have the CLI create the ID and print it. `--api-url` selects a local or preview API, and `--repair` or `--max-slots` configure conversion. Retry with the same ID, source, output and options to resume a transfer.
 
-![Terminal help for corpora epub-handoff](/images/cli/corpora-epub-handoff-help.svg)
+```sh
+corpora sidecar job "$JOB_ID"              # current progress
+corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
+```
+
+[Poll the job and download the ZIP over HTTP](/api/endpoints#local-epub-jobs).
 
 ## Commands
 
-<Tabs items={["Convert and check", "Read and link", "Integrate"]}>
+<Tabs items={["Convert and check", "Read and link", "Explore", "Integrate"]}>
 <Tab value="Convert and check">
 
 <a id="convert" href="/cli/commands#convert">Convert a source</a> into a TF bundle. <a id="validate" href="/cli/commands#validate">Validate the bundle</a> with both loaders. <a id="schema-and-reconcile" href="/cli/commands#schema-and-reconcile">Compare it to the source</a> to find missing structure.
@@ -106,14 +89,33 @@ configure conversion. Retry with the same arguments to resume a transfer.
 <a id="show" href="/cli/commands#show">Browse a section or node</a>, open the <a id="tui" href="/cli/tui">terminal app</a>, or <a id="references" href="/cli/commands#references">link exact passages</a> from offline snapshots.
 
 </Tab>
+<Tab value="Explore">
+
+<a id="explore" href="/cli/commands#explore-and-graph">Write an inventory</a> of a dataset's node types and features, or <a id="graph" href="/cli/commands#explore-and-graph">export its knowledge graph</a> as a site you can browse.
+
+</Tab>
 <Tab value="Integrate">
 
-<a id="rex" href="/cli/rex">Run in Rex panes</a>, <a id="reports" href="/cli/commands#reports">export TEI coverage, inventory and graph reports</a>, or <a id="sidecar" href="/cli/sidecar">serve EPUB jobs to the desktop app</a>.
+<a id="sidecar" href="/cli/sidecar">Serve EPUB jobs to the desktop app</a>, or <a id="save-job" href="#save-an-epub-job">save a job to your account</a>.
 
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v3.0.0](https://github.com/exegia/homebrew-corpora/releases/tag/v3.0.0). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v4.0.0](https://github.com/exegia/corpora-cli/releases/tag/v4.0.0). Use `corpora COMMAND --help` for command-specific options.
+
+<Accordions>
+<Accordion title="Changed in v4.0.0">
+
+| Before | Now |
+| --- | --- |
+| `brew install exegia/corpora/cli` | The [install script](#install) |
+| `corpora epub-handoff` | `corpora convert --job-id` and `corpora sidecar job` |
+| `corpora convert-epub` | `corpora convert` |
+| `corpora doc4cf inventory` | `corpora explore` and `corpora graph` |
+| `corpora rex` | Removed |
+
+</Accordion>
+</Accordions>
 
 ## Run the same operations over HTTP
 
