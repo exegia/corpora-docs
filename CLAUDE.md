@@ -20,7 +20,6 @@ corpora-docs/
 │   ├── content/                  # Every published page (MDX) and sidebar (meta.json)
 │   │   ├── index.mdx, install.mdx, dev.mdx
 │   │   ├── api/  graphql/  cli/  mcp-tools/  core/  data/  auth/   # "Libraries"
-│   │   ├── backend/              # Local Supabase stack guides
 │   │   ├── project/              # Product overview, personas, spec, design briefs
 │   │   ├── contributing/         # How this site is maintained
 │   │   └── support/
@@ -145,7 +144,7 @@ Never add a fingerprint for a real credential. Rotate it instead.
 | --- | --- |
 | [corpora-api](https://github.com/exegia/corpora-api) | `docs/content/api/`, `graphql/` |
 | [corpora-cli](https://github.com/exegia/corpora-cli) | `docs/content/cli/` |
-| [corpora-data](https://github.com/exegia/corpora-data) | `docs/content/data/`, `backend/` |
+| [corpora-data](https://github.com/exegia/corpora-data) | `docs/content/data/` |
 | [corpora-auth](https://github.com/exegia/corpora-auth) | `docs/content/auth/` |
 | [corpora-ui](https://github.com/exegia/corpora-ui), [corpora-web](https://github.com/exegia/corpora-web) | `docs/content/project/` |
 | [corpora-linking](https://github.com/exegia/corpora-linking) | `docs/content/cli/reference-linking.mdx` |

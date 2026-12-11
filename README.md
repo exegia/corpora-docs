@@ -32,7 +32,7 @@ look.
 | [API](https://docs.exegia.co/api) and [GraphQL](https://docs.exegia.co/graphql) | Every hosted HTTP operation, generated from the deployed OpenAPI contract, plus the GraphQL schema and explorer | `docs/content/api/`, `graphql/`, `docs/openapi.json` |
 | [CLI](https://docs.exegia.co/cli) | Converting, validating and inspecting corpora from a terminal | `docs/content/cli/` |
 | [MCP tools](https://docs.exegia.co/mcp-tools) | Tools that AI assistants can call | `docs/content/mcp-tools/` |
-| [Data](https://docs.exegia.co/data) and [Backend](https://docs.exegia.co/backend) | Database, storage and the local Supabase stack | `docs/content/data/`, `docs/content/backend/` |
+| [Data](https://docs.exegia.co/data) | Database schema, migrations and storage | `docs/content/data/` |
 | [Auth](https://docs.exegia.co/auth) | The Supabase authentication plugin and its components | `docs/content/auth/` |
 | [The project](https://docs.exegia.co/project/overview) | Product overview, specification and design briefs | `docs/content/project/` |
 
@@ -104,7 +104,7 @@ them ships a release, review the matching section here.
 | --- | --- | --- |
 | [corpora-api](https://github.com/exegia/corpora-api) | Hosted HTTP and GraphQL API | [API](https://docs.exegia.co/api), [GraphQL](https://docs.exegia.co/graphql) |
 | [corpora-cli](https://github.com/exegia/corpora-cli) | Terminal tools for converting and validating corpora | [CLI](https://docs.exegia.co/cli) |
-| [corpora-data](https://github.com/exegia/corpora-data) 🔒 | Supabase schema, migrations and local stack | [Data](https://docs.exegia.co/data), [Backend](https://docs.exegia.co/backend) |
+| [corpora-data](https://github.com/exegia/corpora-data) 🔒 | Supabase schema, migrations and local stack | [Data](https://docs.exegia.co/data) |
 | [corpora-auth](https://github.com/exegia/corpora-auth) | Supabase authentication plugin for Tauri v2, with an auth UI kit | [Auth](https://docs.exegia.co/auth) |
 | [corpora-ui](https://github.com/exegia/corpora-ui) | Shared UI components and libraries | [The project](https://docs.exegia.co/project/overview) |
 | [corpora-web](https://github.com/exegia/corpora-web) | Web application | [The project](https://docs.exegia.co/project/overview) |

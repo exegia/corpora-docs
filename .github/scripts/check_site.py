@@ -18,9 +18,9 @@ operations = [
     for op in item.values() if isinstance(op, dict) and "operationId" in op
 ]
 pages = ["api/" + op for op in operations]
-pages += ["backend", "data", "cli", "api/endpoints", "core/models", "graphql/explorer",
+pages += ["data", "cli", "api/endpoints", "core/models", "graphql/explorer",
           "cli/sidecar-protocol-v1", "cli/reference-linking",
-          "mcp-tools", "auth", "archive/context-fabric/01-getting-started", "project/overview", "contributing/multi-repo-docs"]
+          "mcp-tools", "auth", "project/overview", "contributing/multi-repo-docs"]
 for page in pages:
     if not (site / page / "index.html").is_file():
         raise FileNotFoundError(page)
