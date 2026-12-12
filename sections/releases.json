@@ -1,10 +1,10 @@
 {
-  "corpora-api": "v0.12.1",
-  "homebrew-corpora": "v3.0.0",
-  "corpora-core": "v0.7.2",
+  "corpora-api": "v1.1.1",
+  "homebrew-corpora": "v4.0.1",
+  "corpora-core": "v2.0.0",
   "corpora-data": "v0.3.1",
   "corpora-py": "v7.0.0",
   "corpora-auth": "v0.12.0",
-  "corpora-ui": "v4.0.0",
+  "corpora-ui": "v5.0.0",
   "corpora-tf": null
 }
