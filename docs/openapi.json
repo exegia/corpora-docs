@@ -239,14 +239,14 @@
         ]
       }
     },
-    "/v1/doc4cf/reports": {
+    "/v1/corpus-reports": {
       "post": {
         "tags": [
-          "doc4cf"
+          "corpus-reports"
         ],
-        "summary": "Create Doc4Cf Report",
-        "description": "Import a TF ZIP and export the resulting Doc4CF artifacts as a ZIP.",
-        "operationId": "create_doc4cf_report_v1_doc4cf_reports_post",
+        "summary": "Create Corpus Report",
+        "description": "Import a TF ZIP and export the resulting report artifacts as a ZIP.",
+        "operationId": "create_corpus_report_v1_corpus_reports_post",
         "parameters": [
           {
             "name": "X-AI-Api-Key",
@@ -270,7 +270,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Doc4cfRequest"
+                "$ref": "#/components/schemas/CorpusReportRequest"
               }
             }
           }
@@ -281,7 +281,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Doc4cfReport"
+                  "$ref": "#/components/schemas/CorpusReport"
                 }
               }
             }
@@ -310,14 +310,14 @@
         ]
       }
     },
-    "/v1/doc4cf/reports/{cache_key}": {
+    "/v1/corpus-reports/{cache_key}": {
       "get": {
         "tags": [
-          "doc4cf"
+          "corpus-reports"
         ],
-        "summary": "Read Doc4Cf Report",
+        "summary": "Read Corpus Report",
         "description": "Retrieve an immutable report owned by the signed-in user.",
-        "operationId": "read_doc4cf_report_v1_doc4cf_reports__cache_key__get",
+        "operationId": "read_corpus_report_v1_corpus_reports__cache_key__get",
         "parameters": [
           {
             "name": "cache_key",
@@ -336,7 +336,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Doc4cfReport"
+                  "$ref": "#/components/schemas/CorpusReport"
                 }
               }
             }
@@ -11775,6 +11775,122 @@
         ],
         "title": "CorpusReadersPage"
       },
+      "CorpusReport": {
+        "properties": {
+          "cache_key": {
+            "type": "string",
+            "title": "Cache Key"
+          },
+          "source_digest": {
+            "type": "string",
+            "title": "Source Digest"
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "archive_base64": {
+            "type": "string",
+            "title": "Archive Base64"
+          },
+          "validation_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Passed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cache_key",
+          "source_digest",
+          "operation",
+          "archive_base64",
+          "validation_passed"
+        ],
+        "title": "CorpusReport"
+      },
+      "CorpusReportRequest": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "inventory",
+              "validate-tei",
+              "site",
+              "markdown",
+              "analyze"
+            ],
+            "title": "Operation"
+          },
+          "archive_base64": {
+            "type": "string",
+            "maxLength": 4000000,
+            "minLength": 1,
+            "title": "Archive Base64"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "context_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Key"
+          },
+          "context_archive_base64": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Archive Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation",
+          "archive_base64"
+        ],
+        "title": "CorpusReportRequest"
+      },
       "CorpusSectionPageResponse": {
         "properties": {
           "parent": {
@@ -12368,122 +12484,6 @@
           "evidence"
         ],
         "title": "DiscoveryRevision"
-      },
-      "Doc4cfReport": {
-        "properties": {
-          "cache_key": {
-            "type": "string",
-            "title": "Cache Key"
-          },
-          "source_digest": {
-            "type": "string",
-            "title": "Source Digest"
-          },
-          "operation": {
-            "type": "string",
-            "title": "Operation"
-          },
-          "archive_base64": {
-            "type": "string",
-            "title": "Archive Base64"
-          },
-          "validation_passed": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validation Passed"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "cache_key",
-          "source_digest",
-          "operation",
-          "archive_base64",
-          "validation_passed"
-        ],
-        "title": "Doc4cfReport"
-      },
-      "Doc4cfRequest": {
-        "properties": {
-          "operation": {
-            "type": "string",
-            "enum": [
-              "inventory",
-              "validate-tei",
-              "site",
-              "markdown",
-              "analyze"
-            ],
-            "title": "Operation"
-          },
-          "archive_base64": {
-            "type": "string",
-            "maxLength": 4000000,
-            "minLength": 1,
-            "title": "Archive Base64"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "context_key": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Context Key"
-          },
-          "context_archive_base64": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 4000000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Context Archive Base64"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "operation",
-          "archive_base64"
-        ],
-        "title": "Doc4cfRequest"
       },
       "DraftCreateRequest": {
         "properties": {
