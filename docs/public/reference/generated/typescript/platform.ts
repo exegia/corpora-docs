@@ -4,7 +4,7 @@
 // Domain `platform`: Platform entities backing the corpora apps (Postgres tables).
 
 import type { CorpusTocSection } from "./document"
-import type { BookType, CategoryType, CorpusSource, CorpusType, DocumentStatus, LanguageType, ProjectStatus } from "./enums"
+import type { CategoryType, CorpusSource, CorpusType, DocumentStatus, DocumentType, LanguageType, ProjectStatus } from "./enums"
 
 /** One commit from the corpus' nested .git, newest first. */
 export interface CorpusCommit {
@@ -110,8 +110,8 @@ export interface Project {
   description: string | null
   /** Workflow status. */
   status: ProjectStatus
-  /** Work classification. */
-  type: BookType | null
+  /** Document type that drives conversion. */
+  type: DocumentType | null
   /** Source languages for scriptural types; empty when not applicable. */
   language: LanguageType[] | null
   /** Content category for categorized types. */
