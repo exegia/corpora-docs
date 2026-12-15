@@ -3,20 +3,6 @@
 
 import Foundation
 
-/// Classification of textual works.
-public enum BookType: String, Codable, Equatable, Sendable {
-    case bible = "bible"
-    case commentary = "commentary"
-    case lexicon = "lexicon"
-    case biography = "biography"
-    case review = "review"
-    case manuscript = "manuscript"
-    case tanakh = "tanakh"
-    case quran = "quran"
-    case apocrypha = "apocrypha"
-    case regular = "regular"
-}
-
 /// Content category for categorized book types.
 public enum CategoryType: String, Codable, Equatable, Sendable {
     case biblical = "biblical"
@@ -72,6 +58,14 @@ public enum CorpusType: String, Codable, Equatable, Sendable {
 public enum DocumentStatus: String, Codable, Equatable, Sendable {
     case uploaded = "uploaded"
     case converted = "converted"
+}
+
+/// Document type that drives conversion. Each value names a data file in contracts/document-types/v1/.
+public enum DocumentType: String, Codable, Equatable, Sendable {
+    case book = "book"
+    case scripture = "scripture"
+    case document = "document"
+    case letter = "letter"
 }
 
 /// Neutral semantic classification of source inline markup.

@@ -50,7 +50,8 @@ Use existing `packages/tei-to-tf`, `packages/epub-to-tf` (Rust
 `score > 0.95` → TEI → TF). Build/test commands and unsupported boundaries are in
 `agent/text-fabric-expert/knowledge/local-conversion.md`; do not invent adapters.
 Keep static, cold/warm TF/CF loader and exact source-fidelity checks separate.
-These routes use character slots; word-slot reconciliation is not their oracle.
+TEI and PDF use word slots (TEI `w`); EPUB still uses character slots. Word-slot
+reconciliation is not their oracle.
 PDF scores are not transcription accuracy; image-check reading order and marks.
 
 Optional quality-ai is TypeScript compiled to `packages/quality-ai/dist/bridge.js`
