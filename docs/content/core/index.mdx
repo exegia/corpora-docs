@@ -123,6 +123,23 @@ The first request returns **201 Created**. Repeating it for the same job returns
 
 Use the returned draft ID to browse its manifest, sections, nodes, content and version history. Corpus-wide suggestion changes require preview and confirmation. Undo requires a separate confirmation. The chat contract reserves HTTP 501 for a well-formed authenticated request. [Curation operations](/api/endpoints#references-and-ai)
 
+## Document types
+
+A document type decides how a converted corpus is addressed and which node types it has. Core has four, and each one counts words as slots ([corpora-core #209](https://github.com/exegia/corpora-core/pull/209), [#211](https://github.com/exegia/corpora-core/pull/211), on `main` since [#214](https://github.com/exegia/corpora-core/pull/214)).
+
+| Type | Section address | Use for |
+| --- | --- | --- |
+| `book` | chapter, paragraph | A book with chapters, optionally grouped in parts |
+| `scripture` | book, chapter, verse | A verse-numbered text. Chapters and verses are milestones, because sentences and paragraphs may cross them |
+| `document` | section, paragraph | A single document structured by its headings. The default when no type is chosen |
+| `letter` | part, paragraph | A letter: opener, body, closer and postscript |
+
+The TEI converter takes the type that the TEI header declares, then the `--document-type` option, else `document`. It reads words from TEI `w` elements. For TEI without them, the `corpora-segment` tool ([#210](https://github.com/exegia/corpora-core/pull/210)) first adds words, sentences and clauses without changing the text. Bundles from this converter report the format `corpora-tei-to-tf/2`. The [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md) lists every option and node type.
+
+<Callout title="Not in the released CLI and API yet" type="warn">
+The CLI and API pin this Core commit on their `dev` branches only. Their released versions still convert with the previous types and slots until their next release.
+</Callout>
+
 ## API ownership and reference
 
 The supported HTTP contract is the [versioned OpenAPI](https://api.exegia.co/v1/openapi.json). Managed corpus edits use UUID-based `/v1/corpora` routes, and project reference exchange uses `/v1/projects`. The existing service owns unversioned routes, including `/convert`. Typed Core converters use `/v1/conversions`.
