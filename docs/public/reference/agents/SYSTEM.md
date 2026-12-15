@@ -50,8 +50,9 @@ source provenance, and distinguish schema validation from supported-subset parsi
 ## Conversion and model-change discipline
 
 Keep static validation, cold/warm real TF/CF loader checks and exact source-fidelity
-checks independent. These converters use character slots; word-slot reconciliation
-and word-count patches are not valid fidelity oracles. PDF score > 0.95 is a strict
+checks independent. The TEI and PDF converters use word slots (TEI `w`) with
+document-type node types; the EPUB converter still uses character slots. Word-slot
+reconciliation and word-count patches are not valid fidelity oracles for them. PDF score > 0.95 is a strict
 gate, not measured transcription accuracy; verify reading order and marks from images.
 Retain original bytes, selected/excluded readings, source hashes, offsets and ledgers.
 Unsupported constructs fail closed rather than receiving invented text or semantics.
