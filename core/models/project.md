@@ -8,7 +8,7 @@
 | `name` | `String` | Project name. |
 | `description` | `String?` | Project description. |
 | `status` | `ProjectStatus` | Workflow status. |
-| `type` | `BookType?` | Work classification. |
+| `type` | `DocumentType?` | Document type that drives conversion. |
 | `language` | `LanguageType[]?` | Source languages for scriptural types; empty when not applicable. |
 | `category` | `CategoryType?` | Content category for categorized types. |
 | `creator_id` | `Uuid` | Creating user; never null (FR-015). References [User](/core/models/user).`id`. |
@@ -16,7 +16,7 @@
 | `created_at` | `Timestamp` | Creation time. |
 | `updated_at` | `Timestamp` | Last update time. |
 
-**Depends on** [BookType](/core/models/book-type), [CategoryType](/core/models/category-type), [LanguageType](/core/models/language-type), [Organization](/core/models/organization), [ProjectStatus](/core/models/project-status), [Timestamp](/core/models/timestamp), [User](/core/models/user), [Uuid](/core/models/uuid)
+**Depends on** [CategoryType](/core/models/category-type), [DocumentType](/core/models/document-type), [LanguageType](/core/models/language-type), [Organization](/core/models/organization), [ProjectStatus](/core/models/project-status), [Timestamp](/core/models/timestamp), [User](/core/models/user), [Uuid](/core/models/uuid)
 
 **Used by** [CorpusDocument](/core/models/corpus-document), [ProjectCorpusLink](/core/models/project-corpus-link), [ProjectLicense](/core/models/project-license)
 
@@ -38,8 +38,8 @@ export interface Project {
   description: string | null
   /** Workflow status. */
   status: ProjectStatus
-  /** Work classification. */
-  type: BookType | null
+  /** Document type that drives conversion. */
+  type: DocumentType | null
   /** Source languages for scriptural types; empty when not applicable. */
   language: LanguageType[] | null
   /** Content category for categorized types. */
@@ -72,9 +72,9 @@ pub struct Project {
     pub description: Option<String>,
     /// Workflow status.
     pub status: ProjectStatus,
-    /// Work classification.
+    /// Document type that drives conversion.
     #[serde(rename = "type")]
-    pub r#type: Option<BookType>,
+    pub r#type: Option<DocumentType>,
     /// Source languages for scriptural types; empty when not applicable.
     pub language: Option<Vec<LanguageType>>,
     /// Content category for categorized types.
@@ -101,7 +101,7 @@ Project = TypedDict("Project", {
     "name": "str",
     "description": "str | None",
     "status": "ProjectStatus",
-    "type": "BookType | None",
+    "type": "DocumentType | None",
     "language": "list[LanguageType] | None",
     "category": "CategoryType | None",
     "creator_id": "str",
@@ -127,8 +127,8 @@ public struct Project: Codable, Equatable, Sendable {
     public var description: String?
     /// Workflow status.
     public var status: ProjectStatus
-    /// Work classification.
-    public var type: BookType?
+    /// Document type that drives conversion.
+    public var type: DocumentType?
     /// Source languages for scriptural types; empty when not applicable.
     public var language: [LanguageType]?
     /// Content category for categorized types.
@@ -156,7 +156,7 @@ public struct Project: Codable, Equatable, Sendable {
         case updatedAt = "updated_at"
     }
 
-    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: BookType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
+    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: DocumentType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.name = name
         self.description = description
@@ -184,7 +184,7 @@ data class Project(
     val `name`: String,
     val `description`: String?,
     val `status`: ProjectStatus,
-    val `type`: BookType?,
+    val `type`: DocumentType?,
     val `language`: List<LanguageType>?,
     val `category`: CategoryType?,
     val `creator_id`: String,
@@ -211,7 +211,7 @@ public record Project
     [JsonPropertyName("status")]
     public required ProjectStatus @status { get; init; }
     [JsonPropertyName("type")]
-    public required BookType? @type { get; init; }
+    public required DocumentType? @type { get; init; }
     [JsonPropertyName("language")]
     public required List<LanguageType>? @language { get; init; }
     [JsonPropertyName("category")]

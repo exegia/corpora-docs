@@ -3,7 +3,7 @@ Project = TypedDict("Project", {
     "name": "str",
     "description": "str | None",
     "status": "ProjectStatus",
-    "type": "BookType | None",
+    "type": "DocumentType | None",
     "language": "list[LanguageType] | None",
     "category": "CategoryType | None",
     "creator_id": "str",

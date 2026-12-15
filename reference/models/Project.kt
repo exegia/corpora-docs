@@ -4,7 +4,7 @@ data class Project(
     val `name`: String,
     val `description`: String?,
     val `status`: ProjectStatus,
-    val `type`: BookType?,
+    val `type`: DocumentType?,
     val `language`: List<LanguageType>?,
     val `category`: CategoryType?,
     val `creator_id`: String,

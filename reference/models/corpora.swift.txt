@@ -39,20 +39,6 @@ public struct Block: Codable, Equatable, Sendable {
     }
 }
 
-/// Classification of textual works.
-public enum BookType: String, Codable, Equatable, Sendable {
-    case bible = "bible"
-    case commentary = "commentary"
-    case lexicon = "lexicon"
-    case biography = "biography"
-    case review = "review"
-    case manuscript = "manuscript"
-    case tanakh = "tanakh"
-    case quran = "quran"
-    case apocrypha = "apocrypha"
-    case regular = "regular"
-}
-
 /// One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys.
 public struct CanonicalGraph: Codable, Equatable, Sendable {
     /// Context Fabric schema version; currently 1.0.0.
@@ -352,6 +338,60 @@ public struct CorpusIndex: Codable, Equatable, Sendable {
     }
 }
 
+/// The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file.
+public struct CorpusManifest: Codable, Equatable, Sendable {
+    /// Always "corpus".
+    public var format: String
+    /// Display name.
+    public var name: String
+    /// Document type the dataset was built with.
+    public var documentType: DocumentType
+    /// Version of that document type.
+    public var documentTypeVersion: String
+    /// Slot node type of the dataset.
+    public var slotType: String
+    /// Main language as a BCP 47 tag.
+    public var language: String?
+    /// Licence statement.
+    public var licence: String?
+    /// Format of the original file.
+    public var sourceFormat: SourceFormat
+    /// SHA-256 of the original file, which is not in the archive.
+    public var sourceSha256: String
+    /// SHA-256 of the TEI the dataset was built from, which is not in the archive.
+    public var teiSha256: String
+    /// Name and version of each tool that produced the dataset.
+    public var tools: [String: String]
+
+    private enum CodingKeys: String, CodingKey {
+        case format
+        case name
+        case documentType = "document_type"
+        case documentTypeVersion = "document_type_version"
+        case slotType = "slot_type"
+        case language
+        case licence
+        case sourceFormat = "source_format"
+        case sourceSha256 = "source_sha256"
+        case teiSha256 = "tei_sha256"
+        case tools
+    }
+
+    public init(format: String, name: String, documentType: DocumentType, documentTypeVersion: String, slotType: String, language: String? = nil, licence: String? = nil, sourceFormat: SourceFormat, sourceSha256: String, teiSha256: String, tools: [String: String]) {
+        self.format = format
+        self.name = name
+        self.documentType = documentType
+        self.documentTypeVersion = documentTypeVersion
+        self.slotType = slotType
+        self.language = language
+        self.licence = licence
+        self.sourceFormat = sourceFormat
+        self.sourceSha256 = sourceSha256
+        self.teiSha256 = teiSha256
+        self.tools = tools
+    }
+}
+
 /// Text passage from a corpus.
 public struct CorpusPassage: Codable, Equatable, Sendable {
     /// Passage reference.
@@ -368,6 +408,36 @@ public struct CorpusPassage: Codable, Equatable, Sendable {
         self.text = text
         self.node = node
         self.tokens = tokens
+    }
+}
+
+/// Owner-scoped export of a corpus report operation on an immutable source archive.
+public struct CorpusReport: Codable, Equatable, Sendable {
+    /// Digest of the worker version, input archive and operation options.
+    public var cacheKey: String
+    /// SHA-256 of the input ZIP bytes.
+    public var sourceDigest: String
+    /// Report operation used to create the export.
+    public var operation: String
+    /// Base64-encoded ZIP containing the portable report files.
+    public var archiveBase64: String
+    /// TEI validation outcome when applicable.
+    public var validationPassed: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case cacheKey = "cache_key"
+        case sourceDigest = "source_digest"
+        case operation
+        case archiveBase64 = "archive_base64"
+        case validationPassed = "validation_passed"
+    }
+
+    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
+        self.cacheKey = cacheKey
+        self.sourceDigest = sourceDigest
+        self.operation = operation
+        self.archiveBase64 = archiveBase64
+        self.validationPassed = validationPassed
     }
 }
 
@@ -457,62 +527,6 @@ public struct CorpusVersionFile: Codable, Equatable, Sendable {
     }
 }
 
-/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
-public struct Doc4cfReport: Codable, Equatable, Sendable {
-    /// Digest of the worker version, input archive and operation options.
-    public var cacheKey: String
-    /// SHA-256 of the input ZIP bytes.
-    public var sourceDigest: String
-    /// Doc4CF operation used to create the export.
-    public var operation: String
-    /// Base64-encoded ZIP containing the portable report files.
-    public var archiveBase64: String
-    /// TEI validation outcome when applicable.
-    public var validationPassed: Bool?
-
-    private enum CodingKeys: String, CodingKey {
-        case cacheKey = "cache_key"
-        case sourceDigest = "source_digest"
-        case operation
-        case archiveBase64 = "archive_base64"
-        case validationPassed = "validation_passed"
-    }
-
-    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
-        self.cacheKey = cacheKey
-        self.sourceDigest = sourceDigest
-        self.operation = operation
-        self.archiveBase64 = archiveBase64
-        self.validationPassed = validationPassed
-    }
-}
-
-/// Versioned TEI feature coverage check bound to an inventory source digest.
-public struct Doc4cfVerdict: Codable, Equatable, Sendable {
-    /// Version of the Corpora verdict format.
-    public var schemaVersion: String
-    /// Whether all TEI coverage rules passed.
-    public var passed: Bool
-    /// Digest measured by the Doc4CF inventory.
-    public var sourceSha256: String
-    /// Feature name, expected coverage and observed measurements for each violation.
-    public var findings: [[String: JSONValue]]
-
-    private enum CodingKeys: String, CodingKey {
-        case schemaVersion = "schema_version"
-        case passed
-        case sourceSha256 = "source_sha256"
-        case findings
-    }
-
-    public init(schemaVersion: String, passed: Bool, sourceSha256: String, findings: [[String: JSONValue]]) {
-        self.schemaVersion = schemaVersion
-        self.passed = passed
-        self.sourceSha256 = sourceSha256
-        self.findings = findings
-    }
-}
-
 /// A single document within a corpus.
 public struct Document: Codable, Equatable, Sendable {
     /// Identity within its corpus.
@@ -541,6 +555,14 @@ public typealias DocumentId = String
 public enum DocumentStatus: String, Codable, Equatable, Sendable {
     case uploaded = "uploaded"
     case converted = "converted"
+}
+
+/// Document type that drives conversion. Each value names a data file in contracts/document-types/v1/.
+public enum DocumentType: String, Codable, Equatable, Sendable {
+    case book = "book"
+    case scripture = "scripture"
+    case document = "document"
+    case letter = "letter"
 }
 
 public typealias EpochMillis = Int64
@@ -1004,8 +1026,8 @@ public struct Project: Codable, Equatable, Sendable {
     public var description: String?
     /// Workflow status.
     public var status: ProjectStatus
-    /// Work classification.
-    public var type: BookType?
+    /// Document type that drives conversion.
+    public var type: DocumentType?
     /// Source languages for scriptural types; empty when not applicable.
     public var language: [LanguageType]?
     /// Content category for categorized types.
@@ -1033,7 +1055,7 @@ public struct Project: Codable, Equatable, Sendable {
         case updatedAt = "updated_at"
     }
 
-    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: BookType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
+    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: DocumentType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.name = name
         self.description = description
@@ -1248,6 +1270,32 @@ public enum SourceFormat: String, Codable, Equatable, Sendable {
     case plain = "plain"
     case tfZip = "tf_zip"
     case teiZip = "tei_zip"
+}
+
+/// Versioned TEI feature coverage check bound to an inventory source digest.
+public struct TeiCoverageVerdict: Codable, Equatable, Sendable {
+    /// Version of the Corpora verdict format.
+    public var schemaVersion: String
+    /// Whether all TEI coverage rules passed.
+    public var passed: Bool
+    /// Digest measured by the feature inventory.
+    public var sourceSha256: String
+    /// Feature name, expected coverage and observed measurements for each violation.
+    public var findings: [[String: JSONValue]]
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version"
+        case passed
+        case sourceSha256 = "source_sha256"
+        case findings
+    }
+
+    public init(schemaVersion: String, passed: Bool, sourceSha256: String, findings: [[String: JSONValue]]) {
+        self.schemaVersion = schemaVersion
+        self.passed = passed
+        self.sourceSha256 = sourceSha256
+        self.findings = findings
+    }
 }
 
 /// Unicode scalar range within a block's text.

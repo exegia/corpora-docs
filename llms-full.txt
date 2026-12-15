@@ -479,10 +479,12 @@ For a site or Markdown export, pass `context_key` to reuse your stored analysis,
 `feature_families.json` and `feature_relationships.json` at its root.
 The report checks the imported context against the corpus inventory before rendering.
 
+From [v1.1.2](https://github.com/exegia/corpora-api/releases/tag/v1.1.2) these paths replace `/v1/doc4cf/reports` and `/v1/doc4cf/mcp/`, which are removed. Only the paths and names changed; requests and responses are the same.
+
 | Operation | Endpoint | Access |
 | --- | --- | --- |
-| [Generate a report](/api/create_doc4cf_report_v1_doc4cf_reports_post) | `POST /v1/doc4cf/reports` | User |
-| [Retrieve a report](/api/read_doc4cf_report_v1_doc4cf_reports__cache_key__get) | `GET /v1/doc4cf/reports/{cache_key}` | User |
+| [Generate a report](/api/create_corpus_report_v1_corpus_reports_post) | `POST /v1/corpus-reports` | User |
+| [Retrieve a report](/api/read_corpus_report_v1_corpus_reports__cache_key__get) | `GET /v1/corpus-reports/{cache_key}` | User |
 
 | Operation | Path | Access |
 | --- | --- | --- |
@@ -494,6 +496,8 @@ The report checks the imported context against the corpus inventory before rende
 | [POST Convert PDF to TEI and Text-Fabric](/api/convert_pdf_v1_conversions_pdf_to_tf_post) | `/v1/conversions/pdf-to-tf` | Service |
 | [POST Convert TEI to Text-Fabric](/api/convert_tei_v1_conversions_tei_to_tf_post) | `/v1/conversions/tei-to-tf` | Service |
 | [POST Detect or select language](/api/detect_language_v1_language_detect_post) | `/v1/language/detect` | Service |
+
+From v1.1.2 the TEI and PDF conversions return bundles with word slots and the node types of their [document type](/core#document-types), in the format `corpora-tei-to-tf/2`. The endpoints take only the file: declare the type in the TEI header (see the [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md)), otherwise the bundle uses `document`. The service runs the segmenter itself.
 
 </Accordion>
 </Accordions>
@@ -5808,7 +5812,7 @@ corpora convert scan.pdf -o scan-tf -- --languages eng+heb
 | `-f`, `--format` | `epub`, `tei` or `pdf`. Guessed from the extension |
 | `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
 | `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
-| `--max-slots` | EPUB and TEI: character limit. EPUB defaults to `8000000`; there is no upper ceiling |
+| `--max-slots` | EPUB: character limit, default `8000000`, with no upper ceiling. TEI: word limit, default the converter's `1000000` |
 | `--job-id UUID` | EPUB only: [save progress and the bundle](/cli#save-an-epub-job) to your account. Reuse the ID to retry |
 | `--save-job` | EPUB only: create that job ID for you and print it |
 | `--api-url` | API origin for the saved job |
@@ -5834,7 +5838,7 @@ Raise the limit and run it again, for example `--max-slots 20000000`. Covers and
 
 ![Recorded terminal output for a valid corpus, with passing Text-Fabric and Context-Fabric loader checks.](/images/cli/corpora-validate.svg)
 
-`CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
+`CORPUS` is a bundle folder from `convert`, or a raw Text-Fabric `.zip` or a `.corpus` archive. `--json` prints the verdict as one JSON object, errors included.
 
 For a converted TEI bundle, `--tei-report DIR` writes an offline feature coverage report to a new folder and prints that folder instead of running the loader checks. A failed coverage check exits 1. Run `corpora validate` again without the option when you need both.
 
@@ -5952,7 +5956,7 @@ graph
 </Accordion>
 </Accordions>
 
-Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [corpus reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/corpus-reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
 
 
 # Global options (https://docs.exegia.co/cli/globals)
@@ -6017,11 +6021,20 @@ Install the helper for your source format and place it on `PATH`, or set its exe
 | For | Tools | Variables |
 | --- | --- | --- |
 | EPUB | `corpora-epub-check`, `epub-to-tf` | `CORPORA_EPUB_CHECK_BIN`, `CORPORA_EPUB_TO_TF_BIN` |
-| TEI | `tei-to-tf` | `CORPORA_TEI_TO_TF_BIN` |
-| PDF | `pdf-to-tf`, `corpora-pdf-extract` | `CORPORA_PDF_TO_TF_BIN`, `CORPORA_PDF_EXTRACT_BIN` |
+| TEI | `tei-to-tf`, and `corpora-segment` for TEI without `w` elements | `CORPORA_TEI_TO_TF_BIN`, `CORPORA_SEGMENT_BIN` |
+| PDF | `pdf-to-tf`, `corpora-pdf-extract`, `corpora-segment` | `CORPORA_PDF_TO_TF_BIN`, `CORPORA_PDF_EXTRACT_BIN`, `CORPORA_SEGMENT_BIN` |
 | `validate`, `show` | `corpora-validate` | `CORPORA_VALIDATE_BIN`, `CORPORA_CORE_PYTHON` |
 | `explore`, `graph` | `corpora-report-worker` | `CORPORA_REPORT_WORKER_BIN` |
 | `tui` | [Cargo](https://doc.rust-lang.org/cargo/), for the first launch | `CORPORA_RATATUI_BIN` to use a built binary |
+
+From v4.2.0, TEI and PDF conversions produce word slots and need the Core segmenter. Build it from the directory that holds your Core checkout and point the CLI at it:
+
+```bash
+cargo build --release --manifest-path corpora-core/Cargo.toml -p corpora-core --features segment --bin corpora-segment
+export CORPORA_SEGMENT_BIN="$PWD/corpora-core/target/release/corpora-segment"
+```
+
+PDF conversion stops with exit code 2 and names the tool when it is missing. TEI that already has `w` elements converts without it. A `--segmenter PATH` you pass after `--` takes precedence.
 
 Follow the Core setup for [EPUB](https://github.com/exegia/corpora-core/tree/dev/packages/epub-to-tf), [TEI](https://github.com/exegia/corpora-core/tree/dev/packages/tei-to-tf), or [PDF](https://github.com/exegia/corpora-core/tree/dev/packages/pdf-to-tf).
 
@@ -6679,6 +6692,61 @@ The first request returns **201 Created**. Repeating it for the same job returns
 
 Use the returned draft ID to browse its manifest, sections, nodes, content and version history. Corpus-wide suggestion changes require preview and confirmation. Undo requires a separate confirmation. The chat contract reserves HTTP 501 for a well-formed authenticated request. [Curation operations](/api/endpoints#references-and-ai)
 
+## Document types [#document-types]
+
+A document type decides how a converted corpus is addressed and which node types it has. Core has four, and each one counts words as slots ([corpora-core #209](https://github.com/exegia/corpora-core/pull/209), [#211](https://github.com/exegia/corpora-core/pull/211), on `main` since [#214](https://github.com/exegia/corpora-core/pull/214)).
+
+| Type | Section address | Use for |
+| --- | --- | --- |
+| `book` | chapter, paragraph | A book with chapters, optionally grouped in parts |
+| `scripture` | book, chapter, verse | A verse-numbered text. Chapters and verses are milestones, because sentences and paragraphs may cross them |
+| `document` | section, paragraph | A single document structured by its headings. The default when no type is chosen |
+| `letter` | part, paragraph | A letter: opener, body, closer and postscript |
+
+The TEI converter takes the type that the TEI header declares, then the `--document-type` option, else `document`. It reads words from TEI `w` elements. For TEI without them, the `corpora-segment` tool ([#210](https://github.com/exegia/corpora-core/pull/210)) first adds words, sentences and clauses without changing the text. Bundles from this converter report the format `corpora-tei-to-tf/2`. The [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md) lists every option and node type. The type model and the reasons for it are in [decision 0001](https://github.com/exegia/corpora-core/blob/main/decisions/0001-type-driven-structure.md).
+
+Released in [Corpora CLI v4.2.0](https://github.com/exegia/corpora-cli/releases/tag/v4.2.0) and [Corpora API v1.1.2](https://github.com/exegia/corpora-api/releases/tag/v1.1.2). Projects in the database and the web app use the same four types ([corpora-data #28](https://github.com/exegia/corpora-data/pull/28), [corpora-web #143](https://github.com/exegia/corpora-web/pull/143)).
+
+### What changed [#what-changed]
+
+- **Slots are words.** Converted TEI and PDF bundles count one slot per word instead of one per character. Punctuation and spaces are kept on the word in the `before` and `after` features, so the full text is still reproduced exactly.
+- **Node types come from the document type.** Instead of the generic `document`, `region` and `block`, a bundle has the node types its type names, such as `chapter`, `verse`, `section`, `heading`, `paragraph`, `sentence`, `clause` and `word`.
+- **One segmenter for TEI and PDF.** `corpora-segment` adds `w`, `s` and `cl` elements. The TEI converter no longer splits words itself, and the PDF converter runs the segmenter on the TEI it builds.
+- **Projects use the same four types.** The old classification values (`bible`, `tanakh`, `quran`, `commentary`, `lexicon` and others) are gone from the database and the web app. Scriptural projects were moved to `scripture` and the rest left unclassified.
+
+### Why [#why]
+
+Before this change every converter decided on its own what a section was, every route used character slots, and none produced words, sentences or clauses. A corpus could not be searched by word or sentence, and texts of the same kind came out with different structures depending on their source format.
+
+Word slots are also much lighter. Measured on a 567,000-word text:
+
+| | Character slots | Word slots |
+| --- | --- | --- |
+| Nodes | 4.51 M | 0.75 M |
+| `.tf` files | 19.5 MB | 7.6 MB |
+| Text-Fabric first load | 35.7 s | 7.4 s |
+| Context-Fabric first load | 38.8 s | 4.5 s |
+
+The old project classification mixed genre and tradition and had no effect on conversion. A document type now decides the structure the converter builds.
+
+### Use it [#use-it]
+
+Pick the type when you convert. The CLI passes options after `--` to the converter:
+
+```bash
+corpora convert psalms.xml -- --document-type scripture
+corpora convert letter.xml -- --document-type letter
+```
+
+Then query by word, sentence or verse. Reference units and logical units are separate hierarchies over the same words, so a sentence that crosses a verse boundary is one sentence. Go from one hierarchy to the other with intersection (`L.i`, or `&&` in a query), not containment:
+
+```python
+for sentence in F.otype.s("sentence"):
+    verses = L.i(sentence, otype="verse")  # every verse this sentence touches
+```
+
+TEI and PDF conversions in the CLI need `corpora-segment`; see [CLI setup](/cli#set-up-the-reader). The API conversion endpoints already include it. Corpora converted before this release have character slots: convert them again from source to get the new structure.
+
 ## API ownership and reference [#api-ownership-and-reference]
 
 The supported HTTP contract is the [versioned OpenAPI](https://api.exegia.co/v1/openapi.json). Managed corpus edits use UUID-based `/v1/corpora` routes, and project reference exchange uses `/v1/projects`. The existing service owns unversioned routes, including `/convert`. Typed Core converters use `/v1/conversions`.
@@ -6955,145 +7023,6 @@ public record Block : Node
     public required string @text { get; init; }
     [JsonPropertyName("metadata")]
     public required Metadata @metadata { get; init; }
-}
-```
-
-</Tab>
-</Tabs>
-
-
-# BookType (https://docs.exegia.co/core/models/book-type)
-
-## Values [#values]
-
-`bible` · `commentary` · `lexicon` · `biography` · `review` · `manuscript` · `tanakh` · `quran` · `apocrypha` · `regular`
-
-**Used by** [Project](/core/models/project)
-
-## Language reference [#language-reference]
-
-<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
-<Tab value="TypeScript">
-
-Generated Core binding. <a download="BookType.ts" href="/reference/models/BookType.ts">Download BookType.ts</a>
-
-```typescript
-/** Classification of textual works. */
-export type BookType = "bible" | "commentary" | "lexicon" | "biography" | "review" | "manuscript" | "tanakh" | "quran" | "apocrypha" | "regular"
-```
-
-</Tab>
-<Tab value="Rust">
-
-Generated Core binding. <a download="BookType.rs" href="/reference/models/BookType.rs">Download BookType.rs</a>
-
-```rust
-/// Classification of textual works.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub enum BookType {
-    /// `bible`
-    #[serde(rename = "bible")]
-    Bible,
-    /// `commentary`
-    #[serde(rename = "commentary")]
-    Commentary,
-    /// `lexicon`
-    #[serde(rename = "lexicon")]
-    Lexicon,
-    /// `biography`
-    #[serde(rename = "biography")]
-    Biography,
-    /// `review`
-    #[serde(rename = "review")]
-    Review,
-    /// `manuscript`
-    #[serde(rename = "manuscript")]
-    Manuscript,
-    /// `tanakh`
-    #[serde(rename = "tanakh")]
-    Tanakh,
-    /// `quran`
-    #[serde(rename = "quran")]
-    Quran,
-    /// `apocrypha`
-    #[serde(rename = "apocrypha")]
-    Apocrypha,
-    /// `regular`
-    #[serde(rename = "regular")]
-    Regular,
-}
-```
-
-</Tab>
-<Tab value="Python">
-
-Wire-shape example. <a download="BookType.py" href="/reference/models/BookType.py">Download BookType.py</a>
-
-```python
-type BookType = Literal["bible", "commentary", "lexicon", "biography", "review", "manuscript", "tanakh", "quran", "apocrypha", "regular"]
-```
-
-</Tab>
-<Tab value="Swift">
-
-Generated Core binding. <a download="BookType.swift" href="/reference/models/BookType.swift">Download BookType.swift</a>
-
-```swift
-/// Classification of textual works.
-public enum BookType: String, Codable, Equatable, Sendable {
-    case bible = "bible"
-    case commentary = "commentary"
-    case lexicon = "lexicon"
-    case biography = "biography"
-    case review = "review"
-    case manuscript = "manuscript"
-    case tanakh = "tanakh"
-    case quran = "quran"
-    case apocrypha = "apocrypha"
-    case regular = "regular"
-}
-```
-
-</Tab>
-<Tab value="Kotlin">
-
-Wire-shape example. <a download="BookType.kt" href="/reference/models/BookType.kt">Download BookType.kt</a>
-
-```kotlin
-@Serializable
-enum class BookType {
-    @SerialName("bible") Bible,
-    @SerialName("commentary") Commentary,
-    @SerialName("lexicon") Lexicon,
-    @SerialName("biography") Biography,
-    @SerialName("review") Review,
-    @SerialName("manuscript") Manuscript,
-    @SerialName("tanakh") Tanakh,
-    @SerialName("quran") Quran,
-    @SerialName("apocrypha") Apocrypha,
-    @SerialName("regular") Regular
-}
-```
-
-</Tab>
-<Tab value="C#">
-
-Wire-shape example. <a download="BookType.cs" href="/reference/models/BookType.cs">Download BookType.cs</a>
-
-```csharp
-[JsonConverter(typeof(JsonStringEnumConverter<BookType>))]
-public enum BookType
-{
-    [JsonStringEnumMemberName("bible")] Bible,
-    [JsonStringEnumMemberName("commentary")] Commentary,
-    [JsonStringEnumMemberName("lexicon")] Lexicon,
-    [JsonStringEnumMemberName("biography")] Biography,
-    [JsonStringEnumMemberName("review")] Review,
-    [JsonStringEnumMemberName("manuscript")] Manuscript,
-    [JsonStringEnumMemberName("tanakh")] Tanakh,
-    [JsonStringEnumMemberName("quran")] Quran,
-    [JsonStringEnumMemberName("apocrypha")] Apocrypha,
-    [JsonStringEnumMemberName("regular")] Regular
 }
 ```
 
@@ -8855,6 +8784,236 @@ public record CorpusIndex
 </Tabs>
 
 
+# CorpusManifest (https://docs.exegia.co/core/models/corpus-manifest)
+
+## Properties [#properties]
+
+| Wire key | Type | Purpose |
+| --- | --- | --- |
+| `format` | `String` | Always "corpus". |
+| `name` | `String` | Display name. |
+| `document_type` | `DocumentType` | Document type the dataset was built with. |
+| `document_type_version` | `String` | Version of that document type. |
+| `slot_type` | `String` | Slot node type of the dataset. |
+| `language` | `String?` | Main language as a BCP 47 tag. |
+| `licence` | `String?` | Licence statement. |
+| `source_format` | `SourceFormat` | Format of the original file. |
+| `source_sha256` | `String` | SHA-256 of the original file, which is not in the archive. |
+| `tei_sha256` | `String` | SHA-256 of the TEI the dataset was built from, which is not in the archive. |
+| `tools` | `Map<String, String>` | Name and version of each tool that produced the dataset. |
+
+**Depends on** [DocumentType](/core/models/document-type), [SourceFormat](/core/models/source-format)
+
+## Language reference [#language-reference]
+
+<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
+<Tab value="TypeScript">
+
+Generated Core binding. <a download="CorpusManifest.ts" href="/reference/models/CorpusManifest.ts">Download CorpusManifest.ts</a>
+
+```typescript
+/** The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file. */
+export interface CorpusManifest {
+  /** Always "corpus". */
+  format: string
+  /** Display name. */
+  name: string
+  /** Document type the dataset was built with. */
+  documentType: DocumentType
+  /** Version of that document type. */
+  documentTypeVersion: string
+  /** Slot node type of the dataset. */
+  slotType: string
+  /** Main language as a BCP 47 tag. */
+  language: string | null
+  /** Licence statement. */
+  licence: string | null
+  /** Format of the original file. */
+  sourceFormat: SourceFormat
+  /** SHA-256 of the original file, which is not in the archive. */
+  sourceSha256: string
+  /** SHA-256 of the TEI the dataset was built from, which is not in the archive. */
+  teiSha256: string
+  /** Name and version of each tool that produced the dataset. */
+  tools: Record<string, string>
+}
+```
+
+</Tab>
+<Tab value="Rust">
+
+Generated Core binding. <a download="CorpusManifest.rs" href="/reference/models/CorpusManifest.rs">Download CorpusManifest.rs</a>
+
+```rust
+/// The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CorpusManifest {
+    /// Always "corpus".
+    pub format: String,
+    /// Display name.
+    pub name: String,
+    /// Document type the dataset was built with.
+    pub document_type: DocumentType,
+    /// Version of that document type.
+    pub document_type_version: String,
+    /// Slot node type of the dataset.
+    pub slot_type: String,
+    /// Main language as a BCP 47 tag.
+    pub language: Option<String>,
+    /// Licence statement.
+    pub licence: Option<String>,
+    /// Format of the original file.
+    pub source_format: SourceFormat,
+    /// SHA-256 of the original file, which is not in the archive.
+    pub source_sha256: String,
+    /// SHA-256 of the TEI the dataset was built from, which is not in the archive.
+    pub tei_sha256: String,
+    /// Name and version of each tool that produced the dataset.
+    pub tools: std::collections::BTreeMap<String, String>,
+}
+```
+
+</Tab>
+<Tab value="Python">
+
+Wire-shape example. <a download="CorpusManifest.py" href="/reference/models/CorpusManifest.py">Download CorpusManifest.py</a>
+
+```python
+CorpusManifest = TypedDict("CorpusManifest", {
+    "format": "str",
+    "name": "str",
+    "document_type": "DocumentType",
+    "document_type_version": "str",
+    "slot_type": "str",
+    "language": "str | None",
+    "licence": "str | None",
+    "source_format": "SourceFormat",
+    "source_sha256": "str",
+    "tei_sha256": "str",
+    "tools": "dict[str, str]",
+})
+```
+
+</Tab>
+<Tab value="Swift">
+
+Generated Core binding. <a download="CorpusManifest.swift" href="/reference/models/CorpusManifest.swift">Download CorpusManifest.swift</a>
+
+```swift
+/// The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file.
+public struct CorpusManifest: Codable, Equatable, Sendable {
+    /// Always "corpus".
+    public var format: String
+    /// Display name.
+    public var name: String
+    /// Document type the dataset was built with.
+    public var documentType: DocumentType
+    /// Version of that document type.
+    public var documentTypeVersion: String
+    /// Slot node type of the dataset.
+    public var slotType: String
+    /// Main language as a BCP 47 tag.
+    public var language: String?
+    /// Licence statement.
+    public var licence: String?
+    /// Format of the original file.
+    public var sourceFormat: SourceFormat
+    /// SHA-256 of the original file, which is not in the archive.
+    public var sourceSha256: String
+    /// SHA-256 of the TEI the dataset was built from, which is not in the archive.
+    public var teiSha256: String
+    /// Name and version of each tool that produced the dataset.
+    public var tools: [String: String]
+
+    private enum CodingKeys: String, CodingKey {
+        case format
+        case name
+        case documentType = "document_type"
+        case documentTypeVersion = "document_type_version"
+        case slotType = "slot_type"
+        case language
+        case licence
+        case sourceFormat = "source_format"
+        case sourceSha256 = "source_sha256"
+        case teiSha256 = "tei_sha256"
+        case tools
+    }
+
+    public init(format: String, name: String, documentType: DocumentType, documentTypeVersion: String, slotType: String, language: String? = nil, licence: String? = nil, sourceFormat: SourceFormat, sourceSha256: String, teiSha256: String, tools: [String: String]) {
+        self.format = format
+        self.name = name
+        self.documentType = documentType
+        self.documentTypeVersion = documentTypeVersion
+        self.slotType = slotType
+        self.language = language
+        self.licence = licence
+        self.sourceFormat = sourceFormat
+        self.sourceSha256 = sourceSha256
+        self.teiSha256 = teiSha256
+        self.tools = tools
+    }
+}
+```
+
+</Tab>
+<Tab value="Kotlin">
+
+Wire-shape example. <a download="CorpusManifest.kt" href="/reference/models/CorpusManifest.kt">Download CorpusManifest.kt</a>
+
+```kotlin
+@Serializable
+data class CorpusManifest(
+    val `format`: String,
+    val `name`: String,
+    val `document_type`: DocumentType,
+    val `document_type_version`: String,
+    val `slot_type`: String,
+    val `language`: String?,
+    val `licence`: String?,
+    val `source_format`: SourceFormat,
+    val `source_sha256`: String,
+    val `tei_sha256`: String,
+    val `tools`: Map<String, String>,
+)
+```
+
+</Tab>
+<Tab value="C#">
+
+Wire-shape example. <a download="CorpusManifest.cs" href="/reference/models/CorpusManifest.cs">Download CorpusManifest.cs</a>
+
+```csharp
+public record CorpusManifest
+{
+    [JsonPropertyName("format")]
+    public required string @format { get; init; }
+    [JsonPropertyName("name")]
+    public required string @name { get; init; }
+    [JsonPropertyName("document_type")]
+    public required DocumentType @document_type { get; init; }
+    [JsonPropertyName("document_type_version")]
+    public required string @document_type_version { get; init; }
+    [JsonPropertyName("slot_type")]
+    public required string @slot_type { get; init; }
+    [JsonPropertyName("language")]
+    public required string? @language { get; init; }
+    [JsonPropertyName("licence")]
+    public required string? @licence { get; init; }
+    [JsonPropertyName("source_format")]
+    public required SourceFormat @source_format { get; init; }
+    [JsonPropertyName("source_sha256")]
+    public required string @source_sha256 { get; init; }
+    [JsonPropertyName("tei_sha256")]
+    public required string @tei_sha256 { get; init; }
+    [JsonPropertyName("tools")]
+    public required Dictionary<string, string> @tools { get; init; }
+}
+```
+
+</Tab>
+</Tabs>
+
+
 # CorpusPassage (https://docs.exegia.co/core/models/corpus-passage)
 
 ## Properties [#properties]
@@ -8981,6 +9140,157 @@ public record CorpusPassage
     public required long? @node { get; init; }
     [JsonPropertyName("tokens")]
     public required List<PassageToken>? @tokens { get; init; }
+}
+```
+
+</Tab>
+</Tabs>
+
+
+# CorpusReport (https://docs.exegia.co/core/models/corpus-report)
+
+## Properties [#properties]
+
+| Wire key | Type | Purpose |
+| --- | --- | --- |
+| `cache_key` | `String` | Digest of the worker version, input archive and operation options. |
+| `source_digest` | `String` | SHA-256 of the input ZIP bytes. |
+| `operation` | `String` | Report operation used to create the export. |
+| `archive_base64` | `String` | Base64-encoded ZIP containing the portable report files. |
+| `validation_passed` | `bool?` | TEI validation outcome when applicable. |
+
+## Language reference [#language-reference]
+
+<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
+<Tab value="TypeScript">
+
+Generated Core binding. <a download="CorpusReport.ts" href="/reference/models/CorpusReport.ts">Download CorpusReport.ts</a>
+
+```typescript
+/** Owner-scoped export of a corpus report operation on an immutable source archive. */
+export interface CorpusReport {
+  /** Digest of the worker version, input archive and operation options. */
+  cacheKey: string
+  /** SHA-256 of the input ZIP bytes. */
+  sourceDigest: string
+  /** Report operation used to create the export. */
+  operation: string
+  /** Base64-encoded ZIP containing the portable report files. */
+  archiveBase64: string
+  /** TEI validation outcome when applicable. */
+  validationPassed: boolean | null
+}
+```
+
+</Tab>
+<Tab value="Rust">
+
+Generated Core binding. <a download="CorpusReport.rs" href="/reference/models/CorpusReport.rs">Download CorpusReport.rs</a>
+
+```rust
+/// Owner-scoped export of a corpus report operation on an immutable source archive.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct CorpusReport {
+    /// Digest of the worker version, input archive and operation options.
+    pub cache_key: String,
+    /// SHA-256 of the input ZIP bytes.
+    pub source_digest: String,
+    /// Report operation used to create the export.
+    pub operation: String,
+    /// Base64-encoded ZIP containing the portable report files.
+    pub archive_base64: String,
+    /// TEI validation outcome when applicable.
+    pub validation_passed: Option<bool>,
+}
+```
+
+</Tab>
+<Tab value="Python">
+
+Generated Core binding. <a download="CorpusReport.py" href="/reference/models/CorpusReport.py">Download CorpusReport.py</a>
+
+```python
+class CorpusReport(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    cache_key: str
+    source_digest: str
+    operation: str
+    archive_base64: str
+    validation_passed: bool | None
+```
+
+</Tab>
+<Tab value="Swift">
+
+Generated Core binding. <a download="CorpusReport.swift" href="/reference/models/CorpusReport.swift">Download CorpusReport.swift</a>
+
+```swift
+/// Owner-scoped export of a corpus report operation on an immutable source archive.
+public struct CorpusReport: Codable, Equatable, Sendable {
+    /// Digest of the worker version, input archive and operation options.
+    public var cacheKey: String
+    /// SHA-256 of the input ZIP bytes.
+    public var sourceDigest: String
+    /// Report operation used to create the export.
+    public var operation: String
+    /// Base64-encoded ZIP containing the portable report files.
+    public var archiveBase64: String
+    /// TEI validation outcome when applicable.
+    public var validationPassed: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case cacheKey = "cache_key"
+        case sourceDigest = "source_digest"
+        case operation
+        case archiveBase64 = "archive_base64"
+        case validationPassed = "validation_passed"
+    }
+
+    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
+        self.cacheKey = cacheKey
+        self.sourceDigest = sourceDigest
+        self.operation = operation
+        self.archiveBase64 = archiveBase64
+        self.validationPassed = validationPassed
+    }
+}
+```
+
+</Tab>
+<Tab value="Kotlin">
+
+Wire-shape example. <a download="CorpusReport.kt" href="/reference/models/CorpusReport.kt">Download CorpusReport.kt</a>
+
+```kotlin
+@Serializable
+data class CorpusReport(
+    val `cache_key`: String,
+    val `source_digest`: String,
+    val `operation`: String,
+    val `archive_base64`: String,
+    val `validation_passed`: Boolean?,
+)
+```
+
+</Tab>
+<Tab value="C#">
+
+Wire-shape example. <a download="CorpusReport.cs" href="/reference/models/CorpusReport.cs">Download CorpusReport.cs</a>
+
+```csharp
+public record CorpusReport
+{
+    [JsonPropertyName("cache_key")]
+    public required string @cache_key { get; init; }
+    [JsonPropertyName("source_digest")]
+    public required string @source_digest { get; init; }
+    [JsonPropertyName("operation")]
+    public required string @operation { get; init; }
+    [JsonPropertyName("archive_base64")]
+    public required string @archive_base64 { get; init; }
+    [JsonPropertyName("validation_passed")]
+    public required bool? @validation_passed { get; init; }
 }
 ```
 
@@ -9743,297 +10053,6 @@ public record Corpus
 </Tabs>
 
 
-# Doc4cfReport (https://docs.exegia.co/core/models/doc4cf-report)
-
-## Properties [#properties]
-
-| Wire key | Type | Purpose |
-| --- | --- | --- |
-| `cache_key` | `String` | Digest of the worker version, input archive and operation options. |
-| `source_digest` | `String` | SHA-256 of the input ZIP bytes. |
-| `operation` | `String` | Doc4CF operation used to create the export. |
-| `archive_base64` | `String` | Base64-encoded ZIP containing the portable report files. |
-| `validation_passed` | `bool?` | TEI validation outcome when applicable. |
-
-## Language reference [#language-reference]
-
-<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
-<Tab value="TypeScript">
-
-Generated Core binding. <a download="Doc4cfReport.ts" href="/reference/models/Doc4cfReport.ts">Download Doc4cfReport.ts</a>
-
-```typescript
-/** Owner-scoped export of a Doc4CF operation on an immutable source archive. */
-export interface Doc4cfReport {
-  /** Digest of the worker version, input archive and operation options. */
-  cacheKey: string
-  /** SHA-256 of the input ZIP bytes. */
-  sourceDigest: string
-  /** Doc4CF operation used to create the export. */
-  operation: string
-  /** Base64-encoded ZIP containing the portable report files. */
-  archiveBase64: string
-  /** TEI validation outcome when applicable. */
-  validationPassed: boolean | null
-}
-```
-
-</Tab>
-<Tab value="Rust">
-
-Generated Core binding. <a download="Doc4cfReport.rs" href="/reference/models/Doc4cfReport.rs">Download Doc4cfReport.rs</a>
-
-```rust
-/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Doc4cfReport {
-    /// Digest of the worker version, input archive and operation options.
-    pub cache_key: String,
-    /// SHA-256 of the input ZIP bytes.
-    pub source_digest: String,
-    /// Doc4CF operation used to create the export.
-    pub operation: String,
-    /// Base64-encoded ZIP containing the portable report files.
-    pub archive_base64: String,
-    /// TEI validation outcome when applicable.
-    pub validation_passed: Option<bool>,
-}
-```
-
-</Tab>
-<Tab value="Python">
-
-Generated Core binding. <a download="Doc4cfReport.py" href="/reference/models/Doc4cfReport.py">Download Doc4cfReport.py</a>
-
-```python
-class Doc4cfReport(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    cache_key: str
-    source_digest: str
-    operation: str
-    archive_base64: str
-    validation_passed: bool | None
-```
-
-</Tab>
-<Tab value="Swift">
-
-Generated Core binding. <a download="Doc4cfReport.swift" href="/reference/models/Doc4cfReport.swift">Download Doc4cfReport.swift</a>
-
-```swift
-/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
-public struct Doc4cfReport: Codable, Equatable, Sendable {
-    /// Digest of the worker version, input archive and operation options.
-    public var cacheKey: String
-    /// SHA-256 of the input ZIP bytes.
-    public var sourceDigest: String
-    /// Doc4CF operation used to create the export.
-    public var operation: String
-    /// Base64-encoded ZIP containing the portable report files.
-    public var archiveBase64: String
-    /// TEI validation outcome when applicable.
-    public var validationPassed: Bool?
-
-    private enum CodingKeys: String, CodingKey {
-        case cacheKey = "cache_key"
-        case sourceDigest = "source_digest"
-        case operation
-        case archiveBase64 = "archive_base64"
-        case validationPassed = "validation_passed"
-    }
-
-    public init(cacheKey: String, sourceDigest: String, operation: String, archiveBase64: String, validationPassed: Bool? = nil) {
-        self.cacheKey = cacheKey
-        self.sourceDigest = sourceDigest
-        self.operation = operation
-        self.archiveBase64 = archiveBase64
-        self.validationPassed = validationPassed
-    }
-}
-```
-
-</Tab>
-<Tab value="Kotlin">
-
-Wire-shape example. <a download="Doc4cfReport.kt" href="/reference/models/Doc4cfReport.kt">Download Doc4cfReport.kt</a>
-
-```kotlin
-@Serializable
-data class Doc4cfReport(
-    val `cache_key`: String,
-    val `source_digest`: String,
-    val `operation`: String,
-    val `archive_base64`: String,
-    val `validation_passed`: Boolean?,
-)
-```
-
-</Tab>
-<Tab value="C#">
-
-Wire-shape example. <a download="Doc4cfReport.cs" href="/reference/models/Doc4cfReport.cs">Download Doc4cfReport.cs</a>
-
-```csharp
-public record Doc4cfReport
-{
-    [JsonPropertyName("cache_key")]
-    public required string @cache_key { get; init; }
-    [JsonPropertyName("source_digest")]
-    public required string @source_digest { get; init; }
-    [JsonPropertyName("operation")]
-    public required string @operation { get; init; }
-    [JsonPropertyName("archive_base64")]
-    public required string @archive_base64 { get; init; }
-    [JsonPropertyName("validation_passed")]
-    public required bool? @validation_passed { get; init; }
-}
-```
-
-</Tab>
-</Tabs>
-
-
-# Doc4cfVerdict (https://docs.exegia.co/core/models/doc4cf-verdict)
-
-## Properties [#properties]
-
-| Wire key | Type | Purpose |
-| --- | --- | --- |
-| `schema_version` | `String` | Version of the Corpora verdict format. |
-| `passed` | `bool` | Whether all TEI coverage rules passed. |
-| `source_sha256` | `String` | Digest measured by the Doc4CF inventory. |
-| `findings` | `Map<String, Json>[]` | Feature name, expected coverage and observed measurements for each violation. |
-
-**Depends on** [Json](/core/models/json)
-
-## Language reference [#language-reference]
-
-<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
-<Tab value="TypeScript">
-
-Generated Core binding. <a download="Doc4cfVerdict.ts" href="/reference/models/Doc4cfVerdict.ts">Download Doc4cfVerdict.ts</a>
-
-```typescript
-/** Versioned TEI feature coverage check bound to an inventory source digest. */
-export interface Doc4cfVerdict {
-  /** Version of the Corpora verdict format. */
-  schemaVersion: string
-  /** Whether all TEI coverage rules passed. */
-  passed: boolean
-  /** Digest measured by the Doc4CF inventory. */
-  sourceSha256: string
-  /** Feature name, expected coverage and observed measurements for each violation. */
-  findings: Record<string, unknown>[]
-}
-```
-
-</Tab>
-<Tab value="Rust">
-
-Generated Core binding. <a download="Doc4cfVerdict.rs" href="/reference/models/Doc4cfVerdict.rs">Download Doc4cfVerdict.rs</a>
-
-```rust
-/// Versioned TEI feature coverage check bound to an inventory source digest.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Doc4cfVerdict {
-    /// Version of the Corpora verdict format.
-    pub schema_version: String,
-    /// Whether all TEI coverage rules passed.
-    pub passed: bool,
-    /// Digest measured by the Doc4CF inventory.
-    pub source_sha256: String,
-    /// Feature name, expected coverage and observed measurements for each violation.
-    pub findings: Vec<std::collections::BTreeMap<String, serde_json::Value>>,
-}
-```
-
-</Tab>
-<Tab value="Python">
-
-Generated Core binding. <a download="Doc4cfVerdict.py" href="/reference/models/Doc4cfVerdict.py">Download Doc4cfVerdict.py</a>
-
-```python
-class Doc4cfVerdict(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    schema_version: str
-    passed: bool
-    source_sha256: str
-    findings: list[dict[str, Any]]
-```
-
-</Tab>
-<Tab value="Swift">
-
-Generated Core binding. <a download="Doc4cfVerdict.swift" href="/reference/models/Doc4cfVerdict.swift">Download Doc4cfVerdict.swift</a>
-
-```swift
-/// Versioned TEI feature coverage check bound to an inventory source digest.
-public struct Doc4cfVerdict: Codable, Equatable, Sendable {
-    /// Version of the Corpora verdict format.
-    public var schemaVersion: String
-    /// Whether all TEI coverage rules passed.
-    public var passed: Bool
-    /// Digest measured by the Doc4CF inventory.
-    public var sourceSha256: String
-    /// Feature name, expected coverage and observed measurements for each violation.
-    public var findings: [[String: JSONValue]]
-
-    private enum CodingKeys: String, CodingKey {
-        case schemaVersion = "schema_version"
-        case passed
-        case sourceSha256 = "source_sha256"
-        case findings
-    }
-
-    public init(schemaVersion: String, passed: Bool, sourceSha256: String, findings: [[String: JSONValue]]) {
-        self.schemaVersion = schemaVersion
-        self.passed = passed
-        self.sourceSha256 = sourceSha256
-        self.findings = findings
-    }
-}
-```
-
-</Tab>
-<Tab value="Kotlin">
-
-Wire-shape example. <a download="Doc4cfVerdict.kt" href="/reference/models/Doc4cfVerdict.kt">Download Doc4cfVerdict.kt</a>
-
-```kotlin
-@Serializable
-data class Doc4cfVerdict(
-    val `schema_version`: String,
-    val `passed`: Boolean,
-    val `source_sha256`: String,
-    val `findings`: List<Map<String, JsonElement>>,
-)
-```
-
-</Tab>
-<Tab value="C#">
-
-Wire-shape example. <a download="Doc4cfVerdict.cs" href="/reference/models/Doc4cfVerdict.cs">Download Doc4cfVerdict.cs</a>
-
-```csharp
-public record Doc4cfVerdict
-{
-    [JsonPropertyName("schema_version")]
-    public required string @schema_version { get; init; }
-    [JsonPropertyName("passed")]
-    public required bool @passed { get; init; }
-    [JsonPropertyName("source_sha256")]
-    public required string @source_sha256 { get; init; }
-    [JsonPropertyName("findings")]
-    public required List<Dictionary<string, JsonElement>> @findings { get; init; }
-}
-```
-
-</Tab>
-</Tabs>
-
-
 # DocumentId (https://docs.exegia.co/core/models/document-id)
 
 **Used by** [Document](/core/models/document), [Reference](/core/models/reference)
@@ -10182,6 +10201,109 @@ public enum DocumentStatus
 {
     [JsonStringEnumMemberName("uploaded")] Uploaded,
     [JsonStringEnumMemberName("converted")] Converted
+}
+```
+
+</Tab>
+</Tabs>
+
+
+# DocumentType (https://docs.exegia.co/core/models/document-type)
+
+## Values [#values]
+
+`book` · `scripture` · `document` · `letter`
+
+**Used by** [CorpusManifest](/core/models/corpus-manifest), [Project](/core/models/project)
+
+## Language reference [#language-reference]
+
+<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
+<Tab value="TypeScript">
+
+Generated Core binding. <a download="DocumentType.ts" href="/reference/models/DocumentType.ts">Download DocumentType.ts</a>
+
+```typescript
+/** Document type that drives conversion. Each value names a data file in contracts/document-types/v1/. */
+export type DocumentType = "book" | "scripture" | "document" | "letter"
+```
+
+</Tab>
+<Tab value="Rust">
+
+Generated Core binding. <a download="DocumentType.rs" href="/reference/models/DocumentType.rs">Download DocumentType.rs</a>
+
+```rust
+/// Document type that drives conversion. Each value names a data file in contracts/document-types/v1/.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub enum DocumentType {
+    /// `book`
+    #[serde(rename = "book")]
+    Book,
+    /// `scripture`
+    #[serde(rename = "scripture")]
+    Scripture,
+    /// `document`
+    #[serde(rename = "document")]
+    Document,
+    /// `letter`
+    #[serde(rename = "letter")]
+    Letter,
+}
+```
+
+</Tab>
+<Tab value="Python">
+
+Wire-shape example. <a download="DocumentType.py" href="/reference/models/DocumentType.py">Download DocumentType.py</a>
+
+```python
+type DocumentType = Literal["book", "scripture", "document", "letter"]
+```
+
+</Tab>
+<Tab value="Swift">
+
+Generated Core binding. <a download="DocumentType.swift" href="/reference/models/DocumentType.swift">Download DocumentType.swift</a>
+
+```swift
+/// Document type that drives conversion. Each value names a data file in contracts/document-types/v1/.
+public enum DocumentType: String, Codable, Equatable, Sendable {
+    case book = "book"
+    case scripture = "scripture"
+    case document = "document"
+    case letter = "letter"
+}
+```
+
+</Tab>
+<Tab value="Kotlin">
+
+Wire-shape example. <a download="DocumentType.kt" href="/reference/models/DocumentType.kt">Download DocumentType.kt</a>
+
+```kotlin
+@Serializable
+enum class DocumentType {
+    @SerialName("book") Book,
+    @SerialName("scripture") Scripture,
+    @SerialName("document") Document,
+    @SerialName("letter") Letter
+}
+```
+
+</Tab>
+<Tab value="C#">
+
+Wire-shape example. <a download="DocumentType.cs" href="/reference/models/DocumentType.cs">Download DocumentType.cs</a>
+
+```csharp
+[JsonConverter(typeof(JsonStringEnumConverter<DocumentType>))]
+public enum DocumentType
+{
+    [JsonStringEnumMemberName("book")] Book,
+    [JsonStringEnumMemberName("scripture")] Scripture,
+    [JsonStringEnumMemberName("document")] Document,
+    [JsonStringEnumMemberName("letter")] Letter
 }
 ```
 
@@ -10691,21 +10813,21 @@ public record IndexSections
 
 # Types and models (https://docs.exegia.co/core/models)
 
-<ModelCatalog entries={[{"name":"AnnotatedCorpus","href":"/core/models/annotated-corpus","group":"Document","description":"Corpus with an inline annotation layer."},{"name":"Block","href":"/core/models/block","group":"Document","description":"Leaf content node carrying canonical text."},{"name":"BookType","href":"/core/models/book-type","group":"Enums","description":"Classification of textual works."},{"name":"CanonicalGraph","href":"/core/models/canonical-graph","group":"Ingest","description":"One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys."},{"name":"CategoryType","href":"/core/models/category-type","group":"Enums","description":"Content category for categorized book types."},{"name":"ConversionLog","href":"/core/models/conversion-log","group":"Conversion","description":"Log entry emitted by a conversion step."},{"name":"ConversionStatus","href":"/core/models/conversion-status","group":"Enums","description":"Client-side conversion tracking (corpora-py UploadStatus)."},{"name":"ConversionStep","href":"/core/models/conversion-step","group":"Conversion","description":"State of a conversion pipeline step."},{"name":"ConversionStepId","href":"/core/models/conversion-step-id","group":"Enums","description":"Conversion pipeline step."},{"name":"ConversionStepState","href":"/core/models/conversion-step-state","group":"Enums","description":"State of a conversion pipeline step."},{"name":"Corpus","href":"/core/models/corpus","group":"Document","description":"A collection of related documents."},{"name":"CorpusCommit","href":"/core/models/corpus-commit","group":"Platform","description":"One commit from the corpus' nested .git, newest first."},{"name":"CorpusDescriptor","href":"/core/models/corpus-descriptor","group":"Document","description":"Discovery metadata from corpus manifests."},{"name":"CorpusDocument","href":"/core/models/corpus-document","group":"Platform","description":"Corpus archive imported into a project, with conversion metadata from the corpora-py contract."},{"name":"CorpusId","href":"/core/models/corpus-id","group":"Scalars","description":"Corpus identifier."},{"name":"CorpusIndex","href":"/core/models/corpus-index","group":"Explore","description":"GET .../index response."},{"name":"CorpusPassage","href":"/core/models/corpus-passage","group":"Explore","description":"Text passage from a corpus."},{"name":"CorpusSource","href":"/core/models/corpus-source","group":"Enums","description":"Origin of a corpus document."},{"name":"CorpusTocSection","href":"/core/models/corpus-toc-section","group":"Document","description":"One toc.yml section row (mirrors corpus-archive's CorpusSection)."},{"name":"CorpusType","href":"/core/models/corpus-type","group":"Enums","description":"Manifest type in the corpora-py contract."},{"name":"CorpusVersion","href":"/core/models/corpus-version","group":"Explore","description":"GET .../versions row - history.yml."},{"name":"CorpusVersionFile","href":"/core/models/corpus-version-file","group":"Explore","description":"One changed file in a corpus version."},{"name":"Doc4cfReport","href":"/core/models/doc4cf-report","group":"Doc4cf","description":"Owner-scoped export of a Doc4CF operation on an immutable source archive."},{"name":"Doc4cfVerdict","href":"/core/models/doc4cf-verdict","group":"Doc4cf","description":"Versioned TEI feature coverage check bound to an inventory source digest."},{"name":"Document","href":"/core/models/document","group":"Document","description":"A single document within a corpus."},{"name":"DocumentId","href":"/core/models/document-id","group":"Scalars","description":"Document identifier."},{"name":"DocumentStatus","href":"/core/models/document-status","group":"Enums","description":"Processing status of a corpus document."},{"name":"EpochMillis","href":"/core/models/epoch-millis","group":"Scalars","description":"Milliseconds since the Unix epoch."},{"name":"IndexItem","href":"/core/models/index-item","group":"Explore","description":"Index entry with resolved children."},{"name":"IndexSections","href":"/core/models/index-sections","group":"Explore","description":"Hierarchical section index."},{"name":"InlineAnnotation","href":"/core/models/inline-annotation","group":"Document","description":"An inline markup annotation anchored to a corpus location, with provenance."},{"name":"InlineKind","href":"/core/models/inline-kind","group":"Enums","description":"Neutral semantic classification of source inline markup."},{"name":"InlineMarkup","href":"/core/models/inline-markup","group":"Document","description":"Neutral representation of source inline markup."},{"name":"JobStatus","href":"/core/models/job-status","group":"Enums","description":"Server-side conversion job lifecycle."},{"name":"JobStatusMessage","href":"/core/models/job-status-message","group":"Conversion","description":"ConversionJob.to_dict() - identical shape for polling and WS frames."},{"name":"Json","href":"/core/models/json","group":"Scalars","description":"Arbitrary JSON payload."},{"name":"LanguageType","href":"/core/models/language-type","group":"Enums","description":"Source languages for scriptural works."},{"name":"LibraryCorpus","href":"/core/models/library-corpus","group":"Platform","description":"Published corpus in the library catalog."},{"name":"License","href":"/core/models/license","group":"License","description":"Licence catalog entry."},{"name":"LicenseConformance","href":"/core/models/license-conformance","group":"Enums","description":"Open Definition / OSD review verdict."},{"name":"LicenseStatus","href":"/core/models/license-status","group":"Enums","description":"Lifecycle status of a licence."},{"name":"LogTone","href":"/core/models/log-tone","group":"Enums","description":"Severity of a conversion log line."},{"name":"Metadata","href":"/core/models/metadata","group":"Document","description":"Bibliographic and descriptive metadata."},{"name":"Node","href":"/core/models/node","group":"Unions","description":"A document content node: a structural section or a leaf block."},{"name":"NodeId","href":"/core/models/node-id","group":"Scalars","description":"Node identifier within a document."},{"name":"NodeTypeCount","href":"/core/models/node-type-count","group":"Explore","description":"Statistics for one node type."},{"name":"Organization","href":"/core/models/organization","group":"Platform","description":"Organization or institution owning projects."},{"name":"PassageToken","href":"/core/models/passage-token","group":"Explore","description":"Token within a passage."},{"name":"Project","href":"/core/models/project","group":"Platform","description":"A scholarly project; scriptural types require languages (FR-006), categorized types require a category (FR-007)."},{"name":"ProjectCorpusLink","href":"/core/models/project-corpus-link","group":"Platform","description":"Library corpora loaded alongside a project's dataset."},{"name":"ProjectLicense","href":"/core/models/project-license","group":"License","description":"Licence attached to a project. agreed_at pairs with agreed_by_user_id under a check constraint; pending exactly when agreed_at is null."},{"name":"ProjectStatus","href":"/core/models/project-status","group":"Enums","description":"Workflow status for a project."},{"name":"Property","href":"/core/models/property","group":"Document","description":"Ordered, repeatable descriptive property."},{"name":"Provenance","href":"/core/models/provenance","group":"Document","description":"Origin and transformation history of a value."},{"name":"Reference","href":"/core/models/reference","group":"Document","description":"Cross-reference to another corpus location."},{"name":"Section","href":"/core/models/section","group":"Document","description":"Structural node containing ordered children."},{"name":"SectionEntry","href":"/core/models/section-entry","group":"Explore","description":"Navigation section entry."},{"name":"Source","href":"/core/models/source","group":"Document","description":"Reference to external evidence; never fetched by this crate."},{"name":"SourceFormat","href":"/core/models/source-format","group":"Enums","description":"Formats the conversion service accepts; .xml routes to tei (corpora-py#105)."},{"name":"TextRange","href":"/core/models/text-range","group":"Document","description":"Unicode scalar range within a block's text."},{"name":"Timestamp","href":"/core/models/timestamp","group":"Scalars","description":"RFC 3339 timestamp; decode in Swift with .iso8601."},{"name":"Token","href":"/core/models/token","group":"Document","description":"A single token with its exact trailing separator."},{"name":"User","href":"/core/models/user","group":"Platform","description":"Directory user with profile fields."},{"name":"Uuid","href":"/core/models/uuid","group":"Scalars","description":"UUID identity."},{"name":"ValidationOutcome","href":"/core/models/validation-outcome","group":"Conversion","description":"Verdict of the post-conversion validation (corpora-py POST /validate)."},{"name":"ValidationStatus","href":"/core/models/validation-status","group":"Enums","description":"Post-conversion validation verdict."},{"name":"VersionFileKind","href":"/core/models/version-file-kind","group":"Enums","description":"Kind of change recorded in a corpus version."}]} />
+<ModelCatalog entries={[{"name":"AnnotatedCorpus","href":"/core/models/annotated-corpus","group":"Document","description":"Corpus with an inline annotation layer."},{"name":"Block","href":"/core/models/block","group":"Document","description":"Leaf content node carrying canonical text."},{"name":"CanonicalGraph","href":"/core/models/canonical-graph","group":"Ingest","description":"One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys."},{"name":"CategoryType","href":"/core/models/category-type","group":"Enums","description":"Content category for categorized book types."},{"name":"ConversionLog","href":"/core/models/conversion-log","group":"Conversion","description":"Log entry emitted by a conversion step."},{"name":"ConversionStatus","href":"/core/models/conversion-status","group":"Enums","description":"Client-side conversion tracking (corpora-py UploadStatus)."},{"name":"ConversionStep","href":"/core/models/conversion-step","group":"Conversion","description":"State of a conversion pipeline step."},{"name":"ConversionStepId","href":"/core/models/conversion-step-id","group":"Enums","description":"Conversion pipeline step."},{"name":"ConversionStepState","href":"/core/models/conversion-step-state","group":"Enums","description":"State of a conversion pipeline step."},{"name":"Corpus","href":"/core/models/corpus","group":"Document","description":"A collection of related documents."},{"name":"CorpusCommit","href":"/core/models/corpus-commit","group":"Platform","description":"One commit from the corpus' nested .git, newest first."},{"name":"CorpusDescriptor","href":"/core/models/corpus-descriptor","group":"Document","description":"Discovery metadata from corpus manifests."},{"name":"CorpusDocument","href":"/core/models/corpus-document","group":"Platform","description":"Corpus archive imported into a project, with conversion metadata from the corpora-py contract."},{"name":"CorpusId","href":"/core/models/corpus-id","group":"Scalars","description":"Corpus identifier."},{"name":"CorpusIndex","href":"/core/models/corpus-index","group":"Explore","description":"GET .../index response."},{"name":"CorpusManifest","href":"/core/models/corpus-manifest","group":"Document","description":"The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file."},{"name":"CorpusPassage","href":"/core/models/corpus-passage","group":"Explore","description":"Text passage from a corpus."},{"name":"CorpusReport","href":"/core/models/corpus-report","group":"Corpus_reports","description":"Owner-scoped export of a corpus report operation on an immutable source archive."},{"name":"CorpusSource","href":"/core/models/corpus-source","group":"Enums","description":"Origin of a corpus document."},{"name":"CorpusTocSection","href":"/core/models/corpus-toc-section","group":"Document","description":"One toc.yml section row (mirrors corpus-archive's CorpusSection)."},{"name":"CorpusType","href":"/core/models/corpus-type","group":"Enums","description":"Manifest type in the corpora-py contract."},{"name":"CorpusVersion","href":"/core/models/corpus-version","group":"Explore","description":"GET .../versions row - history.yml."},{"name":"CorpusVersionFile","href":"/core/models/corpus-version-file","group":"Explore","description":"One changed file in a corpus version."},{"name":"Document","href":"/core/models/document","group":"Document","description":"A single document within a corpus."},{"name":"DocumentId","href":"/core/models/document-id","group":"Scalars","description":"Document identifier."},{"name":"DocumentStatus","href":"/core/models/document-status","group":"Enums","description":"Processing status of a corpus document."},{"name":"DocumentType","href":"/core/models/document-type","group":"Enums","description":"Document type that drives conversion. Each value names a data file in contracts/document-types/v1/."},{"name":"EpochMillis","href":"/core/models/epoch-millis","group":"Scalars","description":"Milliseconds since the Unix epoch."},{"name":"IndexItem","href":"/core/models/index-item","group":"Explore","description":"Index entry with resolved children."},{"name":"IndexSections","href":"/core/models/index-sections","group":"Explore","description":"Hierarchical section index."},{"name":"InlineAnnotation","href":"/core/models/inline-annotation","group":"Document","description":"An inline markup annotation anchored to a corpus location, with provenance."},{"name":"InlineKind","href":"/core/models/inline-kind","group":"Enums","description":"Neutral semantic classification of source inline markup."},{"name":"InlineMarkup","href":"/core/models/inline-markup","group":"Document","description":"Neutral representation of source inline markup."},{"name":"JobStatus","href":"/core/models/job-status","group":"Enums","description":"Server-side conversion job lifecycle."},{"name":"JobStatusMessage","href":"/core/models/job-status-message","group":"Conversion","description":"ConversionJob.to_dict() - identical shape for polling and WS frames."},{"name":"Json","href":"/core/models/json","group":"Scalars","description":"Arbitrary JSON payload."},{"name":"LanguageType","href":"/core/models/language-type","group":"Enums","description":"Source languages for scriptural works."},{"name":"LibraryCorpus","href":"/core/models/library-corpus","group":"Platform","description":"Published corpus in the library catalog."},{"name":"License","href":"/core/models/license","group":"License","description":"Licence catalog entry."},{"name":"LicenseConformance","href":"/core/models/license-conformance","group":"Enums","description":"Open Definition / OSD review verdict."},{"name":"LicenseStatus","href":"/core/models/license-status","group":"Enums","description":"Lifecycle status of a licence."},{"name":"LogTone","href":"/core/models/log-tone","group":"Enums","description":"Severity of a conversion log line."},{"name":"Metadata","href":"/core/models/metadata","group":"Document","description":"Bibliographic and descriptive metadata."},{"name":"Node","href":"/core/models/node","group":"Unions","description":"A document content node: a structural section or a leaf block."},{"name":"NodeId","href":"/core/models/node-id","group":"Scalars","description":"Node identifier within a document."},{"name":"NodeTypeCount","href":"/core/models/node-type-count","group":"Explore","description":"Statistics for one node type."},{"name":"Organization","href":"/core/models/organization","group":"Platform","description":"Organization or institution owning projects."},{"name":"PassageToken","href":"/core/models/passage-token","group":"Explore","description":"Token within a passage."},{"name":"Project","href":"/core/models/project","group":"Platform","description":"A scholarly project; scriptural types require languages (FR-006), categorized types require a category (FR-007)."},{"name":"ProjectCorpusLink","href":"/core/models/project-corpus-link","group":"Platform","description":"Library corpora loaded alongside a project's dataset."},{"name":"ProjectLicense","href":"/core/models/project-license","group":"License","description":"Licence attached to a project. agreed_at pairs with agreed_by_user_id under a check constraint; pending exactly when agreed_at is null."},{"name":"ProjectStatus","href":"/core/models/project-status","group":"Enums","description":"Workflow status for a project."},{"name":"Property","href":"/core/models/property","group":"Document","description":"Ordered, repeatable descriptive property."},{"name":"Provenance","href":"/core/models/provenance","group":"Document","description":"Origin and transformation history of a value."},{"name":"Reference","href":"/core/models/reference","group":"Document","description":"Cross-reference to another corpus location."},{"name":"Section","href":"/core/models/section","group":"Document","description":"Structural node containing ordered children."},{"name":"SectionEntry","href":"/core/models/section-entry","group":"Explore","description":"Navigation section entry."},{"name":"Source","href":"/core/models/source","group":"Document","description":"Reference to external evidence; never fetched by this crate."},{"name":"SourceFormat","href":"/core/models/source-format","group":"Enums","description":"Formats the conversion service accepts; .xml routes to tei (corpora-py#105)."},{"name":"TeiCoverageVerdict","href":"/core/models/tei-coverage-verdict","group":"Corpus_reports","description":"Versioned TEI feature coverage check bound to an inventory source digest."},{"name":"TextRange","href":"/core/models/text-range","group":"Document","description":"Unicode scalar range within a block's text."},{"name":"Timestamp","href":"/core/models/timestamp","group":"Scalars","description":"RFC 3339 timestamp; decode in Swift with .iso8601."},{"name":"Token","href":"/core/models/token","group":"Document","description":"A single token with its exact trailing separator."},{"name":"User","href":"/core/models/user","group":"Platform","description":"Directory user with profile fields."},{"name":"Uuid","href":"/core/models/uuid","group":"Scalars","description":"UUID identity."},{"name":"ValidationOutcome","href":"/core/models/validation-outcome","group":"Conversion","description":"Verdict of the post-conversion validation (corpora-py POST /validate)."},{"name":"ValidationStatus","href":"/core/models/validation-status","group":"Enums","description":"Post-conversion validation verdict."},{"name":"VersionFileKind","href":"/core/models/version-file-kind","group":"Enums","description":"Kind of change recorded in a corpus version."}]} />
 
 ## Language downloads [#language-downloads]
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
 
-[Download generated modules with imports and support types](/reference/typescript-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/0d9678925fcef76ba8ff18111fcc3d066cb2fa0c/generated/typescript)
+[Download generated modules with imports and support types](/reference/typescript-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/d0df975dbce5f35505ef34bda60ee27646e4044d/generated/typescript)
 
 <ResourceFile href="/reference/models/corpora.ts.txt" label="All TypeScript declarations" />
 
 </Tab>
 <Tab value="Rust">
 
-[Download generated modules with imports and support types](/reference/rust-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/0d9678925fcef76ba8ff18111fcc3d066cb2fa0c/generated/rust)
+[Download generated modules with imports and support types](/reference/rust-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/d0df975dbce5f35505ef34bda60ee27646e4044d/generated/rust)
 
 <ResourceFile href="/reference/models/corpora.rs.txt" label="All Rust declarations" />
 
@@ -10719,7 +10841,7 @@ Schema-derived wire shapes for the shared catalog.
 </Tab>
 <Tab value="Swift">
 
-[Download generated modules with imports and support types](/reference/swift-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/0d9678925fcef76ba8ff18111fcc3d066cb2fa0c/generated/swift)
+[Download generated modules with imports and support types](/reference/swift-modules.zip) · [Source](https://github.com/exegia/corpora-core/tree/d0df975dbce5f35505ef34bda60ee27646e4044d/generated/swift)
 
 <ResourceFile href="/reference/models/corpora.swift.txt" label="All Swift declarations" />
 
@@ -11479,7 +11601,7 @@ public enum JobStatus
 
 # Json (https://docs.exegia.co/core/models/json)
 
-**Used by** [CanonicalGraph](/core/models/canonical-graph), [CorpusIndex](/core/models/corpus-index), [Doc4cfVerdict](/core/models/doc4cf-verdict)
+**Used by** [CanonicalGraph](/core/models/canonical-graph), [CorpusIndex](/core/models/corpus-index), [TeiCoverageVerdict](/core/models/tei-coverage-verdict)
 
 ## Language reference [#language-reference]
 
@@ -13629,7 +13751,7 @@ public enum ProjectStatus
 | `name` | `String` | Project name. |
 | `description` | `String?` | Project description. |
 | `status` | `ProjectStatus` | Workflow status. |
-| `type` | `BookType?` | Work classification. |
+| `type` | `DocumentType?` | Document type that drives conversion. |
 | `language` | `LanguageType[]?` | Source languages for scriptural types; empty when not applicable. |
 | `category` | `CategoryType?` | Content category for categorized types. |
 | `creator_id` | `Uuid` | Creating user; never null (FR-015). References [User](/core/models/user).`id`. |
@@ -13637,7 +13759,7 @@ public enum ProjectStatus
 | `created_at` | `Timestamp` | Creation time. |
 | `updated_at` | `Timestamp` | Last update time. |
 
-**Depends on** [BookType](/core/models/book-type), [CategoryType](/core/models/category-type), [LanguageType](/core/models/language-type), [Organization](/core/models/organization), [ProjectStatus](/core/models/project-status), [Timestamp](/core/models/timestamp), [User](/core/models/user), [Uuid](/core/models/uuid)
+**Depends on** [CategoryType](/core/models/category-type), [DocumentType](/core/models/document-type), [LanguageType](/core/models/language-type), [Organization](/core/models/organization), [ProjectStatus](/core/models/project-status), [Timestamp](/core/models/timestamp), [User](/core/models/user), [Uuid](/core/models/uuid)
 
 **Used by** [CorpusDocument](/core/models/corpus-document), [ProjectCorpusLink](/core/models/project-corpus-link), [ProjectLicense](/core/models/project-license)
 
@@ -13659,8 +13781,8 @@ export interface Project {
   description: string | null
   /** Workflow status. */
   status: ProjectStatus
-  /** Work classification. */
-  type: BookType | null
+  /** Document type that drives conversion. */
+  type: DocumentType | null
   /** Source languages for scriptural types; empty when not applicable. */
   language: LanguageType[] | null
   /** Content category for categorized types. */
@@ -13693,9 +13815,9 @@ pub struct Project {
     pub description: Option<String>,
     /// Workflow status.
     pub status: ProjectStatus,
-    /// Work classification.
+    /// Document type that drives conversion.
     #[serde(rename = "type")]
-    pub r#type: Option<BookType>,
+    pub r#type: Option<DocumentType>,
     /// Source languages for scriptural types; empty when not applicable.
     pub language: Option<Vec<LanguageType>>,
     /// Content category for categorized types.
@@ -13722,7 +13844,7 @@ Project = TypedDict("Project", {
     "name": "str",
     "description": "str | None",
     "status": "ProjectStatus",
-    "type": "BookType | None",
+    "type": "DocumentType | None",
     "language": "list[LanguageType] | None",
     "category": "CategoryType | None",
     "creator_id": "str",
@@ -13748,8 +13870,8 @@ public struct Project: Codable, Equatable, Sendable {
     public var description: String?
     /// Workflow status.
     public var status: ProjectStatus
-    /// Work classification.
-    public var type: BookType?
+    /// Document type that drives conversion.
+    public var type: DocumentType?
     /// Source languages for scriptural types; empty when not applicable.
     public var language: [LanguageType]?
     /// Content category for categorized types.
@@ -13777,7 +13899,7 @@ public struct Project: Codable, Equatable, Sendable {
         case updatedAt = "updated_at"
     }
 
-    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: BookType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
+    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: DocumentType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.name = name
         self.description = description
@@ -13805,7 +13927,7 @@ data class Project(
     val `name`: String,
     val `description`: String?,
     val `status`: ProjectStatus,
-    val `type`: BookType?,
+    val `type`: DocumentType?,
     val `language`: List<LanguageType>?,
     val `category`: CategoryType?,
     val `creator_id`: String,
@@ -13832,7 +13954,7 @@ public record Project
     [JsonPropertyName("status")]
     public required ProjectStatus @status { get; init; }
     [JsonPropertyName("type")]
-    public required BookType? @type { get; init; }
+    public required DocumentType? @type { get; init; }
     [JsonPropertyName("language")]
     public required List<LanguageType>? @language { get; init; }
     [JsonPropertyName("category")]
@@ -14567,6 +14689,8 @@ public record Section : Node
 
 `epub` · `html` · `tei` · `pdf` · `plain` · `tf_zip` · `tei_zip`
 
+**Used by** [CorpusManifest](/core/models/corpus-manifest)
+
 ## Language reference [#language-reference]
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
@@ -14793,6 +14917,146 @@ public record Source
     public required string? @description { get; init; }
     [JsonPropertyName("format")]
     public required string? @format { get; init; }
+}
+```
+
+</Tab>
+</Tabs>
+
+
+# TeiCoverageVerdict (https://docs.exegia.co/core/models/tei-coverage-verdict)
+
+## Properties [#properties]
+
+| Wire key | Type | Purpose |
+| --- | --- | --- |
+| `schema_version` | `String` | Version of the Corpora verdict format. |
+| `passed` | `bool` | Whether all TEI coverage rules passed. |
+| `source_sha256` | `String` | Digest measured by the feature inventory. |
+| `findings` | `Map<String, Json>[]` | Feature name, expected coverage and observed measurements for each violation. |
+
+**Depends on** [Json](/core/models/json)
+
+## Language reference [#language-reference]
+
+<Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
+<Tab value="TypeScript">
+
+Generated Core binding. <a download="TeiCoverageVerdict.ts" href="/reference/models/TeiCoverageVerdict.ts">Download TeiCoverageVerdict.ts</a>
+
+```typescript
+/** Versioned TEI feature coverage check bound to an inventory source digest. */
+export interface TeiCoverageVerdict {
+  /** Version of the Corpora verdict format. */
+  schemaVersion: string
+  /** Whether all TEI coverage rules passed. */
+  passed: boolean
+  /** Digest measured by the feature inventory. */
+  sourceSha256: string
+  /** Feature name, expected coverage and observed measurements for each violation. */
+  findings: Record<string, unknown>[]
+}
+```
+
+</Tab>
+<Tab value="Rust">
+
+Generated Core binding. <a download="TeiCoverageVerdict.rs" href="/reference/models/TeiCoverageVerdict.rs">Download TeiCoverageVerdict.rs</a>
+
+```rust
+/// Versioned TEI feature coverage check bound to an inventory source digest.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct TeiCoverageVerdict {
+    /// Version of the Corpora verdict format.
+    pub schema_version: String,
+    /// Whether all TEI coverage rules passed.
+    pub passed: bool,
+    /// Digest measured by the feature inventory.
+    pub source_sha256: String,
+    /// Feature name, expected coverage and observed measurements for each violation.
+    pub findings: Vec<std::collections::BTreeMap<String, serde_json::Value>>,
+}
+```
+
+</Tab>
+<Tab value="Python">
+
+Generated Core binding. <a download="TeiCoverageVerdict.py" href="/reference/models/TeiCoverageVerdict.py">Download TeiCoverageVerdict.py</a>
+
+```python
+class TeiCoverageVerdict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: str
+    passed: bool
+    source_sha256: str
+    findings: list[dict[str, Any]]
+```
+
+</Tab>
+<Tab value="Swift">
+
+Generated Core binding. <a download="TeiCoverageVerdict.swift" href="/reference/models/TeiCoverageVerdict.swift">Download TeiCoverageVerdict.swift</a>
+
+```swift
+/// Versioned TEI feature coverage check bound to an inventory source digest.
+public struct TeiCoverageVerdict: Codable, Equatable, Sendable {
+    /// Version of the Corpora verdict format.
+    public var schemaVersion: String
+    /// Whether all TEI coverage rules passed.
+    public var passed: Bool
+    /// Digest measured by the feature inventory.
+    public var sourceSha256: String
+    /// Feature name, expected coverage and observed measurements for each violation.
+    public var findings: [[String: JSONValue]]
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion = "schema_version"
+        case passed
+        case sourceSha256 = "source_sha256"
+        case findings
+    }
+
+    public init(schemaVersion: String, passed: Bool, sourceSha256: String, findings: [[String: JSONValue]]) {
+        self.schemaVersion = schemaVersion
+        self.passed = passed
+        self.sourceSha256 = sourceSha256
+        self.findings = findings
+    }
+}
+```
+
+</Tab>
+<Tab value="Kotlin">
+
+Wire-shape example. <a download="TeiCoverageVerdict.kt" href="/reference/models/TeiCoverageVerdict.kt">Download TeiCoverageVerdict.kt</a>
+
+```kotlin
+@Serializable
+data class TeiCoverageVerdict(
+    val `schema_version`: String,
+    val `passed`: Boolean,
+    val `source_sha256`: String,
+    val `findings`: List<Map<String, JsonElement>>,
+)
+```
+
+</Tab>
+<Tab value="C#">
+
+Wire-shape example. <a download="TeiCoverageVerdict.cs" href="/reference/models/TeiCoverageVerdict.cs">Download TeiCoverageVerdict.cs</a>
+
+```csharp
+public record TeiCoverageVerdict
+{
+    [JsonPropertyName("schema_version")]
+    public required string @schema_version { get; init; }
+    [JsonPropertyName("passed")]
+    public required bool @passed { get; init; }
+    [JsonPropertyName("source_sha256")]
+    public required string @source_sha256 { get; init; }
+    [JsonPropertyName("findings")]
+    public required List<Dictionary<string, JsonElement>> @findings { get; init; }
 }
 ```
 
@@ -15830,6 +16094,8 @@ Data owns the persistence contracts used by the backend. The API authenticates a
 | Where an uploaded source file goes | Supabase Storage layout and access policies for conversion inputs |
 | How to retrieve a saved corpus version | Hugging Face corpus storage and the database reference to its immutable revision |
 
+A project's `type` is one of Core's [document types](/core#document-types): `book`, `scripture`, `document` or `letter`. The hosted database rejects any other value. The previous types (`bible`, `tanakh`, `lexicon`, …) were removed on 2026-12-15 by migration `20261215080000_document_types` ([corpora-data #28](https://github.com/exegia/corpora-data/pull/28)); existing scriptural projects became `scripture`.
+
 For a schema change, follow the repository’s [migration and bootstrap guide](https://github.com/exegia/corpora-data/blob/dev/supabase/bootstrap/README.md). Core owns the corpus format version. Data owns the database schema version. [Backend project brief](/backend)
 
 
@@ -16295,7 +16561,7 @@ Inspect the source hash and diagnostics. Conversion uploads use the [REST operat
 </Tab>
 <Tab value="Private reports">
 
-**URL** `https://api.exegia.co/v1/doc4cf/mcp/`
+**URL** `https://api.exegia.co/v1/corpus-reports/mcp/`
 
 **Credential** Send an [active user access token](/api/authentication#user-access-token) as a bearer header.
 
@@ -16394,7 +16660,7 @@ Call `create_corpus_report` with the archive and operation, then pass the return
 ```
 
 
-For an HTTP client, create a report with `POST /v1/doc4cf/reports`, then retrieve it with `GET /v1/doc4cf/reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)
+For an HTTP client, create a report with `POST /v1/corpus-reports`, then retrieve it with `GET /v1/corpus-reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)
 
 
 # Foundations & Design Language (https://docs.exegia.co/project/00-foundations-and-design-language)
@@ -17666,149 +17932,139 @@ Check the result in the docs repository's [review workflow](https://github.com/e
 </Cards>
 
 
-# List Ai Changes (https://docs.exegia.co/api/list_ai_changes_v1_ai_changes_get)
+# List Project Corpora (https://docs.exegia.co/api/list_project_corpora_v1_projects__project_id__corpora_get)
 
+List accessible linked corpora; project managers can list available choices.
 
+# Unlink Project Corpus (https://docs.exegia.co/api/unlink_project_corpus_v1_projects__project_id__corpora__corpus_id__delete)
 
-# Undo Ai Change (https://docs.exegia.co/api/undo_ai_change_v1_ai_changes__change_id__undo_post)
+Idempotently unlink a corpus as the project owner or superadmin.
 
+# Link Project Corpus (https://docs.exegia.co/api/link_project_corpus_v1_projects__project_id__corpora__corpus_id__put)
 
+Link an accessible ready corpus as the project owner or superadmin.
 
-# Ai Chat (https://docs.exegia.co/api/ai_chat_v1_ai_chat_post)
+# Create Corpus Report (https://docs.exegia.co/api/create_corpus_report_v1_corpus_reports_post)
 
-Describe the legacy streaming contract without starting a model request.
+Import a TF ZIP and export the resulting report artifacts as a ZIP.
 
-# Confirm Ai Change (https://docs.exegia.co/api/confirm_ai_change_v1_ai_confirmations_post)
+# Read Corpus Report (https://docs.exegia.co/api/read_corpus_report_v1_corpus_reports__cache_key__get)
 
+Retrieve an immutable report owned by the signed-in user.
 
+# Read Status (https://docs.exegia.co/api/read_status_v1_sidecar_epub_jobs__job__get)
 
-# Preview Ai Change (https://docs.exegia.co/api/preview_ai_change_v1_ai_confirmations_preview_post)
 
 
+# Register (https://docs.exegia.co/api/register_v1_sidecar_epub_jobs__job__put)
 
-# List Working Drafts (https://docs.exegia.co/api/list_working_drafts_v1_ai_drafts_get)
 
 
+# Report (https://docs.exegia.co/api/report_v1_sidecar_epub_jobs__job__progress_put)
 
-# Create Working Draft (https://docs.exegia.co/api/create_working_draft_v1_ai_drafts_post)
 
 
+# Prepare Upload (https://docs.exegia.co/api/prepare_upload_v1_sidecar_epub_jobs__job__uploads_post)
 
-# Get Working Draft (https://docs.exegia.co/api/get_working_draft_v1_ai_drafts__draft_id__get)
 
 
+# Complete (https://docs.exegia.co/api/complete_v1_sidecar_epub_jobs__job__uploads__upload__complete_put)
 
-# Download Working Draft (https://docs.exegia.co/api/download_working_draft_v1_ai_drafts__draft_id__archive_get)
 
 
+# Download (https://docs.exegia.co/api/download_v1_sidecar_epub_jobs__job__bundle_get)
 
-# Get Working Draft Content (https://docs.exegia.co/api/get_working_draft_content_v1_ai_drafts__draft_id__content_get)
 
-Read a page of passages with Text-Fabric node IDs from the owned draft revision.
 
-# Read a working draft index (https://docs.exegia.co/api/get_working_draft_index_v1_ai_drafts__draft_id__index_get)
+# Remove Project Member (https://docs.exegia.co/api/remove_project_member_v1_projects__project_id__members__user_id__delete)
 
-Return draft metadata and the revision's table of contents, sections and node-type counts.
+Remove a project member; owner or superadmin only.
 
-# Read a working draft manifest (https://docs.exegia.co/api/get_working_draft_manifest_v1_ai_drafts__draft_id__manifest_get)
+# Add Project Member (https://docs.exegia.co/api/add_project_member_v1_projects__project_id__members__user_id__put)
 
-Return the owner's draft metadata and the manifest from its verified archive revision.
+Add an existing account as a read-only member; owner or superadmin only.
 
-# Get Working Draft Node (https://docs.exegia.co/api/get_working_draft_node_v1_ai_drafts__draft_id__nodes__node__get)
+`user_id` is the member's Supabase Auth user UUID, not a directory profile ID.
 
-Read one Text-Fabric node from the owned draft revision.
+# List Project Members (https://docs.exegia.co/api/list_project_members_v1_projects__project_id__members_get)
 
-# Browse a working draft's sections (https://docs.exegia.co/api/get_working_draft_sections_v1_ai_drafts__draft_id__sections_get)
+List project members; owner or superadmin only.
 
-List top-level sections or the children of a section reference in this draft revision.
+# Add Project Member By Email (https://docs.exegia.co/api/add_project_member_by_email_v1_projects__project_id__members_post)
 
-# Read a working draft's version history (https://docs.exegia.co/api/get_working_draft_versions_v1_ai_drafts__draft_id__versions_get)
+Add a confirmed account by email; no invitation or email is sent.
 
-Return the draft metadata and version history from the same archive revision.
+# Map Browser Selection (https://docs.exegia.co/api/map_browser_selection_v1_projects__project_id__browser_selection_post)
 
-# Ai Providers (https://docs.exegia.co/api/ai_providers_v1_ai_providers_get)
+Map an unchanged browser HTML capture to an exact, revision-pinned range.
 
+# Save Reference (https://docs.exegia.co/api/save_reference_v1_projects__project_id__references_post)
 
+Save a draft linking reference; project owner or superadmin only.
 
-# Apply Ai Suggestion (https://docs.exegia.co/api/apply_ai_suggestion_v1_ai_suggestions__suggestion_id__apply_post)
+# Export References (https://docs.exegia.co/api/export_references_v1_projects__project_id__references_export_post)
 
+Export selected current references and their provenance, regardless of review state.
 
+# Preview Reference Import (https://docs.exegia.co/api/preview_reference_import_v1_projects__project_id__references_import_preview_post)
 
-# Reject Ai Suggestion (https://docs.exegia.co/api/reject_ai_suggestion_v1_ai_suggestions__suggestion_id__reject_post)
+Preview a JSON reference import without changing the destination project.
 
+Unchanged compares endpoints and relationship, not source review history.
+A plan is advisory: apply must repeat authorization and conflict checks.
+Inaccessible projects or corpora return 404 for the entire plan.
 
+# Import References (https://docs.exegia.co/api/import_references_v1_projects__project_id__references_import_post)
 
-# List Ai Threads (https://docs.exegia.co/api/list_ai_threads_v1_ai_threads_get)
+Atomically import new references after rechecking access and conflicts.
 
+Identical references are left unchanged; a conflict prevents all writes.
+Imported references start as unresolved drafts with pending review. Source
+authorship and history are retained as explicitly unverified evidence.
 
+# Retrieve Selection (https://docs.exegia.co/api/retrieve_selection_v1_projects__project_id__references__reference_id__retrieve_post)
 
-# Create Ai Thread (https://docs.exegia.co/api/create_ai_thread_v1_ai_threads_post)
+Retrieve a verified Text-Fabric, EPUB, PDF or HTML selection.
 
+# Decide Reference (https://docs.exegia.co/api/decide_reference_v1_projects__project_id__references__reference_id___action__post)
 
+Record a review or project-only publication decision.
 
-# Get Ai Thread (https://docs.exegia.co/api/get_ai_thread_v1_ai_threads__thread_id__get)
+# Reference History (https://docs.exegia.co/api/reference_history_v1_projects__project_id__references__reference_id__history_get)
 
+Read revisions if the caller may access the project and each linked corpus.
 
+# Register Discovery (https://docs.exegia.co/api/register_discovery_v1_projects__project_id__discoveries_post)
 
-# List Ai Messages (https://docs.exegia.co/api/list_ai_messages_v1_ai_threads__thread_id__messages_get)
+Record verified citation evidence without inventing a target corpus.
 
+# Discovery History (https://docs.exegia.co/api/discovery_history_v1_projects__project_id__discoveries__discovery_id__get)
 
+Read the history with project and source-corpus access.
 
-# Create Ai Message (https://docs.exegia.co/api/create_ai_message_v1_ai_threads__thread_id__messages_post)
+# Decide Discovery (https://docs.exegia.co/api/decide_discovery_v1_projects__project_id__discoveries__discovery_id___action__post)
 
+Record an owner or superadmin review decision.
 
+# Shared Corpora (https://docs.exegia.co/api/shared_corpora_v1_corpora_shared_get)
 
-# Fork Ai Thread (https://docs.exegia.co/api/fork_ai_thread_v1_ai_threads__thread_id__sections_post)
+List ready corpora shared directly with the signed-in user.
 
+# Remove Corpus Reader (https://docs.exegia.co/api/remove_corpus_reader_v1_corpora__corpus_id__readers__user_id__delete)
 
+Revoke read-only access; owner or superadmin only.
 
-# List Ai Suggestions (https://docs.exegia.co/api/list_ai_suggestions_v1_ai_threads__thread_id__suggestions_get)
+# Add Corpus Reader (https://docs.exegia.co/api/add_corpus_reader_v1_corpora__corpus_id__readers__user_id__put)
 
+Share read-only access with a confirmed Auth user; owner or superadmin only.
 
+# List Corpus Readers (https://docs.exegia.co/api/list_corpus_readers_v1_corpora__corpus_id__readers_get)
 
-# Ai Validate (https://docs.exegia.co/api/ai_validate_v1_ai_validate_post)
+List direct readers; owner or superadmin only.
 
-Validate a scope in an authorized corpus or a validated conversion.
+# Add Corpus Reader By Email (https://docs.exegia.co/api/add_corpus_reader_by_email_v1_corpora__corpus_id__readers_post)
 
-# Verified user identity (https://docs.exegia.co/api/user_identity_v1_auth_me_get)
-
-Return the subject of a verified Supabase user access token.
-
-# Deployment capabilities (https://docs.exegia.co/api/capabilities_v1_capabilities_get)
-
-Report whether a dedicated Hub write credential is configured.
-
-# Service health (https://docs.exegia.co/api/health_v1_health_get)
-
-
-
-# Check spelling (https://docs.exegia.co/api/check_spelling_v1_checks_spelling_post)
-
-Dictionary-backed findings for a decoded text segment. Suggestions never change source text.
-
-# Check XML structure (https://docs.exegia.co/api/check_structure_v1_checks_structure_post)
-
-Strict, namespace-aware XML check. Reports source-bound diagnostics; no edits are applied.
-
-# Check TEI metadata (https://docs.exegia.co/api/check_tei_metadata_v1_checks_tei_metadata_post)
-
-Validate bounded TEI date and primary identifier policy against an exact source.
-
-# Check a Text-Fabric ZIP bundle (https://docs.exegia.co/api/check_text_fabric_v1_checks_text_fabric_post)
-
-Upload a ZIP containing one TF root with otype.tf. Checks core WARP node typing, slot containment, required files, and archive safety. This static preflight does not run Text-Fabric or Context-Fabric and does not prove source fidelity. Maximum upload: 3 MB; maximum unpacked size: 64 MB.
-
-# Convert EPUB to Text-Fabric (https://docs.exegia.co/api/convert_epub_v1_conversions_epub_to_tf_post)
-
-Upload one unencrypted, reflowable EPUB. An optional audited repair pass revalidates the source before export. Maximum upload: 3 MB; maximum ZIP: 4 MB.
-
-# Convert PDF to TEI and Text-Fabric (https://docs.exegia.co/api/convert_pdf_v1_conversions_pdf_to_tf_post)
-
-Upload a PDF of at most 10 pages. OCR and source comparison gate TF export at a score above 95%. A gated result is still a ZIP containing the report. The score is OCR evidence, not transcription accuracy. Maximum upload: 3 MB; maximum ZIP: 4 MB.
-
-# Convert TEI to Text-Fabric (https://docs.exegia.co/api/convert_tei_v1_conversions_tei_to_tf_post)
-
-Upload one TEI XML file. The ZIP retains the source bytes, TF features, manifest and checksums. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+Share with a confirmed account by email; no invitation is sent.
 
 # List Corpora (https://docs.exegia.co/api/list_corpora_v1_corpora_get)
 
@@ -17818,40 +18074,13 @@ List your corpus summaries; a server-configured superadmin may select another ow
 
 Supply a stable corpus UUID and title. Creation reserves owner-bound metadata and provisions one private repository. Repeat the same request to retrieve its durable state without another repository creation. Changed input conflicts. An accepted creation may finish after logout; new requests require a live session. Repository creation does not upload corpus content or make the corpus public. Disabled unless the server enables corpus creation.
 
-# Shared Corpora (https://docs.exegia.co/api/shared_corpora_v1_corpora_shared_get)
+# Corpus Metadata (https://docs.exegia.co/api/corpus_metadata_v1_corpora__corpus_id__metadata_get)
 
-List ready corpora shared directly with the signed-in user.
+Read owned metadata or a public ready corpus; supplied tokens must remain valid.
 
-# Get corpus creation status (https://docs.exegia.co/api/get_corpus_v1_corpora__corpus_id__get)
+# Patch Corpus Metadata (https://docs.exegia.co/api/patch_corpus_metadata_v1_corpora__corpus_id__metadata_patch)
 
-Read the durable creation result as its owner or a server-authorized superadmin. Requires a live session. A needs_reconciliation result must not be retried with a new ID to recover the same creation. An in-progress result may need operator investigation after a stopped worker; it is never automatically redispatched.
-
-# Remove Corpus (https://docs.exegia.co/api/remove_corpus_v1_corpora__corpus_id__delete)
-
-Hide the corpus and delete its private repository once; retain the audit receipt.
-
-# Get Content (https://docs.exegia.co/api/get_content_v1_corpora__corpus_id__content_get)
-
-Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
-
-# Deletion Status (https://docs.exegia.co/api/deletion_status_v1_corpora__corpus_id__deletions__operation_id__get)
-
-Inspect a deletion after normal corpus reads disappear, without retrying it.
-
-# Discard Creation (https://docs.exegia.co/api/discard_creation_v1_corpora__corpus_id__discard_uncertain_creation_post)
-
-Superadmin: discard an uncertain creation only when its private repository is empty.
-
-# Get Edit (https://docs.exegia.co/api/get_edit_v1_corpora__corpus_id__edits__operation_id__get)
-
-Inspect an edit without redispatching its worker.
-
-# Reconcile Edit (https://docs.exegia.co/api/reconcile_edit_v1_corpora__corpus_id__edits__operation_id__reconcile_post)
-
-Resolve an uncertain save, without sending another Hub write.
-
-An unstaged save can be marked failed and retried with a new operation ID.
-A staged save remains uncertain unless its published result can be verified.
+Edit metadata at an expected revision; properties replace the complete object.
 
 # Initial Import (https://docs.exegia.co/api/initial_import_v1_corpora__corpus_id__imports_post)
 
@@ -17869,10 +18098,6 @@ Verify an uncertain initial import without issuing another Hub write.
 
 Retry the same staged import only if its operation branch still has the original parent.
 
-# Get Index (https://docs.exegia.co/api/get_index_v1_corpora__corpus_id__index_get)
-
-Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
-
 # Get Manifest (https://docs.exegia.co/api/get_manifest_v1_corpora__corpus_id__manifest_get)
 
 Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
@@ -17880,14 +18105,6 @@ Read the corpus's current immutable version. Public corpora allow anonymous read
 # Edit Manifest (https://docs.exegia.co/api/edit_manifest_v1_corpora__corpus_id__manifest_patch)
 
 Create a new version with changed manifest fields.
-
-# Corpus Metadata (https://docs.exegia.co/api/corpus_metadata_v1_corpora__corpus_id__metadata_get)
-
-Read owned metadata or a public ready corpus; supplied tokens must remain valid.
-
-# Patch Corpus Metadata (https://docs.exegia.co/api/patch_corpus_metadata_v1_corpora__corpus_id__metadata_patch)
-
-Edit metadata at an expected revision; properties replace the complete object.
 
 # Get Node (https://docs.exegia.co/api/get_node_v1_corpora__corpus_id__nodes__node__get)
 
@@ -17897,33 +18114,24 @@ Read the corpus's current immutable version. Public corpora allow anonymous read
 
 Create a new version with changed Text-Fabric node features.
 
-# List Corpus Readers (https://docs.exegia.co/api/list_corpus_readers_v1_corpora__corpus_id__readers_get)
-
-List direct readers; owner or superadmin only.
-
-# Add Corpus Reader By Email (https://docs.exegia.co/api/add_corpus_reader_by_email_v1_corpora__corpus_id__readers_post)
-
-Share with a confirmed account by email; no invitation is sent.
-
-# Remove Corpus Reader (https://docs.exegia.co/api/remove_corpus_reader_v1_corpora__corpus_id__readers__user_id__delete)
-
-Revoke read-only access; owner or superadmin only.
-
-# Add Corpus Reader (https://docs.exegia.co/api/add_corpus_reader_v1_corpora__corpus_id__readers__user_id__put)
-
-Share read-only access with a confirmed Auth user; owner or superadmin only.
-
-# Get Sections (https://docs.exegia.co/api/get_sections_v1_corpora__corpus_id__sections_get)
-
-Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
-
-# Get Corpus Versions (https://docs.exegia.co/api/get_corpus_versions_v1_corpora__corpus_id__versions_get)
-
-List immutable versions for a live owner or superadmin session.
-
 # Restore Version (https://docs.exegia.co/api/restore_version_v1_corpora__corpus_id__versions__sequence__restore_post)
 
 Restore a previous snapshot as a new version with the current head as parent.
+
+# Get Edit (https://docs.exegia.co/api/get_edit_v1_corpora__corpus_id__edits__operation_id__get)
+
+Inspect an edit without redispatching its worker.
+
+# Reconcile Edit (https://docs.exegia.co/api/reconcile_edit_v1_corpora__corpus_id__edits__operation_id__reconcile_post)
+
+Resolve an uncertain save, without sending another Hub write.
+
+An unstaged save can be marked failed and retried with a new operation ID.
+A staged save remains uncertain unless its published result can be verified.
+
+# Discard Creation (https://docs.exegia.co/api/discard_creation_v1_corpora__corpus_id__discard_uncertain_creation_post)
+
+Superadmin: discard an uncertain creation only when its private repository is empty.
 
 # Get Visibility (https://docs.exegia.co/api/get_visibility_v1_corpora__corpus_id__visibility_get)
 
@@ -17933,13 +18141,81 @@ Read visibility as an owner, superadmin, or reader of a public ready corpus.
 
 Change API access at an expected revision; the backing repository remains private.
 
-# Create Doc4Cf Report (https://docs.exegia.co/api/create_doc4cf_report_v1_doc4cf_reports_post)
+# Get corpus creation status (https://docs.exegia.co/api/get_corpus_v1_corpora__corpus_id__get)
 
-Import a TF ZIP and export the resulting Doc4CF artifacts as a ZIP.
+Read the durable creation result as its owner or a server-authorized superadmin. Requires a live session. A needs_reconciliation result must not be retried with a new ID to recover the same creation. An in-progress result may need operator investigation after a stopped worker; it is never automatically redispatched.
 
-# Read Doc4Cf Report (https://docs.exegia.co/api/read_doc4cf_report_v1_doc4cf_reports__cache_key__get)
+# Remove Corpus (https://docs.exegia.co/api/remove_corpus_v1_corpora__corpus_id__delete)
 
-Retrieve an immutable report owned by the signed-in user.
+Hide the corpus and delete its private repository once; retain the audit receipt.
+
+# Deletion Status (https://docs.exegia.co/api/deletion_status_v1_corpora__corpus_id__deletions__operation_id__get)
+
+Inspect a deletion after normal corpus reads disappear, without retrying it.
+
+# Get Index (https://docs.exegia.co/api/get_index_v1_corpora__corpus_id__index_get)
+
+Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+
+# Get Sections (https://docs.exegia.co/api/get_sections_v1_corpora__corpus_id__sections_get)
+
+Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+
+# Get Content (https://docs.exegia.co/api/get_content_v1_corpora__corpus_id__content_get)
+
+Read the corpus's current immutable version. Public corpora allow anonymous reads; private corpora require owner or superadmin access. A supplied token must have a live session. Backing Hugging Face storage remains private. Reads admitted before an access change may finish; responses are not cacheable.
+
+# Get Corpus Versions (https://docs.exegia.co/api/get_corpus_versions_v1_corpora__corpus_id__versions_get)
+
+List immutable versions for a live owner or superadmin session.
+
+# Service health (https://docs.exegia.co/api/health_v1_health_get)
+
+
+
+# Deployment capabilities (https://docs.exegia.co/api/capabilities_v1_capabilities_get)
+
+Report whether a dedicated Hub write credential is configured.
+
+# Verified user identity (https://docs.exegia.co/api/user_identity_v1_auth_me_get)
+
+Return the subject of a verified Supabase user access token.
+
+# Check XML structure (https://docs.exegia.co/api/check_structure_v1_checks_structure_post)
+
+Strict, namespace-aware XML check. Reports source-bound diagnostics; no edits are applied.
+
+# Check TEI metadata (https://docs.exegia.co/api/check_tei_metadata_v1_checks_tei_metadata_post)
+
+Validate bounded TEI date and primary identifier policy against an exact source.
+
+# Check spelling (https://docs.exegia.co/api/check_spelling_v1_checks_spelling_post)
+
+Dictionary-backed findings for a decoded text segment. Suggestions never change source text.
+
+# Check a Text-Fabric ZIP bundle (https://docs.exegia.co/api/check_text_fabric_v1_checks_text_fabric_post)
+
+Upload a ZIP containing one TF root with otype.tf. Checks core WARP node typing, slot containment, required files, and archive safety. This static preflight does not run Text-Fabric or Context-Fabric and does not prove source fidelity. Maximum upload: 3 MB; maximum unpacked size: 64 MB.
+
+# Detect or select language (https://docs.exegia.co/api/detect_language_v1_language_detect_post)
+
+A locale hint takes precedence over statistical detection. No dictionary data is needed.
+
+# Convert TEI to Text-Fabric (https://docs.exegia.co/api/convert_tei_v1_conversions_tei_to_tf_post)
+
+Upload one TEI XML file. The ZIP retains the source bytes, TF features, manifest and checksums. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+
+# Convert EPUB to Text-Fabric (https://docs.exegia.co/api/convert_epub_v1_conversions_epub_to_tf_post)
+
+Upload one unencrypted, reflowable EPUB. An optional audited repair pass revalidates the source before export. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+
+# Convert PDF to TEI and Text-Fabric (https://docs.exegia.co/api/convert_pdf_v1_conversions_pdf_to_tf_post)
+
+Upload a PDF of at most 10 pages. OCR and source comparison gate TF export at a score above 95%. A gated result is still a ZIP containing the report. The score is OCR evidence, not transcription accuracy. Maximum upload: 3 MB; maximum ZIP: 4 MB.
+
+# Validate an uploaded corpus archive (https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post)
+
+Upload a .corpus or raw Text-Fabric .zip archive of at most 3 MB. A verified Supabase user token is required. Text-Fabric archives run real Text-Fabric and Context-Fabric load cycles; invalid supported archives return 200 with valid=false and reasons. The path field is the uploaded filename. Server paths, loaded corpus names, and legacy conversion job IDs are not accepted by this hosted endpoint.
 
 # Ingest a document into a canonical graph (https://docs.exegia.co/api/create_ingestion_v1_ingest_post)
 
@@ -17953,91 +18229,109 @@ Upload one document (up to 3 MB). UTF-8 .txt runs in the API; PDF, DOCX, PPTX, H
 
 
 
-# Detect or select language (https://docs.exegia.co/api/detect_language_v1_language_detect_post)
+# List Working Drafts (https://docs.exegia.co/api/list_working_drafts_v1_ai_drafts_get)
 
-A locale hint takes precedence over statistical detection. No dictionary data is needed.
 
-# Map Browser Selection (https://docs.exegia.co/api/map_browser_selection_v1_projects__project_id__browser_selection_post)
 
-Map an unchanged browser HTML capture to an exact, revision-pinned range.
+# Create Working Draft (https://docs.exegia.co/api/create_working_draft_v1_ai_drafts_post)
 
-# Save Reference (https://docs.exegia.co/api/save_reference_v1_projects__project_id__references_post)
 
-Save a draft linking reference; project owner or superadmin only.
 
-# Export References (https://docs.exegia.co/api/export_references_v1_projects__project_id__references_export_post)
+# Get Working Draft (https://docs.exegia.co/api/get_working_draft_v1_ai_drafts__draft_id__get)
 
-Export selected current references and their provenance, regardless of review state.
 
-# Import References (https://docs.exegia.co/api/import_references_v1_projects__project_id__references_import_post)
 
-Atomically import new references after rechecking access and conflicts.
+# Read a working draft manifest (https://docs.exegia.co/api/get_working_draft_manifest_v1_ai_drafts__draft_id__manifest_get)
 
-Identical references are left unchanged; a conflict prevents all writes.
-Imported references start as unresolved drafts with pending review. Source
-authorship and history are retained as explicitly unverified evidence.
+Return the owner's draft metadata and the manifest from its verified archive revision.
 
-# Preview Reference Import (https://docs.exegia.co/api/preview_reference_import_v1_projects__project_id__references_import_preview_post)
+# Read a working draft index (https://docs.exegia.co/api/get_working_draft_index_v1_ai_drafts__draft_id__index_get)
 
-Preview a JSON reference import without changing the destination project.
+Return draft metadata and the revision's table of contents, sections and node-type counts.
 
-Unchanged compares endpoints and relationship, not source review history.
-A plan is advisory: apply must repeat authorization and conflict checks.
-Inaccessible projects or corpora return 404 for the entire plan.
+# Read a working draft's version history (https://docs.exegia.co/api/get_working_draft_versions_v1_ai_drafts__draft_id__versions_get)
 
-# Reference History (https://docs.exegia.co/api/reference_history_v1_projects__project_id__references__reference_id__history_get)
+Return the draft metadata and version history from the same archive revision.
 
-Read revisions if the caller may access the project and each linked corpus.
+# Browse a working draft's sections (https://docs.exegia.co/api/get_working_draft_sections_v1_ai_drafts__draft_id__sections_get)
 
-# Retrieve Selection (https://docs.exegia.co/api/retrieve_selection_v1_projects__project_id__references__reference_id__retrieve_post)
+List top-level sections or the children of a section reference in this draft revision.
 
-Retrieve a verified Text-Fabric, EPUB, PDF, C-USX or HTML selection.
+# Get Working Draft Node (https://docs.exegia.co/api/get_working_draft_node_v1_ai_drafts__draft_id__nodes__node__get)
 
-# Decide Reference (https://docs.exegia.co/api/decide_reference_v1_projects__project_id__references__reference_id___action__post)
+Read one Text-Fabric node from the owned draft revision.
 
-Record a review or project-only publication decision.
+# Get Working Draft Content (https://docs.exegia.co/api/get_working_draft_content_v1_ai_drafts__draft_id__content_get)
 
-# List Project Corpora (https://docs.exegia.co/api/list_project_corpora_v1_projects__project_id__corpora_get)
+Read a page of passages with Text-Fabric node IDs from the owned draft revision.
 
-List accessible linked corpora; project managers can list available choices.
+# Download Working Draft (https://docs.exegia.co/api/download_working_draft_v1_ai_drafts__draft_id__archive_get)
 
-# Unlink Project Corpus (https://docs.exegia.co/api/unlink_project_corpus_v1_projects__project_id__corpora__corpus_id__delete)
 
-Idempotently unlink a corpus as the project owner or superadmin.
 
-# Link Project Corpus (https://docs.exegia.co/api/link_project_corpus_v1_projects__project_id__corpora__corpus_id__put)
+# Ai Providers (https://docs.exegia.co/api/ai_providers_v1_ai_providers_get)
 
-Link an accessible ready corpus as the project owner or superadmin.
 
-# Register Discovery (https://docs.exegia.co/api/register_discovery_v1_projects__project_id__discoveries_post)
 
-Record verified citation evidence without inventing a target corpus.
+# Ai Chat (https://docs.exegia.co/api/ai_chat_v1_ai_chat_post)
 
-# Discovery History (https://docs.exegia.co/api/discovery_history_v1_projects__project_id__discoveries__discovery_id__get)
+Describe the legacy streaming contract without starting a model request.
 
-Read the history with project and source-corpus access.
+# Ai Validate (https://docs.exegia.co/api/ai_validate_v1_ai_validate_post)
 
-# Decide Discovery (https://docs.exegia.co/api/decide_discovery_v1_projects__project_id__discoveries__discovery_id___action__post)
+Validate a scope in an authorized corpus or a validated conversion.
 
-Record an owner or superadmin review decision.
+# List Ai Threads (https://docs.exegia.co/api/list_ai_threads_v1_ai_threads_get)
 
-# List Project Members (https://docs.exegia.co/api/list_project_members_v1_projects__project_id__members_get)
 
-List project members; owner or superadmin only.
 
-# Add Project Member By Email (https://docs.exegia.co/api/add_project_member_by_email_v1_projects__project_id__members_post)
+# Create Ai Thread (https://docs.exegia.co/api/create_ai_thread_v1_ai_threads_post)
 
-Add a confirmed account by email; no invitation or email is sent.
 
-# Remove Project Member (https://docs.exegia.co/api/remove_project_member_v1_projects__project_id__members__user_id__delete)
 
-Remove a project member; owner or superadmin only.
+# Get Ai Thread (https://docs.exegia.co/api/get_ai_thread_v1_ai_threads__thread_id__get)
 
-# Add Project Member (https://docs.exegia.co/api/add_project_member_v1_projects__project_id__members__user_id__put)
 
-Add an existing account as a read-only member; owner or superadmin only.
 
-`user_id` is the member's Supabase Auth user UUID, not a directory profile ID.
+# Fork Ai Thread (https://docs.exegia.co/api/fork_ai_thread_v1_ai_threads__thread_id__sections_post)
+
+
+
+# List Ai Messages (https://docs.exegia.co/api/list_ai_messages_v1_ai_threads__thread_id__messages_get)
+
+
+
+# Create Ai Message (https://docs.exegia.co/api/create_ai_message_v1_ai_threads__thread_id__messages_post)
+
+
+
+# List Ai Suggestions (https://docs.exegia.co/api/list_ai_suggestions_v1_ai_threads__thread_id__suggestions_get)
+
+
+
+# Reject Ai Suggestion (https://docs.exegia.co/api/reject_ai_suggestion_v1_ai_suggestions__suggestion_id__reject_post)
+
+
+
+# Apply Ai Suggestion (https://docs.exegia.co/api/apply_ai_suggestion_v1_ai_suggestions__suggestion_id__apply_post)
+
+
+
+# Undo Ai Change (https://docs.exegia.co/api/undo_ai_change_v1_ai_changes__change_id__undo_post)
+
+
+
+# Preview Ai Change (https://docs.exegia.co/api/preview_ai_change_v1_ai_confirmations_preview_post)
+
+
+
+# Confirm Ai Change (https://docs.exegia.co/api/confirm_ai_change_v1_ai_confirmations_post)
+
+
+
+# List Ai Changes (https://docs.exegia.co/api/list_ai_changes_v1_ai_changes_get)
+
+
 
 # Create Reference (https://docs.exegia.co/api/create_reference_v1_refs_post)
 
@@ -18057,29 +18351,29 @@ Render a UUID-and-revision reference as a shortcode.
 
 Create a shortcode that identifies the corpus and stored revision.
 
-# Read Status (https://docs.exegia.co/api/read_status_v1_sidecar_epub_jobs__job__get)
+# Read an owned corpus manifest (https://docs.exegia.co/api/get_stored_corpus_manifest_v1_storage__filename__manifest_get)
 
+Return the manifest from an archive in the verified caller's storage prefix.
 
+# Read a corpus version history (https://docs.exegia.co/api/get_stored_corpus_versions_v1_storage__filename__versions_get)
 
-# Register (https://docs.exegia.co/api/register_v1_sidecar_epub_jobs__job__put)
+Return archive history or the packaged manifest's initial version.
 
+# Read a corpus section index (https://docs.exegia.co/api/get_stored_corpus_index_v1_storage__filename__index_get)
 
+Return the table of contents, section hierarchy, and node-type counts.
 
-# Download (https://docs.exegia.co/api/download_v1_sidecar_epub_jobs__job__bundle_get)
+# Read a page of corpus sections (https://docs.exegia.co/api/get_stored_corpus_sections_v1_storage__filename__sections_get)
 
+List section children beneath a section reference, or top-level sections when parent is omitted. Limits are capped at 200.
 
+# Read paginated corpus content (https://docs.exegia.co/api/get_stored_corpus_content_v1_storage__filename__content_get)
 
-# Report (https://docs.exegia.co/api/report_v1_sidecar_epub_jobs__job__progress_put)
+Return passages under an optional section reference with stable Text-Fabric node IDs and slot tokens. Limits are capped at 200.
 
+# Read one corpus graph node (https://docs.exegia.co/api/get_stored_corpus_node_v1_storage__filename__nodes__node__get)
 
-
-# Prepare Upload (https://docs.exegia.co/api/prepare_upload_v1_sidecar_epub_jobs__job__uploads_post)
-
-
-
-# Complete (https://docs.exegia.co/api/complete_v1_sidecar_epub_jobs__job__uploads__upload__complete_put)
-
-
+Return a node's type, stable identity, slot span, text, features, annotation, and containing context.
 
 # List owned corpus archives (https://docs.exegia.co/api/list_stored_corpora_v1_storage_get)
 
@@ -18097,34 +18391,5 @@ Publish a succeeded legacy /convert job owned by the caller. The API fetches its
 
 
 
-# Read paginated corpus content (https://docs.exegia.co/api/get_stored_corpus_content_v1_storage__filename__content_get)
-
-Return passages under an optional section reference with stable Text-Fabric node IDs and slot tokens. Limits are capped at 200.
-
 # Download an owned corpus archive (https://docs.exegia.co/api/download_stored_corpus_v1_storage__filename__download_get)
 
-
-
-# Read a corpus section index (https://docs.exegia.co/api/get_stored_corpus_index_v1_storage__filename__index_get)
-
-Return the table of contents, section hierarchy, and node-type counts.
-
-# Read an owned corpus manifest (https://docs.exegia.co/api/get_stored_corpus_manifest_v1_storage__filename__manifest_get)
-
-Return the manifest from an archive in the verified caller's storage prefix.
-
-# Read one corpus graph node (https://docs.exegia.co/api/get_stored_corpus_node_v1_storage__filename__nodes__node__get)
-
-Return a node's type, stable identity, slot span, text, features, annotation, and containing context.
-
-# Read a page of corpus sections (https://docs.exegia.co/api/get_stored_corpus_sections_v1_storage__filename__sections_get)
-
-List section children beneath a section reference, or top-level sections when parent is omitted. Limits are capped at 200.
-
-# Read a corpus version history (https://docs.exegia.co/api/get_stored_corpus_versions_v1_storage__filename__versions_get)
-
-Return archive history or the packaged manifest's initial version.
-
-# Validate an uploaded corpus archive (https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post)
-
-Upload a .corpus, .zip, .ctei, or .cusx archive of at most 3 MB. A verified Supabase user token is required. Text-Fabric archives run real Text-Fabric and Context-Fabric load cycles; invalid supported archives return 200 with valid=false and reasons. The path field is the uploaded filename. Server paths, loaded corpus names, and legacy conversion job IDs are not accepted by this hosted endpoint.

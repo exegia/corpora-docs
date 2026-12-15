@@ -9,7 +9,7 @@ public record Project
     [JsonPropertyName("status")]
     public required ProjectStatus @status { get; init; }
     [JsonPropertyName("type")]
-    public required BookType? @type { get; init; }
+    public required DocumentType? @type { get; init; }
     [JsonPropertyName("language")]
     public required List<LanguageType>? @language { get; init; }
     [JsonPropertyName("category")]

@@ -120,6 +120,61 @@ The first request returns **201 Created**. Repeating it for the same job returns
 
 Use the returned draft ID to browse its manifest, sections, nodes, content and version history. Corpus-wide suggestion changes require preview and confirmation. Undo requires a separate confirmation. The chat contract reserves HTTP 501 for a well-formed authenticated request. [Curation operations](/api/endpoints#references-and-ai)
 
+## Document types [#document-types]
+
+A document type decides how a converted corpus is addressed and which node types it has. Core has four, and each one counts words as slots ([corpora-core #209](https://github.com/exegia/corpora-core/pull/209), [#211](https://github.com/exegia/corpora-core/pull/211), on `main` since [#214](https://github.com/exegia/corpora-core/pull/214)).
+
+| Type | Section address | Use for |
+| --- | --- | --- |
+| `book` | chapter, paragraph | A book with chapters, optionally grouped in parts |
+| `scripture` | book, chapter, verse | A verse-numbered text. Chapters and verses are milestones, because sentences and paragraphs may cross them |
+| `document` | section, paragraph | A single document structured by its headings. The default when no type is chosen |
+| `letter` | part, paragraph | A letter: opener, body, closer and postscript |
+
+The TEI converter takes the type that the TEI header declares, then the `--document-type` option, else `document`. It reads words from TEI `w` elements. For TEI without them, the `corpora-segment` tool ([#210](https://github.com/exegia/corpora-core/pull/210)) first adds words, sentences and clauses without changing the text. Bundles from this converter report the format `corpora-tei-to-tf/2`. The [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md) lists every option and node type. The type model and the reasons for it are in [decision 0001](https://github.com/exegia/corpora-core/blob/main/decisions/0001-type-driven-structure.md).
+
+Released in [Corpora CLI v4.2.0](https://github.com/exegia/corpora-cli/releases/tag/v4.2.0) and [Corpora API v1.1.2](https://github.com/exegia/corpora-api/releases/tag/v1.1.2). Projects in the database and the web app use the same four types ([corpora-data #28](https://github.com/exegia/corpora-data/pull/28), [corpora-web #143](https://github.com/exegia/corpora-web/pull/143)).
+
+### What changed [#what-changed]
+
+- **Slots are words.** Converted TEI and PDF bundles count one slot per word instead of one per character. Punctuation and spaces are kept on the word in the `before` and `after` features, so the full text is still reproduced exactly.
+- **Node types come from the document type.** Instead of the generic `document`, `region` and `block`, a bundle has the node types its type names, such as `chapter`, `verse`, `section`, `heading`, `paragraph`, `sentence`, `clause` and `word`.
+- **One segmenter for TEI and PDF.** `corpora-segment` adds `w`, `s` and `cl` elements. The TEI converter no longer splits words itself, and the PDF converter runs the segmenter on the TEI it builds.
+- **Projects use the same four types.** The old classification values (`bible`, `tanakh`, `quran`, `commentary`, `lexicon` and others) are gone from the database and the web app. Scriptural projects were moved to `scripture` and the rest left unclassified.
+
+### Why [#why]
+
+Before this change every converter decided on its own what a section was, every route used character slots, and none produced words, sentences or clauses. A corpus could not be searched by word or sentence, and texts of the same kind came out with different structures depending on their source format.
+
+Word slots are also much lighter. Measured on a 567,000-word text:
+
+| | Character slots | Word slots |
+| --- | --- | --- |
+| Nodes | 4.51 M | 0.75 M |
+| `.tf` files | 19.5 MB | 7.6 MB |
+| Text-Fabric first load | 35.7 s | 7.4 s |
+| Context-Fabric first load | 38.8 s | 4.5 s |
+
+The old project classification mixed genre and tradition and had no effect on conversion. A document type now decides the structure the converter builds.
+
+### Use it [#use-it]
+
+Pick the type when you convert. The CLI passes options after `--` to the converter:
+
+```bash
+corpora convert psalms.xml -- --document-type scripture
+corpora convert letter.xml -- --document-type letter
+```
+
+Then query by word, sentence or verse. Reference units and logical units are separate hierarchies over the same words, so a sentence that crosses a verse boundary is one sentence. Go from one hierarchy to the other with intersection (`L.i`, or `&&` in a query), not containment:
+
+```python
+for sentence in F.otype.s("sentence"):
+    verses = L.i(sentence, otype="verse")  # every verse this sentence touches
+```
+
+TEI and PDF conversions in the CLI need `corpora-segment`; see [CLI setup](/cli#set-up-the-reader). The API conversion endpoints already include it. Corpora converted before this release have character slots: convert them again from source to get the new structure.
+
 ## API ownership and reference [#api-ownership-and-reference]
 
 The supported HTTP contract is the [versioned OpenAPI](https://api.exegia.co/v1/openapi.json). Managed corpus edits use UUID-based `/v1/corpora` routes, and project reference exchange uses `/v1/projects`. The existing service owns unversioned routes, including `/convert`. Typed Core converters use `/v1/conversions`.

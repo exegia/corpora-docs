@@ -74,20 +74,9 @@
       "description": "Workflow status for a project.",
       "values": ["draft", "started", "ready-for-review", "published", "failed"]
     },
-    "BookType": {
-      "description": "Classification of textual works.",
-      "values": [
-        "bible",
-        "commentary",
-        "lexicon",
-        "biography",
-        "review",
-        "manuscript",
-        "tanakh",
-        "quran",
-        "apocrypha",
-        "regular"
-      ]
+    "DocumentType": {
+      "description": "Document type that drives conversion. Each value names a data file in contracts/document-types/v1/.",
+      "values": ["book", "scripture", "document", "letter"]
     },
     "LanguageType": {
       "description": "Source languages for scriptural works.",

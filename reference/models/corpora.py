@@ -13,8 +13,6 @@ Block = TypedDict("Block", {
     "metadata": "Metadata",
 })
 
-type BookType = Literal["bible", "commentary", "lexicon", "biography", "review", "manuscript", "tanakh", "quran", "apocrypha", "regular"]
-
 CanonicalGraph = TypedDict("CanonicalGraph", {
     "schemaVersion": "str",
     "corpus": "NotRequired[dict[str, object] | None]",
@@ -104,11 +102,33 @@ CorpusIndex = TypedDict("CorpusIndex", {
     "node_types": "list[NodeTypeCount]",
 })
 
+CorpusManifest = TypedDict("CorpusManifest", {
+    "format": "str",
+    "name": "str",
+    "document_type": "DocumentType",
+    "document_type_version": "str",
+    "slot_type": "str",
+    "language": "str | None",
+    "licence": "str | None",
+    "source_format": "SourceFormat",
+    "source_sha256": "str",
+    "tei_sha256": "str",
+    "tools": "dict[str, str]",
+})
+
 CorpusPassage = TypedDict("CorpusPassage", {
     "ref": "str",
     "text": "str",
     "node": "int | None",
     "tokens": "list[PassageToken] | None",
+})
+
+CorpusReport = TypedDict("CorpusReport", {
+    "cache_key": "str",
+    "source_digest": "str",
+    "operation": "str",
+    "archive_base64": "str",
+    "validation_passed": "bool | None",
 })
 
 type CorpusSource = Literal["upload", "huggingface"]
@@ -137,21 +157,6 @@ CorpusVersionFile = TypedDict("CorpusVersionFile", {
     "kind": "VersionFileKind",
 })
 
-Doc4cfReport = TypedDict("Doc4cfReport", {
-    "cache_key": "str",
-    "source_digest": "str",
-    "operation": "str",
-    "archive_base64": "str",
-    "validation_passed": "bool | None",
-})
-
-Doc4cfVerdict = TypedDict("Doc4cfVerdict", {
-    "schema_version": "str",
-    "passed": "bool",
-    "source_sha256": "str",
-    "findings": "list[dict[str, object]]",
-})
-
 Document = TypedDict("Document", {
     "id": "str",
     "title": "str | None",
@@ -163,6 +168,8 @@ Document = TypedDict("Document", {
 type DocumentId = str
 
 type DocumentStatus = Literal["uploaded", "converted"]
+
+type DocumentType = Literal["book", "scripture", "document", "letter"]
 
 type EpochMillis = int
 
@@ -292,7 +299,7 @@ Project = TypedDict("Project", {
     "name": "str",
     "description": "str | None",
     "status": "ProjectStatus",
-    "type": "BookType | None",
+    "type": "DocumentType | None",
     "language": "list[LanguageType] | None",
     "category": "CategoryType | None",
     "creator_id": "str",
@@ -360,6 +367,13 @@ Source = TypedDict("Source", {
 })
 
 type SourceFormat = Literal["epub", "html", "tei", "pdf", "plain", "tf_zip", "tei_zip"]
+
+TeiCoverageVerdict = TypedDict("TeiCoverageVerdict", {
+    "schema_version": "str",
+    "passed": "bool",
+    "source_sha256": "str",
+    "findings": "list[dict[str, object]]",
+})
 
 TextRange = TypedDict("TextRange", {
     "start": "int",

@@ -4,6 +4,8 @@
 
 `epub` · `html` · `tei` · `pdf` · `plain` · `tf_zip` · `tei_zip`
 
+**Used by** [CorpusManifest](/core/models/corpus-manifest)
+
 ## Language reference [#language-reference]
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>

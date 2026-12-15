@@ -122,10 +122,12 @@ For a site or Markdown export, pass `context_key` to reuse your stored analysis,
 `feature_families.json` and `feature_relationships.json` at its root.
 The report checks the imported context against the corpus inventory before rendering.
 
+From [v1.1.2](https://github.com/exegia/corpora-api/releases/tag/v1.1.2) these paths replace `/v1/doc4cf/reports` and `/v1/doc4cf/mcp/`, which are removed. Only the paths and names changed; requests and responses are the same.
+
 | Operation | Endpoint | Access |
 | --- | --- | --- |
-| [Generate a report](/api/create_doc4cf_report_v1_doc4cf_reports_post) | `POST /v1/doc4cf/reports` | User |
-| [Retrieve a report](/api/read_doc4cf_report_v1_doc4cf_reports__cache_key__get) | `GET /v1/doc4cf/reports/{cache_key}` | User |
+| [Generate a report](/api/create_corpus_report_v1_corpus_reports_post) | `POST /v1/corpus-reports` | User |
+| [Retrieve a report](/api/read_corpus_report_v1_corpus_reports__cache_key__get) | `GET /v1/corpus-reports/{cache_key}` | User |
 
 | Operation | Path | Access |
 | --- | --- | --- |
@@ -137,6 +139,8 @@ The report checks the imported context against the corpus inventory before rende
 | [POST Convert PDF to TEI and Text-Fabric](/api/convert_pdf_v1_conversions_pdf_to_tf_post) | `/v1/conversions/pdf-to-tf` | Service |
 | [POST Convert TEI to Text-Fabric](/api/convert_tei_v1_conversions_tei_to_tf_post) | `/v1/conversions/tei-to-tf` | Service |
 | [POST Detect or select language](/api/detect_language_v1_language_detect_post) | `/v1/language/detect` | Service |
+
+From v1.1.2 the TEI and PDF conversions return bundles with word slots and the node types of their [document type](/core#document-types), in the format `corpora-tei-to-tf/2`. The endpoints take only the file: declare the type in the TEI header (see the [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md)), otherwise the bundle uses `document`. The service runs the segmenter itself.
 
 </Accordion>
 </Accordions>

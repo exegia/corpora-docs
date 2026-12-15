@@ -24,7 +24,7 @@ corpora convert scan.pdf -o scan-tf -- --languages eng+heb
 | `-f`, `--format` | `epub`, `tei` or `pdf`. Guessed from the extension |
 | `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
 | `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
-| `--max-slots` | EPUB and TEI: character limit. EPUB defaults to `8000000`; there is no upper ceiling |
+| `--max-slots` | EPUB: character limit, default `8000000`, with no upper ceiling. TEI: word limit, default the converter's `1000000` |
 | `--job-id UUID` | EPUB only: [save progress and the bundle](/cli#save-an-epub-job) to your account. Reuse the ID to retry |
 | `--save-job` | EPUB only: create that job ID for you and print it |
 | `--api-url` | API origin for the saved job |
@@ -50,7 +50,7 @@ Raise the limit and run it again, for example `--max-slots 20000000`. Covers and
 
 ![Recorded terminal output for a valid corpus, with passing Text-Fabric and Context-Fabric loader checks.](/images/cli/corpora-validate.svg)
 
-`CORPUS` is a bundle folder from `convert`, or a `.zip`, `.corpus`, `.cusx` or `.ctei` archive. `--json` prints the verdict as one JSON object, errors included.
+`CORPUS` is a bundle folder from `convert`, or a raw Text-Fabric `.zip` or a `.corpus` archive. `--json` prints the verdict as one JSON object, errors included.
 
 For a converted TEI bundle, `--tei-report DIR` writes an offline feature coverage report to a new folder and prints that folder instead of running the loader checks. A failed coverage check exits 1. Run `corpora validate` again without the option when you need both.
 
@@ -168,4 +168,4 @@ graph
 </Accordion>
 </Accordions>
 
-Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [Doc4CF reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/doc4cf/reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.
+Both run Core's report worker. Install `corpora-report-worker` on your path or set `CORPORA_REPORT_WORKER_BIN`. Both names are new in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1); earlier releases look for `corpora-doc4cf` and `CORPORA_DOC4CF_BIN`. For the hosted equivalent, use [corpus reports](/api/endpoints#checks-and-conversion): send a signed-in user's token and JSON containing `operation` and `archive_base64` to `POST /v1/corpus-reports`. The response includes the report's `cache_key`, `source_digest`, and base64-encoded archive.

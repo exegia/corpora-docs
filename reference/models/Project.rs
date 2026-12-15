@@ -9,9 +9,9 @@ pub struct Project {
     pub description: Option<String>,
     /// Workflow status.
     pub status: ProjectStatus,
-    /// Work classification.
+    /// Document type that drives conversion.
     #[serde(rename = "type")]
-    pub r#type: Option<BookType>,
+    pub r#type: Option<DocumentType>,
     /// Source languages for scriptural types; empty when not applicable.
     pub language: Option<Vec<LanguageType>>,
     /// Content category for categorized types.

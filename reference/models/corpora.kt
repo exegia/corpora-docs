@@ -18,20 +18,6 @@ data class Block(
 ) : Node
 
 @Serializable
-enum class BookType {
-    @SerialName("bible") Bible,
-    @SerialName("commentary") Commentary,
-    @SerialName("lexicon") Lexicon,
-    @SerialName("biography") Biography,
-    @SerialName("review") Review,
-    @SerialName("manuscript") Manuscript,
-    @SerialName("tanakh") Tanakh,
-    @SerialName("quran") Quran,
-    @SerialName("apocrypha") Apocrypha,
-    @SerialName("regular") Regular
-}
-
-@Serializable
 data class CanonicalGraph(
     val `schemaVersion`: String,
     val `corpus`: Map<String, JsonElement>? = null,
@@ -157,11 +143,35 @@ data class CorpusIndex(
 )
 
 @Serializable
+data class CorpusManifest(
+    val `format`: String,
+    val `name`: String,
+    val `document_type`: DocumentType,
+    val `document_type_version`: String,
+    val `slot_type`: String,
+    val `language`: String?,
+    val `licence`: String?,
+    val `source_format`: SourceFormat,
+    val `source_sha256`: String,
+    val `tei_sha256`: String,
+    val `tools`: Map<String, String>,
+)
+
+@Serializable
 data class CorpusPassage(
     val `ref`: String,
     val `text`: String,
     val `node`: Long?,
     val `tokens`: List<PassageToken>?,
+)
+
+@Serializable
+data class CorpusReport(
+    val `cache_key`: String,
+    val `source_digest`: String,
+    val `operation`: String,
+    val `archive_base64`: String,
+    val `validation_passed`: Boolean?,
 )
 
 @Serializable
@@ -205,23 +215,6 @@ data class CorpusVersionFile(
 )
 
 @Serializable
-data class Doc4cfReport(
-    val `cache_key`: String,
-    val `source_digest`: String,
-    val `operation`: String,
-    val `archive_base64`: String,
-    val `validation_passed`: Boolean?,
-)
-
-@Serializable
-data class Doc4cfVerdict(
-    val `schema_version`: String,
-    val `passed`: Boolean,
-    val `source_sha256`: String,
-    val `findings`: List<Map<String, JsonElement>>,
-)
-
-@Serializable
 data class Document(
     val `id`: String,
     val `title`: String?,
@@ -236,6 +229,14 @@ typealias DocumentId = String
 enum class DocumentStatus {
     @SerialName("uploaded") Uploaded,
     @SerialName("converted") Converted
+}
+
+@Serializable
+enum class DocumentType {
+    @SerialName("book") Book,
+    @SerialName("scripture") Scripture,
+    @SerialName("document") Document,
+    @SerialName("letter") Letter
 }
 
 typealias EpochMillis = Long
@@ -431,7 +432,7 @@ data class Project(
     val `name`: String,
     val `description`: String?,
     val `status`: ProjectStatus,
-    val `type`: BookType?,
+    val `type`: DocumentType?,
     val `language`: List<LanguageType>?,
     val `category`: CategoryType?,
     val `creator_id`: String,
@@ -524,6 +525,14 @@ enum class SourceFormat {
     @SerialName("tf_zip") TfZip,
     @SerialName("tei_zip") TeiZip
 }
+
+@Serializable
+data class TeiCoverageVerdict(
+    val `schema_version`: String,
+    val `passed`: Boolean,
+    val `source_sha256`: String,
+    val `findings`: List<Map<String, JsonElement>>,
+)
 
 @Serializable
 data class TextRange(

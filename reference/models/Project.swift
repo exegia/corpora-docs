@@ -8,8 +8,8 @@ public struct Project: Codable, Equatable, Sendable {
     public var description: String?
     /// Workflow status.
     public var status: ProjectStatus
-    /// Work classification.
-    public var type: BookType?
+    /// Document type that drives conversion.
+    public var type: DocumentType?
     /// Source languages for scriptural types; empty when not applicable.
     public var language: [LanguageType]?
     /// Content category for categorized types.
@@ -37,7 +37,7 @@ public struct Project: Codable, Equatable, Sendable {
         case updatedAt = "updated_at"
     }
 
-    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: BookType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
+    public init(id: UUID, name: String, description: String? = nil, status: ProjectStatus, type: DocumentType? = nil, language: [LanguageType]? = nil, category: CategoryType? = nil, creatorId: UUID, organizationId: UUID? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.name = name
         self.description = description

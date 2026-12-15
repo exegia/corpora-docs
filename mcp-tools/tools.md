@@ -43,4 +43,4 @@ Call `create_corpus_report` with the archive and operation, then pass the return
 ```
 
 
-For an HTTP client, create a report with `POST /v1/doc4cf/reports`, then retrieve it with `GET /v1/doc4cf/reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)
+For an HTTP client, create a report with `POST /v1/corpus-reports`, then retrieve it with `GET /v1/corpus-reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)

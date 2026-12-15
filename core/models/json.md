@@ -1,6 +1,6 @@
 # Json (https://docs.exegia.co/core/models/json)
 
-**Used by** [CanonicalGraph](/core/models/canonical-graph), [CorpusIndex](/core/models/corpus-index), [Doc4cfVerdict](/core/models/doc4cf-verdict)
+**Used by** [CanonicalGraph](/core/models/canonical-graph), [CorpusIndex](/core/models/corpus-index), [TeiCoverageVerdict](/core/models/tei-coverage-verdict)
 
 ## Language reference [#language-reference]
 

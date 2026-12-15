@@ -8,8 +8,8 @@ export interface Project {
   description: string | null
   /** Workflow status. */
   status: ProjectStatus
-  /** Work classification. */
-  type: BookType | null
+  /** Document type that drives conversion. */
+  type: DocumentType | null
   /** Source languages for scriptural types; empty when not applicable. */
   language: LanguageType[] | null
   /** Content category for categorized types. */

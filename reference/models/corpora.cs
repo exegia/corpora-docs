@@ -39,21 +39,6 @@ public record Block : Node
     public required Metadata @metadata { get; init; }
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter<BookType>))]
-public enum BookType
-{
-    [JsonStringEnumMemberName("bible")] Bible,
-    [JsonStringEnumMemberName("commentary")] Commentary,
-    [JsonStringEnumMemberName("lexicon")] Lexicon,
-    [JsonStringEnumMemberName("biography")] Biography,
-    [JsonStringEnumMemberName("review")] Review,
-    [JsonStringEnumMemberName("manuscript")] Manuscript,
-    [JsonStringEnumMemberName("tanakh")] Tanakh,
-    [JsonStringEnumMemberName("quran")] Quran,
-    [JsonStringEnumMemberName("apocrypha")] Apocrypha,
-    [JsonStringEnumMemberName("regular")] Regular
-}
-
 public record CanonicalGraph
 {
     [JsonPropertyName("schemaVersion")]
@@ -236,6 +221,32 @@ public record CorpusIndex
     public required List<NodeTypeCount> @node_types { get; init; }
 }
 
+public record CorpusManifest
+{
+    [JsonPropertyName("format")]
+    public required string @format { get; init; }
+    [JsonPropertyName("name")]
+    public required string @name { get; init; }
+    [JsonPropertyName("document_type")]
+    public required DocumentType @document_type { get; init; }
+    [JsonPropertyName("document_type_version")]
+    public required string @document_type_version { get; init; }
+    [JsonPropertyName("slot_type")]
+    public required string @slot_type { get; init; }
+    [JsonPropertyName("language")]
+    public required string? @language { get; init; }
+    [JsonPropertyName("licence")]
+    public required string? @licence { get; init; }
+    [JsonPropertyName("source_format")]
+    public required SourceFormat @source_format { get; init; }
+    [JsonPropertyName("source_sha256")]
+    public required string @source_sha256 { get; init; }
+    [JsonPropertyName("tei_sha256")]
+    public required string @tei_sha256 { get; init; }
+    [JsonPropertyName("tools")]
+    public required Dictionary<string, string> @tools { get; init; }
+}
+
 public record CorpusPassage
 {
     [JsonPropertyName("ref")]
@@ -246,6 +257,20 @@ public record CorpusPassage
     public required long? @node { get; init; }
     [JsonPropertyName("tokens")]
     public required List<PassageToken>? @tokens { get; init; }
+}
+
+public record CorpusReport
+{
+    [JsonPropertyName("cache_key")]
+    public required string @cache_key { get; init; }
+    [JsonPropertyName("source_digest")]
+    public required string @source_digest { get; init; }
+    [JsonPropertyName("operation")]
+    public required string @operation { get; init; }
+    [JsonPropertyName("archive_base64")]
+    public required string @archive_base64 { get; init; }
+    [JsonPropertyName("validation_passed")]
+    public required bool? @validation_passed { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CorpusSource>))]
@@ -303,32 +328,6 @@ public record CorpusVersionFile
     public required VersionFileKind @kind { get; init; }
 }
 
-public record Doc4cfReport
-{
-    [JsonPropertyName("cache_key")]
-    public required string @cache_key { get; init; }
-    [JsonPropertyName("source_digest")]
-    public required string @source_digest { get; init; }
-    [JsonPropertyName("operation")]
-    public required string @operation { get; init; }
-    [JsonPropertyName("archive_base64")]
-    public required string @archive_base64 { get; init; }
-    [JsonPropertyName("validation_passed")]
-    public required bool? @validation_passed { get; init; }
-}
-
-public record Doc4cfVerdict
-{
-    [JsonPropertyName("schema_version")]
-    public required string @schema_version { get; init; }
-    [JsonPropertyName("passed")]
-    public required bool @passed { get; init; }
-    [JsonPropertyName("source_sha256")]
-    public required string @source_sha256 { get; init; }
-    [JsonPropertyName("findings")]
-    public required List<Dictionary<string, JsonElement>> @findings { get; init; }
-}
-
 public record Document
 {
     [JsonPropertyName("id")]
@@ -348,6 +347,15 @@ public enum DocumentStatus
 {
     [JsonStringEnumMemberName("uploaded")] Uploaded,
     [JsonStringEnumMemberName("converted")] Converted
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<DocumentType>))]
+public enum DocumentType
+{
+    [JsonStringEnumMemberName("book")] Book,
+    [JsonStringEnumMemberName("scripture")] Scripture,
+    [JsonStringEnumMemberName("document")] Document,
+    [JsonStringEnumMemberName("letter")] Letter
 }
 
 public record IndexItem
@@ -622,7 +630,7 @@ public record Project
     [JsonPropertyName("status")]
     public required ProjectStatus @status { get; init; }
     [JsonPropertyName("type")]
-    public required BookType? @type { get; init; }
+    public required DocumentType? @type { get; init; }
     [JsonPropertyName("language")]
     public required List<LanguageType>? @language { get; init; }
     [JsonPropertyName("category")]
@@ -753,6 +761,18 @@ public enum SourceFormat
     [JsonStringEnumMemberName("plain")] Plain,
     [JsonStringEnumMemberName("tf_zip")] TfZip,
     [JsonStringEnumMemberName("tei_zip")] TeiZip
+}
+
+public record TeiCoverageVerdict
+{
+    [JsonPropertyName("schema_version")]
+    public required string @schema_version { get; init; }
+    [JsonPropertyName("passed")]
+    public required bool @passed { get; init; }
+    [JsonPropertyName("source_sha256")]
+    public required string @source_sha256 { get; init; }
+    [JsonPropertyName("findings")]
+    public required List<Dictionary<string, JsonElement>> @findings { get; init; }
 }
 
 public record TextRange

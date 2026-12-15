@@ -20,9 +20,6 @@ export interface Block {
   metadata: Metadata
 }
 
-/** Classification of textual works. */
-export type BookType = "bible" | "commentary" | "lexicon" | "biography" | "review" | "manuscript" | "tanakh" | "quran" | "apocrypha" | "regular"
-
 /** One parsed document as Context Fabric v1 entities, using legacy graph.json wire keys. */
 export interface CanonicalGraph {
   /** Context Fabric schema version; currently 1.0.0. */
@@ -179,6 +176,32 @@ export interface CorpusIndex {
   nodeTypes: NodeTypeCount[]
 }
 
+/** The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file. */
+export interface CorpusManifest {
+  /** Always "corpus". */
+  format: string
+  /** Display name. */
+  name: string
+  /** Document type the dataset was built with. */
+  documentType: DocumentType
+  /** Version of that document type. */
+  documentTypeVersion: string
+  /** Slot node type of the dataset. */
+  slotType: string
+  /** Main language as a BCP 47 tag. */
+  language: string | null
+  /** Licence statement. */
+  licence: string | null
+  /** Format of the original file. */
+  sourceFormat: SourceFormat
+  /** SHA-256 of the original file, which is not in the archive. */
+  sourceSha256: string
+  /** SHA-256 of the TEI the dataset was built from, which is not in the archive. */
+  teiSha256: string
+  /** Name and version of each tool that produced the dataset. */
+  tools: Record<string, string>
+}
+
 /** Text passage from a corpus. */
 export interface CorpusPassage {
   /** Passage reference. */
@@ -189,6 +212,20 @@ export interface CorpusPassage {
   node: number | null
   /** Tokenized form. */
   tokens: PassageToken[] | null
+}
+
+/** Owner-scoped export of a corpus report operation on an immutable source archive. */
+export interface CorpusReport {
+  /** Digest of the worker version, input archive and operation options. */
+  cacheKey: string
+  /** SHA-256 of the input ZIP bytes. */
+  sourceDigest: string
+  /** Report operation used to create the export. */
+  operation: string
+  /** Base64-encoded ZIP containing the portable report files. */
+  archiveBase64: string
+  /** TEI validation outcome when applicable. */
+  validationPassed: boolean | null
 }
 
 /** Origin of a corpus document. */
@@ -235,32 +272,6 @@ export interface CorpusVersionFile {
   kind: VersionFileKind
 }
 
-/** Owner-scoped export of a Doc4CF operation on an immutable source archive. */
-export interface Doc4cfReport {
-  /** Digest of the worker version, input archive and operation options. */
-  cacheKey: string
-  /** SHA-256 of the input ZIP bytes. */
-  sourceDigest: string
-  /** Doc4CF operation used to create the export. */
-  operation: string
-  /** Base64-encoded ZIP containing the portable report files. */
-  archiveBase64: string
-  /** TEI validation outcome when applicable. */
-  validationPassed: boolean | null
-}
-
-/** Versioned TEI feature coverage check bound to an inventory source digest. */
-export interface Doc4cfVerdict {
-  /** Version of the Corpora verdict format. */
-  schemaVersion: string
-  /** Whether all TEI coverage rules passed. */
-  passed: boolean
-  /** Digest measured by the Doc4CF inventory. */
-  sourceSha256: string
-  /** Feature name, expected coverage and observed measurements for each violation. */
-  findings: Record<string, unknown>[]
-}
-
 /** A single document within a corpus. */
 export interface Document {
   /** Identity within its corpus. */
@@ -279,6 +290,9 @@ export type DocumentId = string
 
 /** Processing status of a corpus document. */
 export type DocumentStatus = "uploaded" | "converted"
+
+/** Document type that drives conversion. Each value names a data file in contracts/document-types/v1/. */
+export type DocumentType = "book" | "scripture" | "document" | "letter"
 
 export type EpochMillis = number
 
@@ -491,8 +505,8 @@ export interface Project {
   description: string | null
   /** Workflow status. */
   status: ProjectStatus
-  /** Work classification. */
-  type: BookType | null
+  /** Document type that drives conversion. */
+  type: DocumentType | null
   /** Source languages for scriptural types; empty when not applicable. */
   language: LanguageType[] | null
   /** Content category for categorized types. */
@@ -608,6 +622,18 @@ export interface Source {
 
 /** Formats the conversion service accepts; .xml routes to tei (corpora-py#105). */
 export type SourceFormat = "epub" | "html" | "tei" | "pdf" | "plain" | "tf_zip" | "tei_zip"
+
+/** Versioned TEI feature coverage check bound to an inventory source digest. */
+export interface TeiCoverageVerdict {
+  /** Version of the Corpora verdict format. */
+  schemaVersion: string
+  /** Whether all TEI coverage rules passed. */
+  passed: boolean
+  /** Digest measured by the feature inventory. */
+  sourceSha256: string
+  /** Feature name, expected coverage and observed measurements for each violation. */
+  findings: Record<string, unknown>[]
+}
 
 /** Unicode scalar range within a block's text. */
 export interface TextRange {
