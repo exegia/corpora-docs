@@ -98,7 +98,7 @@ Only advertise operations whose required runtime is actually available. The
 initial operation takes an unencrypted EPUB, a fresh output directory, and an
 optional `repair` boolean defaulting to `false`. Repair may only use the core
 converter's audited policy, and it applies only when validation finds blocking
-issues. The optional `max_slots` integer bounds the character slots the core
+issues. The optional `max_slots` integer bounds the word slots the core
 tools may project. Any positive integer is accepted; corpora-core has no fixed
 ceiling, and its 500 MiB archive and expanded-byte limits still apply. It
 defaults to 8000000, above the core's own 1000000 default, because the sidecar
