@@ -108,8 +108,8 @@
           "description": "Workflow status."
         },
         "type": {
-          "type": "BookType?",
-          "description": "Work classification."
+          "type": "DocumentType?",
+          "description": "Document type that drives conversion."
         },
         "language": {
           "type": "LanguageType[]?",
