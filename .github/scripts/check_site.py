@@ -7,7 +7,10 @@ from pathlib import Path
 site = Path(sys.argv[1])
 spec = json.loads(Path("docs/openapi.json").read_text())
 tree, = (site / "_fumapress/page-tree").glob("default.*.json")
-children = json.loads(tree.read_text())["data"]["children"]
+tree_data = json.loads(tree.read_text())
+if isinstance(tree_data.get("data"), str):
+    tree_data["data"] = json.loads(tree_data["data"])
+children = tree_data["data"]["children"]
 libraries = next(node for node in children if node["name"] == "Libraries")
 expected = ["API", "GraphQL", "CLI", "MCP", "Core", "Data", "Auth"]
 if [node["name"] for node in libraries["children"]] != expected:
