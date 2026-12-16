@@ -269,6 +269,56 @@
         }
       }
     },
+    "CorpusManifest": {
+      "description": "The manifest.yml of a .corpus archive. The archive holds the manifest, the Text-Fabric dataset, the compiled cache and the version history; it contains neither the TEI nor the source file.",
+      "table": false,
+      "fields": {
+        "format": {
+          "type": "String",
+          "description": "Always \"corpus\"."
+        },
+        "name": {
+          "type": "String",
+          "description": "Display name."
+        },
+        "document_type": {
+          "type": "DocumentType",
+          "description": "Document type the dataset was built with."
+        },
+        "document_type_version": {
+          "type": "String",
+          "description": "Version of that document type."
+        },
+        "slot_type": {
+          "type": "String",
+          "description": "Slot node type of the dataset."
+        },
+        "language": {
+          "type": "String?",
+          "description": "Main language as a BCP 47 tag."
+        },
+        "licence": {
+          "type": "String?",
+          "description": "Licence statement."
+        },
+        "source_format": {
+          "type": "SourceFormat",
+          "description": "Format of the original file."
+        },
+        "source_sha256": {
+          "type": "String",
+          "description": "SHA-256 of the original file, which is not in the archive."
+        },
+        "tei_sha256": {
+          "type": "String",
+          "description": "SHA-256 of the TEI the dataset was built from, which is not in the archive."
+        },
+        "tools": {
+          "type": "Map<String, String>",
+          "description": "Name and version of each tool that produced the dataset."
+        }
+      }
+    },
     "Corpus": {
       "description": "A collection of related documents.",
       "table": false,
