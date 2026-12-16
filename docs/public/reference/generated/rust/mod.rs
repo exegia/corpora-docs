@@ -3,7 +3,7 @@
 
 pub mod enums;
 pub mod conversion;
-pub mod doc4cf;
+pub mod corpus_reports;
 pub mod document;
 pub mod explore;
 pub mod ingest;
@@ -12,7 +12,7 @@ pub mod platform;
 
 pub use enums::*;
 pub use conversion::*;
-pub use doc4cf::*;
+pub use corpus_reports::*;
 pub use document::*;
 pub use explore::*;
 pub use ingest::*;
