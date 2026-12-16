@@ -35,7 +35,7 @@ def refresh(checkout: Path, revision: str) -> None:
             if destination == "generated/python" and rel.name not in {
                 "document.py",
                 "canonical_graph.py",
-                "doc4cf.py",
+                "corpus_reports.py",
             }:
                 continue
             out = folder / rel

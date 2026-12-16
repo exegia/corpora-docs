@@ -3,15 +3,15 @@
 
 import Foundation
 //
-// Domain `doc4cf`: Corpora verdict for the Doc4CF feature inventory of a TEI conversion.
+// Domain `corpus_reports`: Corpora verdict for the feature inventory of a TEI conversion.
 
-/// Owner-scoped export of a Doc4CF operation on an immutable source archive.
-public struct Doc4cfReport: Codable, Equatable, Sendable {
+/// Owner-scoped export of a corpus report operation on an immutable source archive.
+public struct CorpusReport: Codable, Equatable, Sendable {
     /// Digest of the worker version, input archive and operation options.
     public var cacheKey: String
     /// SHA-256 of the input ZIP bytes.
     public var sourceDigest: String
-    /// Doc4CF operation used to create the export.
+    /// Report operation used to create the export.
     public var operation: String
     /// Base64-encoded ZIP containing the portable report files.
     public var archiveBase64: String
@@ -36,12 +36,12 @@ public struct Doc4cfReport: Codable, Equatable, Sendable {
 }
 
 /// Versioned TEI feature coverage check bound to an inventory source digest.
-public struct Doc4cfVerdict: Codable, Equatable, Sendable {
+public struct TeiCoverageVerdict: Codable, Equatable, Sendable {
     /// Version of the Corpora verdict format.
     public var schemaVersion: String
     /// Whether all TEI coverage rules passed.
     public var passed: Bool
-    /// Digest measured by the Doc4CF inventory.
+    /// Digest measured by the feature inventory.
     public var sourceSha256: String
     /// Feature name, expected coverage and observed measurements for each violation.
     public var findings: [[String: JSONValue]]

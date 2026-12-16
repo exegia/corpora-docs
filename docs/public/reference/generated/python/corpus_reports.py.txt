@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 
-class Doc4cfReport(BaseModel):
+class CorpusReport(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     cache_key: str
@@ -14,7 +14,7 @@ class Doc4cfReport(BaseModel):
     validation_passed: bool | None
 
 
-class Doc4cfVerdict(BaseModel):
+class TeiCoverageVerdict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     schema_version: str
