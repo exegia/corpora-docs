@@ -123,8 +123,8 @@ for (const name of ordered) {
       const pythonFile = {
         TextRange: "document",
         CanonicalGraph: "canonical_graph",
-        Doc4cfReport: "doc4cf",
-        Doc4cfVerdict: "doc4cf",
+        CorpusReport: "corpus_reports",
+        TeiCoverageVerdict: "corpus_reports",
       }[name];
       const isPythonBinding = lang === "Python" && pythonFile;
       if (isPythonBinding) {
