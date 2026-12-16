@@ -1,10 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-// Fumadocs OpenAPI 12.6.2 leaves sampled schema examples as magic proxies.
+// Fumadocs OpenAPI 12.6.2 and 12.6.14 leave sampled schema examples as magic proxies.
 // Its playground later calls structuredClone on the example and blanks the page.
 const packageRoot = new URL("../node_modules/fumadocs-openapi/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("package.json", packageRoot), "utf8"));
-if (manifest.version !== "12.6.2") {
+if (!["12.6.2", "12.6.14"].includes(manifest.version)) {
   throw new Error(`Review the OpenAPI example patch for fumadocs-openapi ${manifest.version}`);
 }
 

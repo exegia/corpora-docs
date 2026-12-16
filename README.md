@@ -1,13 +1,127 @@
-# Corpora Docs
+<div align="center">
+  <img src="docs/public/corpora-logo.svg" alt="Corpora" width="120" />
 
-This repository publishes [docs.exegia.co](https://docs.exegia.co). The Astro/Fumapress application lives in `docs/`. Edit its guides in `docs/content/`. The previous backend README remains in `backend/README.md`.
+# corpora-docs
 
-Use Node 24, npm and Python 3. Run `make setup` to install the locked dependencies, `npm --prefix docs run dev` to preview, and `make ci` for the typecheck, production build, generated API pages and navigation checks. The site build reads the checked-in section mirrors and Core snapshot offline.
+[![Release](https://img.shields.io/github/v/release/exegia/corpora-docs?style=flat-square)](https://github.com/exegia/corpora-docs/releases)
+[![Pages](https://img.shields.io/github/actions/workflow/status/exegia/corpora-docs/pages.yml?branch=main&label=pages&style=flat-square)](https://github.com/exegia/corpora-docs/actions/workflows/pages.yml)
+[![Site](https://img.shields.io/website?url=https%3A%2F%2Fdocs.exegia.co&label=docs.exegia.co&style=flat-square)](https://docs.exegia.co)
+[![Secret scan](https://img.shields.io/github/actions/workflow/status/exegia/corpora-docs/secret-scan.yml?branch=main&label=secret%20scan&style=flat-square)](https://github.com/exegia/corpora-docs/actions/workflows/secret-scan.yml)
 
-## Publishing
+**📚 One documentation site for every Corpora project: guides, API reference and product specs, published at [docs.exegia.co](https://docs.exegia.co).**
 
-Open a feature PR against `dev`. Ready PRs run the docs typecheck, site build and navigation checks. The daily promotion merges reviewed work from `dev` into `next`, where automation cuts a draft `release/vX.Y.Z` PR. A merge to `main` builds the static site, then uses the automation App to push the verified output to `gh-pages` with Git. GitHub Pages serves it at `docs.exegia.co`. Readers can search the generated index in their browser.
+[Read the docs](https://docs.exegia.co) · [Releases](https://github.com/exegia/corpora-docs/releases) · [Changelog](CHANGELOG.md)
 
-Release PRs run `make pack` to archive the static build. Pages publishes from the root of `gh-pages`. To restore a previous site, revert its publication commit on that branch.
+</div>
 
-[Documentation ownership and release updates](contributing/multi-repo-docs.mdx) · [Site implementation](docs/README.md)
+## Overview
+
+This repository builds and publishes [docs.exegia.co](https://docs.exegia.co).
+The site is an [Astro](https://astro.build) application using Fumapress, and
+it lives in `docs/`. Every guide is an MDX file under `docs/content/`.
+
+The source code of each Corpora project lives in its own repository. This one
+holds the documentation for all of them, so readers have a single place to
+look.
+
+## ✨ What is on the site
+
+| Section | Covers | Source |
+| --- | --- | --- |
+| [Install](https://docs.exegia.co/install) and [Develop](https://docs.exegia.co/dev) | Getting the tools and a local stack running | `docs/content/install.mdx`, `dev.mdx` |
+| [API](https://docs.exegia.co/api) and [GraphQL](https://docs.exegia.co/graphql) | Every hosted HTTP operation, generated from the deployed OpenAPI contract, plus the GraphQL schema and explorer | `docs/content/api/`, `graphql/`, `docs/openapi.json` |
+| [CLI](https://docs.exegia.co/cli) | Converting, validating and inspecting corpora from a terminal | `docs/content/cli/` |
+| [MCP tools](https://docs.exegia.co/mcp-tools) | Tools that AI assistants can call | `docs/content/mcp-tools/` |
+| [Data](https://docs.exegia.co/data) | Database schema, migrations and storage | `docs/content/data/` |
+| [Auth](https://docs.exegia.co/auth) | The Supabase authentication plugin and its components | `docs/content/auth/` |
+| [The project](https://docs.exegia.co/project/overview) | Product overview, specification and design briefs | `docs/content/project/` |
+
+## 🚀 Quick start
+
+You need [Bun](https://bun.sh), Node 24 and Python 3.
+
+```bash
+git clone https://github.com/exegia/corpora-docs.git
+cd corpora-docs/docs
+bun install
+bun run dev
+```
+
+Open the address that `bun run dev` prints. Edit any file under
+`docs/content/` and the page reloads.
+
+To add a page, create an `.mdx` file with a `title` and `description` in its
+front matter, then list it in the `meta.json` of the same folder so it appears
+in the sidebar. Images go in `docs/public/` and are linked from the site root,
+for example `/images/cli/corpora-help.svg`.
+
+## ✅ Checks
+
+Run the same checks as CI from the repository root before you open a PR:
+
+```bash
+make ci
+```
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | Installs the locked site dependencies |
+| `make ci` | Typechecks, builds the site and verifies the sidebar, API pages and cross-guide links |
+| `make pack` | Runs `make ci`, then archives the static site as `dist/corpora-docs.tar.gz` |
+| `make bump-info` | Shows the version the next release would get |
+| `make help` | Lists every target |
+
+## 📦 Publishing
+
+Work moves through three branches, and each step is a pull request.
+
+```mermaid
+graph LR
+    A[feature branch] -->|PR| B[dev]
+    B -->|promote| C[next]
+    C -->|release/vX.Y.Z| D[main]
+    D -->|build| E[gh-pages]
+    E --> F[docs.exegia.co]
+```
+
+1. Open a PR against `dev`. Name the branch `<type>/<slug>` and give the PR a
+   Conventional Commit title, for example `docs(cli): describe saved jobs`.
+2. A daily promotion opens a `dev` → `next` PR. You can also start it by hand
+   from the **Promote to next** workflow.
+3. A push to `next` cuts a draft `release/vX.Y.Z` PR into `main`.
+4. Merging that PR tags the release, builds the static site and pushes it to
+   `gh-pages`. GitHub Pages serves it at `docs.exegia.co`.
+
+To restore an earlier version of the site, revert its publication commit on
+`gh-pages`.
+
+## 🔗 Corpora repositories
+
+Each guide documents a project that lives in its own repository. When one of
+them ships a release, review the matching section here.
+
+| Repository | What it is | Documented in |
+| --- | --- | --- |
+| [corpora-api](https://github.com/exegia/corpora-api) | Hosted HTTP and GraphQL API | [API](https://docs.exegia.co/api), [GraphQL](https://docs.exegia.co/graphql) |
+| [corpora-cli](https://github.com/exegia/corpora-cli) | Terminal tools for converting and validating corpora | [CLI](https://docs.exegia.co/cli) |
+| [corpora-data](https://github.com/exegia/corpora-data) 🔒 | Supabase schema, migrations and local stack | [Data](https://docs.exegia.co/data) |
+| [corpora-auth](https://github.com/exegia/corpora-auth) | Supabase authentication plugin for Tauri v2, with an auth UI kit | [Auth](https://docs.exegia.co/auth) |
+| [corpora-ui](https://github.com/exegia/corpora-ui) | Shared UI components and libraries | [The project](https://docs.exegia.co/project/overview) |
+| [corpora-web](https://github.com/exegia/corpora-web) | Web application | [The project](https://docs.exegia.co/project/overview) |
+| [corpora-linking](https://github.com/exegia/corpora-linking) | Reference linking integration | [Reference linking](https://docs.exegia.co/cli/reference-linking) |
+| [corpora-template](https://github.com/exegia/corpora-template) | Repository template that this release workflow comes from | — |
+
+🔒 marks a private repository. You need access to the `exegia` organization to
+open it.
+
+## 🤝 Contributing
+
+Read [Documentation ownership and release updates](docs/content/contributing/multi-repo-docs.mdx)
+before you change a guide. It says which repository owns each section and what
+to review when that repository ships a release.
+
+AI coding agents should start from [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md)
+has the full codebase guide.
+
+Keep claims tied to released behaviour. When a guide describes a shipped
+feature, link the release or the merged change that shipped it.
