@@ -117,6 +117,43 @@ are suggestions or findings, not permission to modify the source. Large reports
 must be emitted as separate bounded messages, not truncated silently. If one
 diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
 
+## Archive operations and the TEI review route
+
+When the Core validator is installed (or `CORPORA_CORE_PYTHON` points to it),
+`ready.capabilities` also lists `source_to_corpus`, `source_to_tei` and
+`tei_to_corpus`. They take an absolute local `input.path` and `output.path` like
+`epub_to_tf`, and publish to a new path. The input is a `.txt`, `.md`, `.pdf`,
+`.epub` or TEI `.xml` file.
+
+| Operation | Output path | `outputs[].kind` | Options |
+| --- | --- | --- | --- |
+| `source_to_corpus` | A new `.corpus` file | `corpus` | None |
+| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | None |
+| `tei_to_corpus` | A new `.corpus` file | `corpus` | `expected_tei_sha256` (required) |
+
+Use `source_to_tei` and `tei_to_corpus` to let the reader review the TEI before
+building the corpus:
+
+1. `source_to_tei` writes a TEI folder with `text.xml`, `report.json` and
+   `detection.json`. It sends an `info` diagnostic with code `tei_ready`. Its
+   `message` is a JSON string with the `title`, `document_type`, `tei_sha256`,
+   `source_format`, the number of `findings` and the document-type `detection`.
+2. The app shows the TEI and findings to the reader.
+3. `tei_to_corpus` takes the `text.xml` of that folder as `input.path`, and
+   `expected_tei_sha256`, the 64-character hexadecimal `tei_sha256` the reader
+   validated. If `text.xml` no longer matches, the job fails with
+   `tei_not_validated`. Any other input name fails with `invalid_input`, and a
+   missing or malformed hash fails with `invalid_options`.
+
+An invalid output path fails with `invalid_output`. Options other than those in
+the table fail with `invalid_options`.
+
+When `source_to_tei` converts a PDF, its legibility gate can refuse the file.
+The job then fails with the error code `legibility_gate` and writes no TEI. The
+message gives the score and the minimum, and asks for a better-quality PDF: a
+clean scan at 300 dpi or more, or a PDF with a text layer. Each weak page and
+issue is reported as a `diagnostic` event.
+
 ## Cancellation and terminal results
 
 ```json
