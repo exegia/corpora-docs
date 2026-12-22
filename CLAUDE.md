@@ -146,6 +146,7 @@ Never add a fingerprint for a real credential. Rotate it instead.
 | [corpora-cli](https://github.com/exegia/corpora-cli) | `docs/content/cli/` |
 | [corpora-data](https://github.com/exegia/corpora-data) | `docs/content/data/` |
 | [corpora-auth](https://github.com/exegia/corpora-auth) | `docs/content/auth/` |
+| [corpora-ref](https://github.com/exegia/corpora-ref) | `docs/content/ref/` |
 | [corpora-ui](https://github.com/exegia/corpora-ui), [corpora-web](https://github.com/exegia/corpora-web) | `docs/content/project/` |
 | [corpora-linking](https://github.com/exegia/corpora-linking) | `docs/content/cli/reference-linking.mdx` |
 | [corpora-template](https://github.com/exegia/corpora-template) | Source of the release workflow in `.github/` |
