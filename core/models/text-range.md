@@ -13,7 +13,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="TextRange.ts" href="/reference/models/TextRange.ts">Download TextRange.ts</a>
 
 ```typescript
@@ -25,10 +24,9 @@ export interface TextRange {
   end: number
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="TextRange.rs" href="/reference/models/TextRange.rs">Download TextRange.rs</a>
 
 ```rust
@@ -41,10 +39,9 @@ pub struct TextRange {
     pub end: u32,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Generated Core binding. <a download="TextRange.py" href="/reference/models/TextRange.py">Download TextRange.py</a>
 
 ```python
@@ -61,10 +58,9 @@ class TextRange(BaseModel):
         Field(strict=True, ge=0, le=4294967295, description="End offset, exclusive."),
     ]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="TextRange.swift" href="/reference/models/TextRange.swift">Download TextRange.swift</a>
 
 ```swift
@@ -81,10 +77,9 @@ public struct TextRange: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="TextRange.kt" href="/reference/models/TextRange.kt">Download TextRange.kt</a>
 
 ```kotlin
@@ -94,10 +89,9 @@ data class TextRange(
     val `end`: UInt,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="TextRange.cs" href="/reference/models/TextRange.cs">Download TextRange.cs</a>
 
 ```csharp
@@ -109,6 +103,5 @@ public record TextRange
     public required uint @end { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

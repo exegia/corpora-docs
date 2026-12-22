@@ -36,29 +36,23 @@ Use a separate local stack and only the migrations/configuration required by tha
 
 <Steps>
 <Step>
-
 **Delete the synthetic corpus through the product API.** Keep the operation ID, verify the deletion receipt, and confirm subsequent reads are denied. An administrator may separately verify that the private Hub repository is gone.
-
 </Step>
-<Step>
 
+<Step>
 **Retire temporary access.** Sign out test sessions and delete dedicated temporary Auth accounts with the environment administrator's tools. Never delete an existing user's account.
-
 </Step>
-<Step>
 
+<Step>
 **Remove local secrets.** Remove only the run's credential files, unset exported tokens, and remove temporary branch-specific hosted variables. Keep required production configuration in place.
-
 </Step>
-<Step>
 
+<Step>
 **Check what remains.** Confirm repository/account absence where applicable, stop the dedicated local stack, and remove disposable worktrees only after preserving the intended source changes.
-
 </Step>
+
 <Step>
-
 **Keep a sanitized receipt.** Record pass/fail assertions and cleanup outcomes. Name anything that could not be cleaned up so it can be investigated.
-
 </Step>
 </Steps>
 

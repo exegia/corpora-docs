@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Source.ts" href="/reference/models/Source.ts">Download Source.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface Source {
   format: string | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Source.rs" href="/reference/models/Source.rs">Download Source.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct Source {
     pub format: Option<String>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Source.py" href="/reference/models/Source.py">Download Source.py</a>
 
 ```python
@@ -59,10 +56,9 @@ Source = TypedDict("Source", {
     "format": "str | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Source.swift" href="/reference/models/Source.swift">Download Source.swift</a>
 
 ```swift
@@ -82,10 +78,9 @@ public struct Source: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Source.kt" href="/reference/models/Source.kt">Download Source.kt</a>
 
 ```kotlin
@@ -96,10 +91,9 @@ data class Source(
     val `format`: String?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Source.cs" href="/reference/models/Source.cs">Download Source.cs</a>
 
 ```csharp
@@ -113,6 +107,5 @@ public record Source
     public required string? @format { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

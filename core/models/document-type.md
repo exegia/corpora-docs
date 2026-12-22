@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="DocumentType.ts" href="/reference/models/DocumentType.ts">Download DocumentType.ts</a>
 
 ```typescript
 /** Document type that drives conversion. Each value names a data file in contracts/document-types/v1/. */
 export type DocumentType = "book" | "scripture" | "document" | "letter"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="DocumentType.rs" href="/reference/models/DocumentType.rs">Download DocumentType.rs</a>
 
 ```rust
@@ -41,19 +39,17 @@ pub enum DocumentType {
     Letter,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="DocumentType.py" href="/reference/models/DocumentType.py">Download DocumentType.py</a>
 
 ```python
 type DocumentType = Literal["book", "scripture", "document", "letter"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="DocumentType.swift" href="/reference/models/DocumentType.swift">Download DocumentType.swift</a>
 
 ```swift
@@ -65,10 +61,9 @@ public enum DocumentType: String, Codable, Equatable, Sendable {
     case letter = "letter"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="DocumentType.kt" href="/reference/models/DocumentType.kt">Download DocumentType.kt</a>
 
 ```kotlin
@@ -80,10 +75,9 @@ enum class DocumentType {
     @SerialName("letter") Letter
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="DocumentType.cs" href="/reference/models/DocumentType.cs">Download DocumentType.cs</a>
 
 ```csharp
@@ -96,6 +90,5 @@ public enum DocumentType
     [JsonStringEnumMemberName("letter")] Letter
 }
 ```
-
 </Tab>
 </Tabs>

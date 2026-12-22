@@ -8,17 +8,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Node.ts" href="/reference/models/Node.ts">Download Node.ts</a>
 
 ```typescript
 /** A document content node: a structural section or a leaf block. */
 export type Node = ({ type: "section" } & Section) | ({ type: "block" } & Block)
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Node.rs" href="/reference/models/Node.rs">Download Node.rs</a>
 
 ```rust
@@ -32,10 +30,9 @@ pub enum Node {
     Block(Block),
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Node.py" href="/reference/models/Node.py">Download Node.py</a>
 
 ```python
@@ -47,10 +44,9 @@ class TaggedBlock(Block):
 
 type Node = TaggedSection | TaggedBlock
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Node.swift" href="/reference/models/Node.swift">Download Node.swift</a>
 
 ```swift
@@ -84,20 +80,18 @@ public enum Node: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Node.kt" href="/reference/models/Node.kt">Download Node.kt</a>
 
 ```kotlin
 @Serializable
 sealed interface Node
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Node.cs" href="/reference/models/Node.cs">Download Node.cs</a>
 
 ```csharp
@@ -106,6 +100,5 @@ Wire-shape example. <a download="Node.cs" href="/reference/models/Node.cs">Downl
 [JsonDerivedType(typeof(Block), "block")]
 public abstract record Node;
 ```
-
 </Tab>
 </Tabs>

@@ -2,7 +2,9 @@
 
 <Cards>
 <Card title="Schema and relationships" href="/graphql/schema" description="Trace a query from a corpus ID to a page, passage or individual node." />
+
 <Card title="Live explorer" href="/graphql/explorer" description="Edit a query, supply variables and inspect the gateway response." />
+
 <Card title="Testing" href="/graphql/testing" description="Start the feature-branch gateway and verify the first request." />
 </Cards>
 

@@ -24,7 +24,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="JobStatusMessage.ts" href="/reference/models/JobStatusMessage.ts">Download JobStatusMessage.ts</a>
 
 ```typescript
@@ -58,10 +57,9 @@ export interface JobStatusMessage {
   downloadReady: boolean
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="JobStatusMessage.rs" href="/reference/models/JobStatusMessage.rs">Download JobStatusMessage.rs</a>
 
 ```rust
@@ -96,10 +94,9 @@ pub struct JobStatusMessage {
     pub download_ready: bool,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="JobStatusMessage.py" href="/reference/models/JobStatusMessage.py">Download JobStatusMessage.py</a>
 
 ```python
@@ -119,10 +116,9 @@ JobStatusMessage = TypedDict("JobStatusMessage", {
     "download_ready": "bool",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="JobStatusMessage.swift" href="/reference/models/JobStatusMessage.swift">Download JobStatusMessage.swift</a>
 
 ```swift
@@ -188,10 +184,9 @@ public struct JobStatusMessage: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="JobStatusMessage.kt" href="/reference/models/JobStatusMessage.kt">Download JobStatusMessage.kt</a>
 
 ```kotlin
@@ -212,10 +207,9 @@ data class JobStatusMessage(
     val `download_ready`: Boolean,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="JobStatusMessage.cs" href="/reference/models/JobStatusMessage.cs">Download JobStatusMessage.cs</a>
 
 ```csharp
@@ -249,6 +243,5 @@ public record JobStatusMessage
     public required bool @download_ready { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

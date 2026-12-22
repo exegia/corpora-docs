@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="AnnotatedCorpus.ts" href="/reference/models/AnnotatedCorpus.ts">Download AnnotatedCorpus.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface AnnotatedCorpus {
   annotations: InlineAnnotation[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="AnnotatedCorpus.rs" href="/reference/models/AnnotatedCorpus.rs">Download AnnotatedCorpus.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct AnnotatedCorpus {
     pub annotations: Vec<InlineAnnotation>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="AnnotatedCorpus.py" href="/reference/models/AnnotatedCorpus.py">Download AnnotatedCorpus.py</a>
 
 ```python
@@ -59,10 +56,9 @@ AnnotatedCorpus = TypedDict("AnnotatedCorpus", {
     "annotations": "list[InlineAnnotation]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="AnnotatedCorpus.swift" href="/reference/models/AnnotatedCorpus.swift">Download AnnotatedCorpus.swift</a>
 
 ```swift
@@ -88,10 +84,9 @@ public struct AnnotatedCorpus: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="AnnotatedCorpus.kt" href="/reference/models/AnnotatedCorpus.kt">Download AnnotatedCorpus.kt</a>
 
 ```kotlin
@@ -102,10 +97,9 @@ data class AnnotatedCorpus(
     val `annotations`: List<InlineAnnotation>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="AnnotatedCorpus.cs" href="/reference/models/AnnotatedCorpus.cs">Download AnnotatedCorpus.cs</a>
 
 ```csharp
@@ -119,6 +113,5 @@ public record AnnotatedCorpus
     public required List<InlineAnnotation> @annotations { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

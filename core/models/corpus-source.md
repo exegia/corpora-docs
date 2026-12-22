@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusSource.ts" href="/reference/models/CorpusSource.ts">Download CorpusSource.ts</a>
 
 ```typescript
 /** Origin of a corpus document. */
 export type CorpusSource = "upload" | "huggingface"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusSource.rs" href="/reference/models/CorpusSource.rs">Download CorpusSource.rs</a>
 
 ```rust
@@ -35,19 +33,17 @@ pub enum CorpusSource {
     Huggingface,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusSource.py" href="/reference/models/CorpusSource.py">Download CorpusSource.py</a>
 
 ```python
 type CorpusSource = Literal["upload", "huggingface"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusSource.swift" href="/reference/models/CorpusSource.swift">Download CorpusSource.swift</a>
 
 ```swift
@@ -57,10 +53,9 @@ public enum CorpusSource: String, Codable, Equatable, Sendable {
     case huggingface = "huggingface"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusSource.kt" href="/reference/models/CorpusSource.kt">Download CorpusSource.kt</a>
 
 ```kotlin
@@ -70,10 +65,9 @@ enum class CorpusSource {
     @SerialName("huggingface") Huggingface
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusSource.cs" href="/reference/models/CorpusSource.cs">Download CorpusSource.cs</a>
 
 ```csharp
@@ -84,6 +78,5 @@ public enum CorpusSource
     [JsonStringEnumMemberName("huggingface")] Huggingface
 }
 ```
-
 </Tab>
 </Tabs>

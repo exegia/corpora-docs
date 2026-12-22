@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ConversionStep.ts" href="/reference/models/ConversionStep.ts">Download ConversionStep.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface ConversionStep {
   logs: ConversionLog[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ConversionStep.rs" href="/reference/models/ConversionStep.rs">Download ConversionStep.rs</a>
 
 ```rust
@@ -51,10 +49,9 @@ pub struct ConversionStep {
     pub logs: Vec<ConversionLog>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ConversionStep.py" href="/reference/models/ConversionStep.py">Download ConversionStep.py</a>
 
 ```python
@@ -65,10 +62,9 @@ ConversionStep = TypedDict("ConversionStep", {
     "logs": "list[ConversionLog]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ConversionStep.swift" href="/reference/models/ConversionStep.swift">Download ConversionStep.swift</a>
 
 ```swift
@@ -91,10 +87,9 @@ public struct ConversionStep: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ConversionStep.kt" href="/reference/models/ConversionStep.kt">Download ConversionStep.kt</a>
 
 ```kotlin
@@ -106,10 +101,9 @@ data class ConversionStep(
     val `logs`: List<ConversionLog>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ConversionStep.cs" href="/reference/models/ConversionStep.cs">Download ConversionStep.cs</a>
 
 ```csharp
@@ -125,6 +119,5 @@ public record ConversionStep
     public required List<ConversionLog> @logs { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

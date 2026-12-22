@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="NodeTypeCount.ts" href="/reference/models/NodeTypeCount.ts">Download NodeTypeCount.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface NodeTypeCount {
   isSlot: boolean | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="NodeTypeCount.rs" href="/reference/models/NodeTypeCount.rs">Download NodeTypeCount.rs</a>
 
 ```rust
@@ -52,10 +50,9 @@ pub struct NodeTypeCount {
     pub is_slot: Option<bool>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="NodeTypeCount.py" href="/reference/models/NodeTypeCount.py">Download NodeTypeCount.py</a>
 
 ```python
@@ -66,10 +63,9 @@ NodeTypeCount = TypedDict("NodeTypeCount", {
     "is_slot": "bool | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="NodeTypeCount.swift" href="/reference/models/NodeTypeCount.swift">Download NodeTypeCount.swift</a>
 
 ```swift
@@ -99,10 +95,9 @@ public struct NodeTypeCount: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="NodeTypeCount.kt" href="/reference/models/NodeTypeCount.kt">Download NodeTypeCount.kt</a>
 
 ```kotlin
@@ -114,10 +109,9 @@ data class NodeTypeCount(
     val `is_slot`: Boolean?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="NodeTypeCount.cs" href="/reference/models/NodeTypeCount.cs">Download NodeTypeCount.cs</a>
 
 ```csharp
@@ -133,6 +127,5 @@ public record NodeTypeCount
     public required bool? @is_slot { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

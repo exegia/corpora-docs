@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusVersionFile.ts" href="/reference/models/CorpusVersionFile.ts">Download CorpusVersionFile.ts</a>
 
 ```typescript
@@ -27,10 +26,9 @@ export interface CorpusVersionFile {
   kind: VersionFileKind
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusVersionFile.rs" href="/reference/models/CorpusVersionFile.rs">Download CorpusVersionFile.rs</a>
 
 ```rust
@@ -43,10 +41,9 @@ pub struct CorpusVersionFile {
     pub kind: VersionFileKind,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusVersionFile.py" href="/reference/models/CorpusVersionFile.py">Download CorpusVersionFile.py</a>
 
 ```python
@@ -55,10 +52,9 @@ CorpusVersionFile = TypedDict("CorpusVersionFile", {
     "kind": "VersionFileKind",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusVersionFile.swift" href="/reference/models/CorpusVersionFile.swift">Download CorpusVersionFile.swift</a>
 
 ```swift
@@ -75,10 +71,9 @@ public struct CorpusVersionFile: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusVersionFile.kt" href="/reference/models/CorpusVersionFile.kt">Download CorpusVersionFile.kt</a>
 
 ```kotlin
@@ -88,10 +83,9 @@ data class CorpusVersionFile(
     val `kind`: VersionFileKind,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusVersionFile.cs" href="/reference/models/CorpusVersionFile.cs">Download CorpusVersionFile.cs</a>
 
 ```csharp
@@ -103,6 +97,5 @@ public record CorpusVersionFile
     public required VersionFileKind @kind { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

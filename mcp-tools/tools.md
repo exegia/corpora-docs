@@ -4,7 +4,6 @@
 
 <Accordions>
 <Accordion title="Check XML structure and TEI policy">
-
 `check_xml_structure(text, source_id)` locates XML errors. `check_tei_purpose` accepts the same source plus optional `expected_document_id` and `allow_no_namespace` for TEI date and identifier checks.
 
 ```json
@@ -12,21 +11,18 @@
 ```
 
 The XML check returns `source_id`, `source_sha256` and a `diagnostics` array. [Watch the recorded call](/mcp-tools/testing#watch-a-tool-run).
-
 </Accordion>
-<Accordion title="Detect language and check spelling">
 
+<Accordion title="Detect language and check spelling">
 Pass `text` and an optional `locale` to `detect_text_language`. For dictionary findings, use `check_text_spelling` with the same inputs and an optional `role` (default `corpus`). The report preserves the supplied text.
 
 ```json
 {"text":"Le livre est ouvert.","locale":"fr_FR"}
 ```
-
 </Accordion>
+
 <Accordion title="Inspect a Text-Fabric ZIP">
-
 Pass the base64 ZIP in `archive_base64` to `check_text_fabric_archive` for bounded static WARP diagnostics. The `text_fabric_checker` prompt guides a host through that check. For real loader acceptance, [validate the corpus](/core#validate-an-archive).
-
 </Accordion>
 </Accordions>
 
@@ -41,6 +37,5 @@ Call `create_corpus_report` with the archive and operation, then pass the return
 ```json
 {"cache_key":"<returned cache key>"}
 ```
-
 
 For an HTTP client, create a report with `POST /v1/corpus-reports`, then retrieve it with `GET /v1/corpus-reports/{cache_key}`. The service stores reports per owner. [Request and response schemas](/api/endpoints#checks-and-conversion)

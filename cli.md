@@ -1,6 +1,6 @@
 # CLI (https://docs.exegia.co/cli)
 
-The CLI is the local execution layer. Its terminal UI and client-side sidecar run Core tools for demanding conversion and validation jobs. Local MCP and Context-Fabric CLI integrations also belong here. [Backend project brief](/backend)
+The CLI is the local execution layer. Its terminal UI and client-side sidecar run Core tools for demanding conversion and validation jobs. Local MCP and Context-Fabric CLI integrations also belong here. [Repository responsibilities](/api/architecture#repository-responsibilities)
 
 ## Install [#install]
 
@@ -38,7 +38,6 @@ The first command after download reports `valid: true`. The second returns the p
 
 <Accordions>
 <Accordion title="Set up conversion tools for EPUB, TEI, or PDF">
-
 Install the helper for your source format and place it on `PATH`, or set its executable path explicitly.
 
 | For | Tools | Variables |
@@ -60,7 +59,6 @@ export CORPORA_SEGMENT_BIN="$PWD/corpora-core/target/release/corpora-segment"
 PDF conversion stops with exit code 2 and names the tool when it is missing. TEI that already has `w` elements converts without it. A `--segmenter PATH` you pass after `--` takes precedence.
 
 Follow the Core setup for [EPUB](https://github.com/exegia/corpora-core/tree/dev/packages/epub-to-tf), [TEI](https://github.com/exegia/corpora-core/tree/dev/packages/tei-to-tf), or [PDF](https://github.com/exegia/corpora-core/tree/dev/packages/pdf-to-tf).
-
 </Accordion>
 </Accordions>
 
@@ -84,34 +82,28 @@ corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
 
 ## Commands [#commands]
 
-<Tabs items={["Convert and check", "Read and link", "Explore", "Integrate"]}>
+<Tabs items={["Convert and check","Read and link","Explore","Integrate"]}>
 <Tab value="Convert and check">
-
 <a id="convert" href="/cli/commands#convert">Convert a source</a> into a TF bundle. <a id="validate" href="/cli/commands#validate">Validate the bundle</a> with both loaders. <a id="schema-and-reconcile" href="/cli/commands#schema-and-reconcile">Compare it to the source</a> to find missing structure.
-
 </Tab>
+
 <Tab value="Read and link">
-
 <a id="show" href="/cli/commands#show">Browse a section or node</a>, open the <a id="tui" href="/cli/tui">terminal app</a>, or <a id="references" href="/cli/commands#references">link exact passages</a> from offline snapshots.
-
 </Tab>
+
 <Tab value="Explore">
-
 <a id="explore" href="/cli/commands#explore-and-graph">Write an inventory</a> of a dataset's node types and features, or <a id="graph" href="/cli/commands#explore-and-graph">export its knowledge graph</a> as a site you can browse.
-
 </Tab>
+
 <Tab value="Integrate">
-
 <a id="sidecar" href="/cli/sidecar">Serve EPUB jobs to the desktop app</a>, or <a id="save-job" href="#save-an-epub-job">save a job to your account</a>.
-
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cli/releases/tag/v4.0.1). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v5.0.0](https://github.com/exegia/corpora-cli/releases/tag/v5.0.0). Use `corpora COMMAND --help` for command-specific options.
 
 <Accordions>
 <Accordion title="Changed in v4.0.0">
-
 | Before | Now |
 | --- | --- |
 | `brew install exegia/corpora/cli` | The [install script](#install) |
@@ -119,7 +111,6 @@ These commands ship in [Corpora CLI v4.0.1](https://github.com/exegia/corpora-cl
 | `corpora convert-epub` | `corpora convert` |
 | `corpora doc4cf inventory` | `corpora explore` and `corpora graph` |
 | `corpora rex` | Removed |
-
 </Accordion>
 </Accordions>
 
@@ -166,7 +157,6 @@ curl --fail -sS -D edition.headers -o edition.zip \
 ```
 
 The existing unversioned `/convert` service has its own contract. [Hosted endpoint directory](/api/endpoints) · [Core request and response examples](/core)
-
 
 ## Exit codes [#exit-codes]
 

@@ -29,13 +29,9 @@ interface AuthError {
 }
 ```
 
-
 **Note**
 
 `message` is written for developers. For user-facing copy, use `@exegia/use-auth` — every block renders resolved messages and accepts per-kind overrides through `errorMessages`.
-
-
-
 
 ## Kinds [#kinds]
 

@@ -14,7 +14,6 @@
 
 <Accordions>
 <Accordion title="Query">
-
 ```graphql
 type Query {
   """Section tree and node types for a corpus UUID."""
@@ -25,10 +24,9 @@ type Query {
   versions(corpusId: ID!, before: ID, limit: Int): VersionPage
 }
 ```
-
 </Accordion>
-<Accordion title="Mutation">
 
+<Accordion title="Mutation">
 ```graphql
 type Mutation {
   convertTei(file: UploadInput!, options: TeiOptions): Conversion
@@ -37,48 +35,42 @@ type Mutation {
   validate(file: UploadInput!): Validation
 }
 ```
-
 </Accordion>
-<Accordion title="UploadInput">
 
+<Accordion title="UploadInput">
 ```graphql
 input UploadInput {
   filename: String!
   base64: String!
 }
 ```
-
 </Accordion>
-<Accordion title="TeiChoice">
 
+<Accordion title="TeiChoice">
 ```graphql
 enum TeiChoice { reject original edited }
 ```
-
 </Accordion>
-<Accordion title="TeiApparatus">
 
+<Accordion title="TeiApparatus">
 ```graphql
 enum TeiApparatus { reject lemma witness }
 ```
-
 </Accordion>
-<Accordion title="TeiNotes">
 
+<Accordion title="TeiNotes">
 ```graphql
 enum TeiNotes { separate include }
 ```
-
 </Accordion>
-<Accordion title="PdfLanguages">
 
+<Accordion title="PdfLanguages">
 ```graphql
 enum PdfLanguages { eng fra heb eng_fra eng_heb }
 ```
-
 </Accordion>
-<Accordion title="TeiOptions">
 
+<Accordion title="TeiOptions">
 ```graphql
 input TeiOptions {
   choice: TeiChoice
@@ -88,10 +80,9 @@ input TeiOptions {
   allow_no_namespace: Boolean
 }
 ```
-
 </Accordion>
-<Accordion title="Conversion">
 
+<Accordion title="Conversion">
 ```graphql
 type Conversion {
   """A gated PDF archive contains its review report."""
@@ -101,10 +92,9 @@ type Conversion {
   archiveBase64: String!
 }
 ```
-
 </Accordion>
-<Accordion title="Validation">
 
+<Accordion title="Validation">
 ```graphql
 type Validation {
   corpus: String!
@@ -116,10 +106,9 @@ type Validation {
   source_verified: Boolean
 }
 ```
-
 </Accordion>
-<Accordion title="CorpusIndex">
 
+<Accordion title="CorpusIndex">
 ```graphql
 type CorpusIndex {
   toc: JSON
@@ -127,10 +116,9 @@ type CorpusIndex {
   node_types: [NodeTypeStat!]!
 }
 ```
-
 </Accordion>
-<Accordion title="NodeTypeStat">
 
+<Accordion title="NodeTypeStat">
 ```graphql
 type NodeTypeStat {
   type: String!
@@ -139,10 +127,9 @@ type NodeTypeStat {
   is_slot: Boolean!
 }
 ```
-
 </Accordion>
-<Accordion title="SectionPage">
 
+<Accordion title="SectionPage">
 ```graphql
 type SectionPage {
   parent: String
@@ -154,10 +141,9 @@ type SectionPage {
   next_offset: Int
 }
 ```
-
 </Accordion>
-<Accordion title="PassagePage">
 
+<Accordion title="PassagePage">
 ```graphql
 type PassagePage {
   ref: String
@@ -169,10 +155,9 @@ type PassagePage {
   next_offset: Int
 }
 ```
-
 </Accordion>
-<Accordion title="Passage">
 
+<Accordion title="Passage">
 ```graphql
 type Passage {
   node: Int!
@@ -181,10 +166,9 @@ type Passage {
   tokens: [JSON!]!
 }
 ```
-
 </Accordion>
-<Accordion title="CorpusNode">
 
+<Accordion title="CorpusNode">
 ```graphql
 type CorpusNode {
   node: Int!
@@ -203,10 +187,9 @@ type CorpusNode {
   occurrences_in_section: Int!
 }
 ```
-
 </Accordion>
-<Accordion title="NodeContext">
 
+<Accordion title="NodeContext">
 ```graphql
 type NodeContext {
   node: Int!
@@ -214,10 +197,9 @@ type NodeContext {
   ref: String!
 }
 ```
-
 </Accordion>
-<Accordion title="VersionPage">
 
+<Accordion title="VersionPage">
 ```graphql
 type VersionPage {
   corpus_id: ID!
@@ -226,10 +208,9 @@ type VersionPage {
   next_before: ID
 }
 ```
-
 </Accordion>
-<Accordion title="CorpusVersion">
 
+<Accordion title="CorpusVersion">
 ```graphql
 type CorpusVersion {
   sequence: ID!
@@ -240,6 +221,5 @@ type CorpusVersion {
   created_at: String!
 }
 ```
-
 </Accordion>
 </Accordions>

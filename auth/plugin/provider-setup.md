@@ -2,13 +2,9 @@
 
 Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
 
-
 **Note**
 
 For a local stack these values live in `supabase/config.toml`, which is read only at boot. After any change, run `supabase stop && supabase start`.
-
-
-
 
 ## GitHub sign-in [#github-sign-in]
 
@@ -49,25 +45,17 @@ enabled = true
 skip_nonce_check = true
 ```
 
-
 **Warning**
 
 `skip_nonce_check = true` is required for loopback sign-in. The nonce cannot be verified over a local redirect.
-
-
-
 
 ## Apple sign-in [#apple-sign-in]
 
 Apple does not fit the shape above, and the differences are the kind that cost an afternoon.
 
-
 **Warning**
 
 **Apple sign-in cannot be tested against a local stack.** Apple rejects a Return URL that is `http://` or points at `localhost` / `127.0.0.1`, so `http://127.0.0.1:54321/auth/v1/callback` — the callback GitHub and Google use — cannot be registered on the Apple side at all. You need a hosted project, or an HTTPS tunnel terminating in front of GoTrue.
-
-
-
 
 From [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/serviceId), create a **Services ID** — not an App ID. Its identifier is what GoTrue sends as `client_id`; the bundle ID of a native app is a different thing and will fail with `invalid_client`.
 
@@ -89,13 +77,9 @@ export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET=eyJhbGciOiJFUzI1NiIs...
 enabled = true
 ```
 
-
 **Warning**
 
 **The secret expires.** Apple refuses a client secret JWT dated more than six months out, so sign-in works for months and then starts failing with no code change and no deploy to blame. Rotate it on a calendar reminder, and keep the `.p8` — you need it to mint each replacement.
-
-
-
 
 Two smaller differences worth knowing.
 

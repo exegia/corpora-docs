@@ -18,7 +18,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CanonicalGraph.ts" href="/reference/models/CanonicalGraph.ts">Download CanonicalGraph.ts</a>
 
 ```typescript
@@ -40,10 +39,9 @@ export interface CanonicalGraph {
   fragments: Record<string, unknown>[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CanonicalGraph.rs" href="/reference/models/CanonicalGraph.rs">Download CanonicalGraph.rs</a>
 
 ```rust
@@ -69,10 +67,9 @@ pub struct CanonicalGraph {
     pub fragments: Vec<std::collections::BTreeMap<String, serde_json::Value>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Generated Core binding. <a download="CanonicalGraph.py" href="/reference/models/CanonicalGraph.py">Download CanonicalGraph.py</a>
 
 ```python
@@ -93,10 +90,9 @@ class CanonicalGraph(BaseModel):
         """Return the graph.json shape, omitting an absent corpus."""
         return self.model_dump(by_alias=True, exclude_none=True)
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CanonicalGraph.swift" href="/reference/models/CanonicalGraph.swift">Download CanonicalGraph.swift</a>
 
 ```swift
@@ -128,10 +124,9 @@ public struct CanonicalGraph: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CanonicalGraph.kt" href="/reference/models/CanonicalGraph.kt">Download CanonicalGraph.kt</a>
 
 ```kotlin
@@ -146,10 +141,9 @@ data class CanonicalGraph(
     val `fragments`: List<Map<String, JsonElement>>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CanonicalGraph.cs" href="/reference/models/CanonicalGraph.cs">Download CanonicalGraph.cs</a>
 
 ```csharp
@@ -171,6 +165,5 @@ public record CanonicalGraph
     public required List<Dictionary<string, JsonElement>> @fragments { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

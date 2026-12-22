@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ProjectCorpusLink.ts" href="/reference/models/ProjectCorpusLink.ts">Download ProjectCorpusLink.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface ProjectCorpusLink {
   linkedAt: string
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ProjectCorpusLink.rs" href="/reference/models/ProjectCorpusLink.rs">Download ProjectCorpusLink.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct ProjectCorpusLink {
     pub linked_at: chrono::DateTime<chrono::Utc>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ProjectCorpusLink.py" href="/reference/models/ProjectCorpusLink.py">Download ProjectCorpusLink.py</a>
 
 ```python
@@ -59,10 +56,9 @@ ProjectCorpusLink = TypedDict("ProjectCorpusLink", {
     "linked_at": "str",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ProjectCorpusLink.swift" href="/reference/models/ProjectCorpusLink.swift">Download ProjectCorpusLink.swift</a>
 
 ```swift
@@ -88,10 +84,9 @@ public struct ProjectCorpusLink: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ProjectCorpusLink.kt" href="/reference/models/ProjectCorpusLink.kt">Download ProjectCorpusLink.kt</a>
 
 ```kotlin
@@ -102,10 +97,9 @@ data class ProjectCorpusLink(
     val `linked_at`: String,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ProjectCorpusLink.cs" href="/reference/models/ProjectCorpusLink.cs">Download ProjectCorpusLink.cs</a>
 
 ```csharp
@@ -119,6 +113,5 @@ public record ProjectCorpusLink
     public required string @linked_at { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

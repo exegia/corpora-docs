@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="TeiCoverageVerdict.ts" href="/reference/models/TeiCoverageVerdict.ts">Download TeiCoverageVerdict.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface TeiCoverageVerdict {
   findings: Record<string, unknown>[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="TeiCoverageVerdict.rs" href="/reference/models/TeiCoverageVerdict.rs">Download TeiCoverageVerdict.rs</a>
 
 ```rust
@@ -51,10 +49,9 @@ pub struct TeiCoverageVerdict {
     pub findings: Vec<std::collections::BTreeMap<String, serde_json::Value>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Generated Core binding. <a download="TeiCoverageVerdict.py" href="/reference/models/TeiCoverageVerdict.py">Download TeiCoverageVerdict.py</a>
 
 ```python
@@ -66,10 +63,9 @@ class TeiCoverageVerdict(BaseModel):
     source_sha256: str
     findings: list[dict[str, Any]]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="TeiCoverageVerdict.swift" href="/reference/models/TeiCoverageVerdict.swift">Download TeiCoverageVerdict.swift</a>
 
 ```swift
@@ -99,10 +95,9 @@ public struct TeiCoverageVerdict: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="TeiCoverageVerdict.kt" href="/reference/models/TeiCoverageVerdict.kt">Download TeiCoverageVerdict.kt</a>
 
 ```kotlin
@@ -114,10 +109,9 @@ data class TeiCoverageVerdict(
     val `findings`: List<Map<String, JsonElement>>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="TeiCoverageVerdict.cs" href="/reference/models/TeiCoverageVerdict.cs">Download TeiCoverageVerdict.cs</a>
 
 ```csharp
@@ -133,6 +127,5 @@ public record TeiCoverageVerdict
     public required List<Dictionary<string, JsonElement>> @findings { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

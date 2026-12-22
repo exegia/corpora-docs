@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ConversionStepId.ts" href="/reference/models/ConversionStepId.ts">Download ConversionStepId.ts</a>
 
 ```typescript
 /** Conversion pipeline step. */
 export type ConversionStepId = "receive" | "validate" | "convert" | "index"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ConversionStepId.rs" href="/reference/models/ConversionStepId.rs">Download ConversionStepId.rs</a>
 
 ```rust
@@ -41,19 +39,17 @@ pub enum ConversionStepId {
     Index,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ConversionStepId.py" href="/reference/models/ConversionStepId.py">Download ConversionStepId.py</a>
 
 ```python
 type ConversionStepId = Literal["receive", "validate", "convert", "index"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ConversionStepId.swift" href="/reference/models/ConversionStepId.swift">Download ConversionStepId.swift</a>
 
 ```swift
@@ -65,10 +61,9 @@ public enum ConversionStepId: String, Codable, Equatable, Sendable {
     case index = "index"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ConversionStepId.kt" href="/reference/models/ConversionStepId.kt">Download ConversionStepId.kt</a>
 
 ```kotlin
@@ -80,10 +75,9 @@ enum class ConversionStepId {
     @SerialName("index") Index
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ConversionStepId.cs" href="/reference/models/ConversionStepId.cs">Download ConversionStepId.cs</a>
 
 ```csharp
@@ -96,6 +90,5 @@ public enum ConversionStepId
     [JsonStringEnumMemberName("index")] Index
 }
 ```
-
 </Tab>
 </Tabs>

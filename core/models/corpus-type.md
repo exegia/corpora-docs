@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusType.ts" href="/reference/models/CorpusType.ts">Download CorpusType.ts</a>
 
 ```typescript
 /** Manifest type in the corpora-py contract. */
 export type CorpusType = "text" | "web" | "parallel" | "speech" | "docs"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusType.rs" href="/reference/models/CorpusType.rs">Download CorpusType.rs</a>
 
 ```rust
@@ -44,19 +42,17 @@ pub enum CorpusType {
     Docs,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusType.py" href="/reference/models/CorpusType.py">Download CorpusType.py</a>
 
 ```python
 type CorpusType = Literal["text", "web", "parallel", "speech", "docs"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusType.swift" href="/reference/models/CorpusType.swift">Download CorpusType.swift</a>
 
 ```swift
@@ -69,10 +65,9 @@ public enum CorpusType: String, Codable, Equatable, Sendable {
     case docs = "docs"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusType.kt" href="/reference/models/CorpusType.kt">Download CorpusType.kt</a>
 
 ```kotlin
@@ -85,10 +80,9 @@ enum class CorpusType {
     @SerialName("docs") Docs
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusType.cs" href="/reference/models/CorpusType.cs">Download CorpusType.cs</a>
 
 ```csharp
@@ -102,6 +96,5 @@ public enum CorpusType
     [JsonStringEnumMemberName("docs")] Docs
 }
 ```
-
 </Tab>
 </Tabs>

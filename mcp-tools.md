@@ -4,9 +4,8 @@
 
 Use an MCP client that supports **Streamable HTTP**. Add a remote server in its settings, choose a URL below, then reconnect and list its tools. The hosted servers need no local Corpora installation.
 
-<Tabs items={["Source checks", "Private reports"]}>
+<Tabs items={["Source checks","Private reports"]}>
 <Tab value="Source checks">
-
 **URL** `https://api.exegia.co/v1/mcp/`
 
 **Credential** Supply the hosted service token through your trusted client's secret settings as an `Authorization: Bearer` header.
@@ -18,10 +17,9 @@ Select `check_xml_structure` and try these tool arguments:
 ```
 
 Inspect the source hash and diagnostics. Conversion uploads use the [REST operations](/api/endpoints#checks-and-conversion) to return binary ZIP bundles.
-
 </Tab>
-<Tab value="Private reports">
 
+<Tab value="Private reports">
 **URL** `https://api.exegia.co/v1/corpus-reports/mcp/`
 
 **Credential** Send an [active user access token](/api/authentication#user-access-token) as a bearer header.
@@ -33,7 +31,6 @@ Call `create_corpus_report` with the following argument shape. Replace the place
 ```
 
 Pass the returned `cache_key` to `read_corpus_report` to retrieve that export.
-
 </Tab>
 </Tabs>
 

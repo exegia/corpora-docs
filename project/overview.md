@@ -99,40 +99,21 @@ The MVP focuses on admin operations; it is not (yet) a user-facing research inte
 
 ## Timeline and phasing [#timeline-and-phasing]
 
-
-
-
-
 **Phase 1 (MVP)**
 
     Local Deno sandbox + basic macOS app: sandbox scaffolding and database schema, SwiftUI UI and file upload, then integration, testing, and polish.
-
-
-
 
 **Phase 2**
 
     Advanced editing and annotation tools.
 
-
-
-
 **Phase 3**
 
     Research and analysis dashboard.
 
-
-
-
 **Phase 4**
 
     Web interface or collaborative features.
-
-
-
-
-
-
 
 ## Development notes [#development-notes]
 

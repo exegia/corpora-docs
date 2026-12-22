@@ -36,10 +36,6 @@ tauri::Builder::default()
 
 `@exegia/use-auth` is published to the public npm registry and installs with no extra configuration:
 
-
-
-
-
 ```bash bun
 bun add @exegia/use-auth
 ```
@@ -48,15 +44,7 @@ bun add @exegia/use-auth
 npm install @exegia/use-auth
 ```
 
-
-
-
-
 The bindings package is published there too, so installing it directly needs no registry mapping and no token either:
-
-
-
-
 
 ```bash bun
 bun add @exegia/plugin-supabase-auth
@@ -66,22 +54,13 @@ bun add @exegia/plugin-supabase-auth
 npm install @exegia/plugin-supabase-auth
 ```
 
-
-
-
-
-
 **Note**
 
   `@exegia/plugin-supabase-auth` is also published to GitHub Packages at the same version, for projects that already map the `@exegia` scope there. Both registries get every release, and the release pipeline verifies they agree before it tags. Nothing here requires that mapping — if you do use it, point the whole scope at GitHub Packages and give it a token with `read:packages`.
 
-
-
-
 `@exegia/use-auth` declares `react` and `react-dom` 19 as peer dependencies and depends on the bindings package, so installing the hooks pulls the bindings in with it. It ships no stylesheet and no components — nothing to import besides the hooks themselves.
 
 ## Next [#next]
-
 
 **[Configuration](/auth/plugin/configuration)**
 

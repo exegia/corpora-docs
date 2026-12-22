@@ -1,0 +1,1 @@
+import{_r as e,mr as t,yr as n}from"./parse.DHeWX_8i.js";function r(r){return r==null?e:r.type.startsWith(`key`)?t:r.type.startsWith(`mouse`)||r.type.startsWith(`pointer`)?n:e}export{r as t};

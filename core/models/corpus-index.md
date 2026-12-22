@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusIndex.ts" href="/reference/models/CorpusIndex.ts">Download CorpusIndex.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface CorpusIndex {
   nodeTypes: NodeTypeCount[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusIndex.rs" href="/reference/models/CorpusIndex.rs">Download CorpusIndex.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct CorpusIndex {
     pub node_types: Vec<NodeTypeCount>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusIndex.py" href="/reference/models/CorpusIndex.py">Download CorpusIndex.py</a>
 
 ```python
@@ -59,10 +56,9 @@ CorpusIndex = TypedDict("CorpusIndex", {
     "node_types": "list[NodeTypeCount]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusIndex.swift" href="/reference/models/CorpusIndex.swift">Download CorpusIndex.swift</a>
 
 ```swift
@@ -88,10 +84,9 @@ public struct CorpusIndex: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusIndex.kt" href="/reference/models/CorpusIndex.kt">Download CorpusIndex.kt</a>
 
 ```kotlin
@@ -102,10 +97,9 @@ data class CorpusIndex(
     val `node_types`: List<NodeTypeCount>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusIndex.cs" href="/reference/models/CorpusIndex.cs">Download CorpusIndex.cs</a>
 
 ```csharp
@@ -119,6 +113,5 @@ public record CorpusIndex
     public required List<NodeTypeCount> @node_types { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

@@ -18,7 +18,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="LibraryCorpus.ts" href="/reference/models/LibraryCorpus.ts">Download LibraryCorpus.ts</a>
 
 ```typescript
@@ -40,10 +39,9 @@ export interface LibraryCorpus {
   available: boolean
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="LibraryCorpus.rs" href="/reference/models/LibraryCorpus.rs">Download LibraryCorpus.rs</a>
 
 ```rust
@@ -67,10 +65,9 @@ pub struct LibraryCorpus {
     pub available: bool,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="LibraryCorpus.py" href="/reference/models/LibraryCorpus.py">Download LibraryCorpus.py</a>
 
 ```python
@@ -84,10 +81,9 @@ LibraryCorpus = TypedDict("LibraryCorpus", {
     "available": "bool",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="LibraryCorpus.swift" href="/reference/models/LibraryCorpus.swift">Download LibraryCorpus.swift</a>
 
 ```swift
@@ -119,10 +115,9 @@ public struct LibraryCorpus: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="LibraryCorpus.kt" href="/reference/models/LibraryCorpus.kt">Download LibraryCorpus.kt</a>
 
 ```kotlin
@@ -137,10 +132,9 @@ data class LibraryCorpus(
     val `available`: Boolean,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="LibraryCorpus.cs" href="/reference/models/LibraryCorpus.cs">Download LibraryCorpus.cs</a>
 
 ```csharp
@@ -162,6 +156,5 @@ public record LibraryCorpus
     public required bool @available { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

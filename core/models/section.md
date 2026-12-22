@@ -18,7 +18,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Section.ts" href="/reference/models/Section.ts">Download Section.ts</a>
 
 ```typescript
@@ -36,10 +35,9 @@ export interface Section {
   metadata: Metadata
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Section.rs" href="/reference/models/Section.rs">Download Section.rs</a>
 
 ```rust
@@ -58,10 +56,9 @@ pub struct Section {
     pub metadata: Metadata,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Section.py" href="/reference/models/Section.py">Download Section.py</a>
 
 ```python
@@ -73,10 +70,9 @@ Section = TypedDict("Section", {
     "metadata": "Metadata",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Section.swift" href="/reference/models/Section.swift">Download Section.swift</a>
 
 ```swift
@@ -102,10 +98,9 @@ public struct Section: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Section.kt" href="/reference/models/Section.kt">Download Section.kt</a>
 
 ```kotlin
@@ -119,10 +114,9 @@ data class Section(
     val `metadata`: Metadata,
 ) : Node
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Section.cs" href="/reference/models/Section.cs">Download Section.cs</a>
 
 ```csharp
@@ -140,6 +134,5 @@ public record Section : Node
     public required Metadata @metadata { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

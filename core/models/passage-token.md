@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="PassageToken.ts" href="/reference/models/PassageToken.ts">Download PassageToken.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface PassageToken {
   node: number | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="PassageToken.rs" href="/reference/models/PassageToken.rs">Download PassageToken.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct PassageToken {
     pub node: Option<i64>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="PassageToken.py" href="/reference/models/PassageToken.py">Download PassageToken.py</a>
 
 ```python
@@ -59,10 +56,9 @@ PassageToken = TypedDict("PassageToken", {
     "node": "int | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="PassageToken.swift" href="/reference/models/PassageToken.swift">Download PassageToken.swift</a>
 
 ```swift
@@ -82,10 +78,9 @@ public struct PassageToken: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="PassageToken.kt" href="/reference/models/PassageToken.kt">Download PassageToken.kt</a>
 
 ```kotlin
@@ -96,10 +91,9 @@ data class PassageToken(
     val `node`: Long?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="PassageToken.cs" href="/reference/models/PassageToken.cs">Download PassageToken.cs</a>
 
 ```csharp
@@ -113,6 +107,5 @@ public record PassageToken
     public required long? @node { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

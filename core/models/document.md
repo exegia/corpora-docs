@@ -18,7 +18,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Document.ts" href="/reference/models/Document.ts">Download Document.ts</a>
 
 ```typescript
@@ -36,10 +35,9 @@ export interface Document {
   provenance: Provenance[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Document.rs" href="/reference/models/Document.rs">Download Document.rs</a>
 
 ```rust
@@ -58,10 +56,9 @@ pub struct Document {
     pub provenance: Vec<Provenance>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Document.py" href="/reference/models/Document.py">Download Document.py</a>
 
 ```python
@@ -73,10 +70,9 @@ Document = TypedDict("Document", {
     "provenance": "list[Provenance]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Document.swift" href="/reference/models/Document.swift">Download Document.swift</a>
 
 ```swift
@@ -102,10 +98,9 @@ public struct Document: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Document.kt" href="/reference/models/Document.kt">Download Document.kt</a>
 
 ```kotlin
@@ -118,10 +113,9 @@ data class Document(
     val `provenance`: List<Provenance>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Document.cs" href="/reference/models/Document.cs">Download Document.cs</a>
 
 ```csharp
@@ -139,6 +133,5 @@ public record Document
     public required List<Provenance> @provenance { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

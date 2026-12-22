@@ -68,24 +68,19 @@ Validation errors may instead have an array of field errors in `detail`. Use the
 
 <Accordions>
 <Accordion title="401 or 404 · identity and access">
-
 For 401, check the credential required by the operation and sign in again if the session ended. For 404, verify the ID and its visibility to this caller. [Credential guide](/api/authentication)
-
 </Accordion>
+
 <Accordion title="409 · stale revision or conflicting retry">
-
 Read the current revision and operation receipt. Reuse the original operation ID and input for an exact retry.
-
 </Accordion>
+
 <Accordion title="413 or 422 · rejected input">
-
 For 413, reduce the upload or request size. For 422, inspect field errors or validation findings against the operation schema.
-
 </Accordion>
+
 <Accordion title="502 or 503 · backing service unavailable">
-
 Check the configured tools, storage, and service status. Inspect an existing write's receipt before retrying.
-
 </Accordion>
 </Accordions>
 

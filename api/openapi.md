@@ -2,6 +2,7 @@
 
 <Cards>
 <Card title="Deployed OpenAPI JSON" href="https://api.exegia.co/v1/openapi.json" description="Schemas, security requirements, parameters and responses from the running service." />
+
 <Card title="Endpoint tester" href="/api/endpoints" description="Choose an operation to inspect its request and send it to the selected server." />
 </Cards>
 

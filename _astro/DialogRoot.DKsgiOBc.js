@@ -1,0 +1,1 @@
+import{v as e}from"./parse.DHeWX_8i.js";import{n as t}from"./DialogTitle.DTK1M2Vt.js";var n=e(function(e){return t(`dialog`,e)});export{n as t};

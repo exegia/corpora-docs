@@ -13,7 +13,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Property.ts" href="/reference/models/Property.ts">Download Property.ts</a>
 
 ```typescript
@@ -25,10 +24,9 @@ export interface Property {
   value: string
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Property.rs" href="/reference/models/Property.rs">Download Property.rs</a>
 
 ```rust
@@ -41,10 +39,9 @@ pub struct Property {
     pub value: String,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Property.py" href="/reference/models/Property.py">Download Property.py</a>
 
 ```python
@@ -53,10 +50,9 @@ Property = TypedDict("Property", {
     "value": "str",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Property.swift" href="/reference/models/Property.swift">Download Property.swift</a>
 
 ```swift
@@ -73,10 +69,9 @@ public struct Property: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Property.kt" href="/reference/models/Property.kt">Download Property.kt</a>
 
 ```kotlin
@@ -86,10 +81,9 @@ data class Property(
     val `value`: String,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Property.cs" href="/reference/models/Property.cs">Download Property.cs</a>
 
 ```csharp
@@ -101,6 +95,5 @@ public record Property
     public required string @value { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

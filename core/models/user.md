@@ -26,7 +26,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="User.ts" href="/reference/models/User.ts">Download User.ts</a>
 
 ```typescript
@@ -60,10 +59,9 @@ export interface User {
   updatedAt: string | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="User.rs" href="/reference/models/User.rs">Download User.rs</a>
 
 ```rust
@@ -98,10 +96,9 @@ pub struct User {
     pub updated_at: Option<chrono::DateTime<chrono::Utc>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="User.py" href="/reference/models/User.py">Download User.py</a>
 
 ```python
@@ -121,10 +118,9 @@ User = TypedDict("User", {
     "updated_at": "str | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="User.swift" href="/reference/models/User.swift">Download User.swift</a>
 
 ```swift
@@ -190,10 +186,9 @@ public struct User: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="User.kt" href="/reference/models/User.kt">Download User.kt</a>
 
 ```kotlin
@@ -214,10 +209,9 @@ data class User(
     val `updated_at`: String?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="User.cs" href="/reference/models/User.cs">Download User.cs</a>
 
 ```csharp
@@ -251,6 +245,5 @@ public record User
     public required string? @updated_at { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

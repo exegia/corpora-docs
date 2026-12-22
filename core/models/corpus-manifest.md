@@ -22,7 +22,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusManifest.ts" href="/reference/models/CorpusManifest.ts">Download CorpusManifest.ts</a>
 
 ```typescript
@@ -52,10 +51,9 @@ export interface CorpusManifest {
   tools: Record<string, string>
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusManifest.rs" href="/reference/models/CorpusManifest.rs">Download CorpusManifest.rs</a>
 
 ```rust
@@ -86,10 +84,9 @@ pub struct CorpusManifest {
     pub tools: std::collections::BTreeMap<String, String>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusManifest.py" href="/reference/models/CorpusManifest.py">Download CorpusManifest.py</a>
 
 ```python
@@ -107,10 +104,9 @@ CorpusManifest = TypedDict("CorpusManifest", {
     "tools": "dict[str, str]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusManifest.swift" href="/reference/models/CorpusManifest.swift">Download CorpusManifest.swift</a>
 
 ```swift
@@ -168,10 +164,9 @@ public struct CorpusManifest: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusManifest.kt" href="/reference/models/CorpusManifest.kt">Download CorpusManifest.kt</a>
 
 ```kotlin
@@ -190,10 +185,9 @@ data class CorpusManifest(
     val `tools`: Map<String, String>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusManifest.cs" href="/reference/models/CorpusManifest.cs">Download CorpusManifest.cs</a>
 
 ```csharp
@@ -223,6 +217,5 @@ public record CorpusManifest
     public required Dictionary<string, string> @tools { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

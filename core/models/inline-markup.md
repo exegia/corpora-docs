@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="InlineMarkup.ts" href="/reference/models/InlineMarkup.ts">Download InlineMarkup.ts</a>
 
 ```typescript
@@ -27,10 +26,9 @@ export interface InlineMarkup {
   attributes: Property[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="InlineMarkup.rs" href="/reference/models/InlineMarkup.rs">Download InlineMarkup.rs</a>
 
 ```rust
@@ -43,10 +41,9 @@ pub struct InlineMarkup {
     pub attributes: Vec<Property>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="InlineMarkup.py" href="/reference/models/InlineMarkup.py">Download InlineMarkup.py</a>
 
 ```python
@@ -55,10 +52,9 @@ InlineMarkup = TypedDict("InlineMarkup", {
     "attributes": "list[Property]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="InlineMarkup.swift" href="/reference/models/InlineMarkup.swift">Download InlineMarkup.swift</a>
 
 ```swift
@@ -75,10 +71,9 @@ public struct InlineMarkup: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="InlineMarkup.kt" href="/reference/models/InlineMarkup.kt">Download InlineMarkup.kt</a>
 
 ```kotlin
@@ -88,10 +83,9 @@ data class InlineMarkup(
     val `attributes`: List<Property>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="InlineMarkup.cs" href="/reference/models/InlineMarkup.cs">Download InlineMarkup.cs</a>
 
 ```csharp
@@ -103,6 +97,5 @@ public record InlineMarkup
     public required List<Property> @attributes { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

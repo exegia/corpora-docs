@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="VersionFileKind.ts" href="/reference/models/VersionFileKind.ts">Download VersionFileKind.ts</a>
 
 ```typescript
 /** Kind of change recorded in a corpus version. */
 export type VersionFileKind = "added" | "modified" | "deleted"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="VersionFileKind.rs" href="/reference/models/VersionFileKind.rs">Download VersionFileKind.rs</a>
 
 ```rust
@@ -38,19 +36,17 @@ pub enum VersionFileKind {
     Deleted,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="VersionFileKind.py" href="/reference/models/VersionFileKind.py">Download VersionFileKind.py</a>
 
 ```python
 type VersionFileKind = Literal["added", "modified", "deleted"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="VersionFileKind.swift" href="/reference/models/VersionFileKind.swift">Download VersionFileKind.swift</a>
 
 ```swift
@@ -61,10 +57,9 @@ public enum VersionFileKind: String, Codable, Equatable, Sendable {
     case deleted = "deleted"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="VersionFileKind.kt" href="/reference/models/VersionFileKind.kt">Download VersionFileKind.kt</a>
 
 ```kotlin
@@ -75,10 +70,9 @@ enum class VersionFileKind {
     @SerialName("deleted") Deleted
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="VersionFileKind.cs" href="/reference/models/VersionFileKind.cs">Download VersionFileKind.cs</a>
 
 ```csharp
@@ -90,6 +84,5 @@ public enum VersionFileKind
     [JsonStringEnumMemberName("deleted")] Deleted
 }
 ```
-
 </Tab>
 </Tabs>

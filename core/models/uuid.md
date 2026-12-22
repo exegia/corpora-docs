@@ -6,57 +6,50 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Alias illustrating Core’s scalar mapping. <a download="Uuid.ts" href="/reference/models/Uuid.ts">Download Uuid.ts</a>
 
 ```typescript
 export type Uuid = string
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Alias illustrating Core’s scalar mapping. <a download="Uuid.rs" href="/reference/models/Uuid.rs">Download Uuid.rs</a>
 
 ```rust
 pub type Uuid = uuid::Uuid;
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Uuid.py" href="/reference/models/Uuid.py">Download Uuid.py</a>
 
 ```python
 type Uuid = str
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Alias illustrating Core’s scalar mapping. <a download="Uuid.swift" href="/reference/models/Uuid.swift">Download Uuid.swift</a>
 
 ```swift
 public typealias Uuid = UUID
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Uuid.kt" href="/reference/models/Uuid.kt">Download Uuid.kt</a>
 
 ```kotlin
 typealias Uuid = String
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Uuid.cs" href="/reference/models/Uuid.cs">Download Uuid.cs</a>
 
 ```csharp
 using Uuid = string;
 ```
-
 </Tab>
 </Tabs>

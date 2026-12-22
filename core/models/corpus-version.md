@@ -19,7 +19,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusVersion.ts" href="/reference/models/CorpusVersion.ts">Download CorpusVersion.ts</a>
 
 ```typescript
@@ -43,10 +42,9 @@ export interface CorpusVersion {
   notes: string[] | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusVersion.rs" href="/reference/models/CorpusVersion.rs">Download CorpusVersion.rs</a>
 
 ```rust
@@ -71,10 +69,9 @@ pub struct CorpusVersion {
     pub notes: Option<Vec<String>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusVersion.py" href="/reference/models/CorpusVersion.py">Download CorpusVersion.py</a>
 
 ```python
@@ -89,10 +86,9 @@ CorpusVersion = TypedDict("CorpusVersion", {
     "notes": "list[str] | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusVersion.swift" href="/reference/models/CorpusVersion.swift">Download CorpusVersion.swift</a>
 
 ```swift
@@ -138,10 +134,9 @@ public struct CorpusVersion: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusVersion.kt" href="/reference/models/CorpusVersion.kt">Download CorpusVersion.kt</a>
 
 ```kotlin
@@ -157,10 +152,9 @@ data class CorpusVersion(
     val `notes`: List<String>?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusVersion.cs" href="/reference/models/CorpusVersion.cs">Download CorpusVersion.cs</a>
 
 ```csharp
@@ -184,6 +178,5 @@ public record CorpusVersion
     public required List<string>? @notes { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

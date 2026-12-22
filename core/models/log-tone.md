@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="LogTone.ts" href="/reference/models/LogTone.ts">Download LogTone.ts</a>
 
 ```typescript
 /** Severity of a conversion log line. */
 export type LogTone = "info" | "success" | "error"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="LogTone.rs" href="/reference/models/LogTone.rs">Download LogTone.rs</a>
 
 ```rust
@@ -38,19 +36,17 @@ pub enum LogTone {
     Error,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="LogTone.py" href="/reference/models/LogTone.py">Download LogTone.py</a>
 
 ```python
 type LogTone = Literal["info", "success", "error"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="LogTone.swift" href="/reference/models/LogTone.swift">Download LogTone.swift</a>
 
 ```swift
@@ -61,10 +57,9 @@ public enum LogTone: String, Codable, Equatable, Sendable {
     case error = "error"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="LogTone.kt" href="/reference/models/LogTone.kt">Download LogTone.kt</a>
 
 ```kotlin
@@ -75,10 +70,9 @@ enum class LogTone {
     @SerialName("error") Error
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="LogTone.cs" href="/reference/models/LogTone.cs">Download LogTone.cs</a>
 
 ```csharp
@@ -90,6 +84,5 @@ public enum LogTone
     [JsonStringEnumMemberName("error")] Error
 }
 ```
-
 </Tab>
 </Tabs>

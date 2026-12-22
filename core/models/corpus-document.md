@@ -33,7 +33,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusDocument.ts" href="/reference/models/CorpusDocument.ts">Download CorpusDocument.ts</a>
 
 ```typescript
@@ -81,10 +80,9 @@ export interface CorpusDocument {
   toc: CorpusTocSection[] | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusDocument.rs" href="/reference/models/CorpusDocument.rs">Download CorpusDocument.rs</a>
 
 ```rust
@@ -133,10 +131,9 @@ pub struct CorpusDocument {
     pub toc: Option<Vec<CorpusTocSection>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusDocument.py" href="/reference/models/CorpusDocument.py">Download CorpusDocument.py</a>
 
 ```python
@@ -163,10 +160,9 @@ CorpusDocument = TypedDict("CorpusDocument", {
     "toc": "list[CorpusTocSection] | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusDocument.swift" href="/reference/models/CorpusDocument.swift">Download CorpusDocument.swift</a>
 
 ```swift
@@ -260,10 +256,9 @@ public struct CorpusDocument: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusDocument.kt" href="/reference/models/CorpusDocument.kt">Download CorpusDocument.kt</a>
 
 ```kotlin
@@ -291,10 +286,9 @@ data class CorpusDocument(
     val `toc`: List<CorpusTocSection>?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusDocument.cs" href="/reference/models/CorpusDocument.cs">Download CorpusDocument.cs</a>
 
 ```csharp
@@ -342,6 +336,5 @@ public record CorpusDocument
     public required List<CorpusTocSection>? @toc { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

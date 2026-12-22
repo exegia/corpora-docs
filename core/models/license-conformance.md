@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="LicenseConformance.ts" href="/reference/models/LicenseConformance.ts">Download LicenseConformance.ts</a>
 
 ```typescript
 /** Open Definition / OSD review verdict. */
 export type LicenseConformance = "not reviewed" | "approved" | "rejected"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="LicenseConformance.rs" href="/reference/models/LicenseConformance.rs">Download LicenseConformance.rs</a>
 
 ```rust
@@ -38,19 +36,17 @@ pub enum LicenseConformance {
     Rejected,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="LicenseConformance.py" href="/reference/models/LicenseConformance.py">Download LicenseConformance.py</a>
 
 ```python
 type LicenseConformance = Literal["not reviewed", "approved", "rejected"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="LicenseConformance.swift" href="/reference/models/LicenseConformance.swift">Download LicenseConformance.swift</a>
 
 ```swift
@@ -61,10 +57,9 @@ public enum LicenseConformance: String, Codable, Equatable, Sendable {
     case rejected = "rejected"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="LicenseConformance.kt" href="/reference/models/LicenseConformance.kt">Download LicenseConformance.kt</a>
 
 ```kotlin
@@ -75,10 +70,9 @@ enum class LicenseConformance {
     @SerialName("rejected") Rejected
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="LicenseConformance.cs" href="/reference/models/LicenseConformance.cs">Download LicenseConformance.cs</a>
 
 ```csharp
@@ -90,6 +84,5 @@ public enum LicenseConformance
     [JsonStringEnumMemberName("rejected")] Rejected
 }
 ```
-
 </Tab>
 </Tabs>

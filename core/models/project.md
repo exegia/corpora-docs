@@ -24,7 +24,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Project.ts" href="/reference/models/Project.ts">Download Project.ts</a>
 
 ```typescript
@@ -54,10 +53,9 @@ export interface Project {
   updatedAt: string
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Project.rs" href="/reference/models/Project.rs">Download Project.rs</a>
 
 ```rust
@@ -89,10 +87,9 @@ pub struct Project {
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Project.py" href="/reference/models/Project.py">Download Project.py</a>
 
 ```python
@@ -110,10 +107,9 @@ Project = TypedDict("Project", {
     "updated_at": "str",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Project.swift" href="/reference/models/Project.swift">Download Project.swift</a>
 
 ```swift
@@ -171,10 +167,9 @@ public struct Project: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Project.kt" href="/reference/models/Project.kt">Download Project.kt</a>
 
 ```kotlin
@@ -193,10 +188,9 @@ data class Project(
     val `updated_at`: String,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Project.cs" href="/reference/models/Project.cs">Download Project.cs</a>
 
 ```csharp
@@ -226,6 +220,5 @@ public record Project
     public required string @updated_at { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

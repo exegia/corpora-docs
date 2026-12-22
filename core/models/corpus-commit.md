@@ -19,7 +19,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusCommit.ts" href="/reference/models/CorpusCommit.ts">Download CorpusCommit.ts</a>
 
 ```typescript
@@ -43,10 +42,9 @@ export interface CorpusCommit {
   committedAt: string | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusCommit.rs" href="/reference/models/CorpusCommit.rs">Download CorpusCommit.rs</a>
 
 ```rust
@@ -71,10 +69,9 @@ pub struct CorpusCommit {
     pub committed_at: Option<chrono::DateTime<chrono::Utc>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusCommit.py" href="/reference/models/CorpusCommit.py">Download CorpusCommit.py</a>
 
 ```python
@@ -89,10 +86,9 @@ CorpusCommit = TypedDict("CorpusCommit", {
     "committed_at": "str | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusCommit.swift" href="/reference/models/CorpusCommit.swift">Download CorpusCommit.swift</a>
 
 ```swift
@@ -138,10 +134,9 @@ public struct CorpusCommit: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusCommit.kt" href="/reference/models/CorpusCommit.kt">Download CorpusCommit.kt</a>
 
 ```kotlin
@@ -157,10 +152,9 @@ data class CorpusCommit(
     val `committed_at`: String?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusCommit.cs" href="/reference/models/CorpusCommit.cs">Download CorpusCommit.cs</a>
 
 ```csharp
@@ -184,6 +178,5 @@ public record CorpusCommit
     public required string? @committed_at { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

@@ -17,7 +17,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Block.ts" href="/reference/models/Block.ts">Download Block.ts</a>
 
 ```typescript
@@ -33,10 +32,9 @@ export interface Block {
   metadata: Metadata
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Block.rs" href="/reference/models/Block.rs">Download Block.rs</a>
 
 ```rust
@@ -53,10 +51,9 @@ pub struct Block {
     pub metadata: Metadata,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Block.py" href="/reference/models/Block.py">Download Block.py</a>
 
 ```python
@@ -67,10 +64,9 @@ Block = TypedDict("Block", {
     "metadata": "Metadata",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Block.swift" href="/reference/models/Block.swift">Download Block.swift</a>
 
 ```swift
@@ -93,10 +89,9 @@ public struct Block: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Block.kt" href="/reference/models/Block.kt">Download Block.kt</a>
 
 ```kotlin
@@ -109,10 +104,9 @@ data class Block(
     val `metadata`: Metadata,
 ) : Node
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Block.cs" href="/reference/models/Block.cs">Download Block.cs</a>
 
 ```csharp
@@ -128,6 +122,5 @@ public record Block : Node
     public required Metadata @metadata { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

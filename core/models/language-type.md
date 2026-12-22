@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="LanguageType.ts" href="/reference/models/LanguageType.ts">Download LanguageType.ts</a>
 
 ```typescript
 /** Source languages for scriptural works. */
 export type LanguageType = "hebrew" | "greek" | "syriac" | "arabic" | "aramaic" | "protoCuneiform" | "akkadian" | "ugaritic" | "pali" | "latin" | "dutch" | "french" | "italian" | "english"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="LanguageType.rs" href="/reference/models/LanguageType.rs">Download LanguageType.rs</a>
 
 ```rust
@@ -71,19 +69,17 @@ pub enum LanguageType {
     English,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="LanguageType.py" href="/reference/models/LanguageType.py">Download LanguageType.py</a>
 
 ```python
 type LanguageType = Literal["hebrew", "greek", "syriac", "arabic", "aramaic", "protoCuneiform", "akkadian", "ugaritic", "pali", "latin", "dutch", "french", "italian", "english"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="LanguageType.swift" href="/reference/models/LanguageType.swift">Download LanguageType.swift</a>
 
 ```swift
@@ -105,10 +101,9 @@ public enum LanguageType: String, Codable, Equatable, Sendable {
     case english = "english"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="LanguageType.kt" href="/reference/models/LanguageType.kt">Download LanguageType.kt</a>
 
 ```kotlin
@@ -130,10 +125,9 @@ enum class LanguageType {
     @SerialName("english") English
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="LanguageType.cs" href="/reference/models/LanguageType.cs">Download LanguageType.cs</a>
 
 ```csharp
@@ -156,6 +150,5 @@ public enum LanguageType
     [JsonStringEnumMemberName("english")] English
 }
 ```
-
 </Tab>
 </Tabs>

@@ -17,34 +17,23 @@ corpora convert scan.pdf -o scan-tf -- --languages eng+heb
 
 <Accordions>
 <Accordion title="Options and arguments">
-
 | Option | What it does |
 | --- | --- |
 | `SOURCE` | An EPUB, a TEI file or folder, or a PDF |
 | `-f`, `--format` | `epub`, `tei` or `pdf`. Guessed from the extension |
 | `-o`, `--output` | A new folder for the bundle. Default `./<source-name>-tf`; an existing one is never overwritten |
 | `--repair` | EPUB only: apply the core's audited fixes, such as HTML entities like `&nbsp;`. Every fix is logged in the bundle |
-| `--max-slots` | EPUB: character limit, default `8000000`, with no upper ceiling. TEI: word limit, default the converter's `1000000` |
+| `--max-slots` | EPUB and TEI: word limit. EPUB default `8000000`, with no upper ceiling. TEI default is the converter's `1000000` |
 | `--job-id UUID` | EPUB only: [save progress and the bundle](/cli#save-an-epub-job) to your account. Reuse the ID to retry |
 | `--save-job` | EPUB only: create that job ID for you and print it |
 | `--api-url` | API origin for the saved job |
 | `-- OPTIONS` | TEI and PDF only: passed to `tei-to-tf` or `pdf-to-tf` unchanged |
-
 </Accordion>
 </Accordions>
 
 Standard output has one line: the bundle path, or the job ID when you pass `--job-id` or `--save-job`.
 
-**Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` characters stops early:
-
-```console
-$ corpora convert field-guide.epub -o tiny-tf --max-slots 100
-validating: Checking the EPUB
-❌ error: EPUB_LIMIT: Reading and note projection exceeds 100 character slots (<archive>)
-❌ error: EPUB validation found blocking issues.
-```
-
-Raise the limit and run it again, for example `--max-slots 20000000`. Covers and other pages marked outside the reading order are kept, but separately from the main text.
+**Limits.** An EPUB can be up to 500 MiB (500 MiB unpacked, 128 MiB per file, 1,024 files). A book longer than `--max-slots` words stops early. Raise the limit and run it again, for example `--max-slots 20000000`. Covers and other pages marked outside the reading order are kept, but separately from the main text.
 
 ## validate [#validate]
 
@@ -68,7 +57,6 @@ ref                               passage
 
 <Accordions>
 <Accordion title="Options and arguments">
-
 | Option | What it does |
 | --- | --- |
 | `CORPUS` | A bundle folder or an archive, as for `validate` |
@@ -79,7 +67,6 @@ ref                               passage
 | `--versions` | Print the version history |
 | `--offset`, `--limit` | Page through passages or sections. Default limit `50` |
 | `--json` | Print core's result as one JSON object |
-
 </Accordion>
 </Accordions>
 
@@ -94,7 +81,6 @@ corpora reconcile book-tf --schema book.schema.json --yes --report report.md
 
 <Accordions>
 <Accordion title="Options and arguments">
-
 | `schema` option | What it does |
 | --- | --- |
 | `DOCUMENT` | Source: EPUB, TEI/XML, Markdown or text |
@@ -116,7 +102,6 @@ corpora reconcile book-tf --schema book.schema.json --yes --report report.md
 | `--report` / `--json` | Write a Markdown or JSON report |
 | `--patch-dir` | Write append-only `.tf` patches for missing units |
 | `-q`, `--quiet` | No report on screen |
-
 </Accordion>
 </Accordions>
 
@@ -131,14 +116,12 @@ corpora references retrieve target.json --snapshot target-snapshot.json
 
 <Accordions>
 <Accordion title="Subcommands and options">
-
 | Subcommand | Options |
 | --- | --- |
 | `check REFERENCE` | Validate a reference JSON file and print it unchanged |
 | `retrieve ENDPOINT` | `--snapshot` (required). Print the exact selected text |
 | `select` | `--snapshot` (required), then `--quote` **or** `--start`/`--end`, and `-o` |
 | `create` | `--source`, `--target`, `--source-snapshot`, `--creator` (required); `--target-snapshot`, `--relationship` (default `core:related`), `-o` |
-
 </Accordion>
 </Accordions>
 
@@ -157,14 +140,12 @@ graph
 
 <Accordions>
 <Accordion title="Options and arguments">
-
 | Option | What it does |
 | --- | --- |
 | `SOURCE` | A TF folder or a bundle folder from `convert` |
 | `-o`, `--output` | **Required.** A new folder for the report |
 | `--report` | `explore` only: `inventory` (default), `site`, `markdown` for the site plus Markdown feature pages, or `analyze` for a model-written analysis |
 | *other options* | Passed to the worker unchanged. `--report analyze` needs `--model`, and accepts `--provider` and `--cache` |
-
 </Accordion>
 </Accordions>
 

@@ -8,17 +8,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ConversionStatus.ts" href="/reference/models/ConversionStatus.ts">Download ConversionStatus.ts</a>
 
 ```typescript
 /** Client-side conversion tracking (corpora-py UploadStatus). */
 export type ConversionStatus = "uploading" | "queued" | "converting" | "validating" | "ready" | "success" | "error"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ConversionStatus.rs" href="/reference/models/ConversionStatus.rs">Download ConversionStatus.rs</a>
 
 ```rust
@@ -48,19 +46,17 @@ pub enum ConversionStatus {
     Error,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ConversionStatus.py" href="/reference/models/ConversionStatus.py">Download ConversionStatus.py</a>
 
 ```python
 type ConversionStatus = Literal["uploading", "queued", "converting", "validating", "ready", "success", "error"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ConversionStatus.swift" href="/reference/models/ConversionStatus.swift">Download ConversionStatus.swift</a>
 
 ```swift
@@ -75,10 +71,9 @@ public enum ConversionStatus: String, Codable, Equatable, Sendable {
     case error = "error"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ConversionStatus.kt" href="/reference/models/ConversionStatus.kt">Download ConversionStatus.kt</a>
 
 ```kotlin
@@ -93,10 +88,9 @@ enum class ConversionStatus {
     @SerialName("error") Error
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ConversionStatus.cs" href="/reference/models/ConversionStatus.cs">Download ConversionStatus.cs</a>
 
 ```csharp
@@ -112,6 +106,5 @@ public enum ConversionStatus
     [JsonStringEnumMemberName("error")] Error
 }
 ```
-
 </Tab>
 </Tabs>

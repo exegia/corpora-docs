@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ValidationStatus.ts" href="/reference/models/ValidationStatus.ts">Download ValidationStatus.ts</a>
 
 ```typescript
 /** Post-conversion validation verdict. */
 export type ValidationStatus = "running" | "valid" | "invalid" | "skipped"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ValidationStatus.rs" href="/reference/models/ValidationStatus.rs">Download ValidationStatus.rs</a>
 
 ```rust
@@ -41,19 +39,17 @@ pub enum ValidationStatus {
     Skipped,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ValidationStatus.py" href="/reference/models/ValidationStatus.py">Download ValidationStatus.py</a>
 
 ```python
 type ValidationStatus = Literal["running", "valid", "invalid", "skipped"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ValidationStatus.swift" href="/reference/models/ValidationStatus.swift">Download ValidationStatus.swift</a>
 
 ```swift
@@ -65,10 +61,9 @@ public enum ValidationStatus: String, Codable, Equatable, Sendable {
     case skipped = "skipped"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ValidationStatus.kt" href="/reference/models/ValidationStatus.kt">Download ValidationStatus.kt</a>
 
 ```kotlin
@@ -80,10 +75,9 @@ enum class ValidationStatus {
     @SerialName("skipped") Skipped
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ValidationStatus.cs" href="/reference/models/ValidationStatus.cs">Download ValidationStatus.cs</a>
 
 ```csharp
@@ -96,6 +90,5 @@ public enum ValidationStatus
     [JsonStringEnumMemberName("skipped")] Skipped
 }
 ```
-
 </Tab>
 </Tabs>

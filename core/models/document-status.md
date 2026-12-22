@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="DocumentStatus.ts" href="/reference/models/DocumentStatus.ts">Download DocumentStatus.ts</a>
 
 ```typescript
 /** Processing status of a corpus document. */
 export type DocumentStatus = "uploaded" | "converted"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="DocumentStatus.rs" href="/reference/models/DocumentStatus.rs">Download DocumentStatus.rs</a>
 
 ```rust
@@ -35,19 +33,17 @@ pub enum DocumentStatus {
     Converted,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="DocumentStatus.py" href="/reference/models/DocumentStatus.py">Download DocumentStatus.py</a>
 
 ```python
 type DocumentStatus = Literal["uploaded", "converted"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="DocumentStatus.swift" href="/reference/models/DocumentStatus.swift">Download DocumentStatus.swift</a>
 
 ```swift
@@ -57,10 +53,9 @@ public enum DocumentStatus: String, Codable, Equatable, Sendable {
     case converted = "converted"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="DocumentStatus.kt" href="/reference/models/DocumentStatus.kt">Download DocumentStatus.kt</a>
 
 ```kotlin
@@ -70,10 +65,9 @@ enum class DocumentStatus {
     @SerialName("converted") Converted
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="DocumentStatus.cs" href="/reference/models/DocumentStatus.cs">Download DocumentStatus.cs</a>
 
 ```csharp
@@ -84,6 +78,5 @@ public enum DocumentStatus
     [JsonStringEnumMemberName("converted")] Converted
 }
 ```
-
 </Tab>
 </Tabs>

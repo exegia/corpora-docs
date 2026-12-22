@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="SourceFormat.ts" href="/reference/models/SourceFormat.ts">Download SourceFormat.ts</a>
 
 ```typescript
 /** Formats the conversion service accepts; .xml routes to tei (corpora-py#105). */
 export type SourceFormat = "epub" | "html" | "tei" | "pdf" | "plain" | "tf_zip" | "tei_zip"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="SourceFormat.rs" href="/reference/models/SourceFormat.rs">Download SourceFormat.rs</a>
 
 ```rust
@@ -50,19 +48,17 @@ pub enum SourceFormat {
     TeiZip,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="SourceFormat.py" href="/reference/models/SourceFormat.py">Download SourceFormat.py</a>
 
 ```python
 type SourceFormat = Literal["epub", "html", "tei", "pdf", "plain", "tf_zip", "tei_zip"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="SourceFormat.swift" href="/reference/models/SourceFormat.swift">Download SourceFormat.swift</a>
 
 ```swift
@@ -77,10 +73,9 @@ public enum SourceFormat: String, Codable, Equatable, Sendable {
     case teiZip = "tei_zip"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="SourceFormat.kt" href="/reference/models/SourceFormat.kt">Download SourceFormat.kt</a>
 
 ```kotlin
@@ -95,10 +90,9 @@ enum class SourceFormat {
     @SerialName("tei_zip") TeiZip
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="SourceFormat.cs" href="/reference/models/SourceFormat.cs">Download SourceFormat.cs</a>
 
 ```csharp
@@ -114,6 +108,5 @@ public enum SourceFormat
     [JsonStringEnumMemberName("tei_zip")] TeiZip
 }
 ```
-
 </Tab>
 </Tabs>

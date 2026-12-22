@@ -11,13 +11,9 @@ let session = auth
     .await?;
 ```
 
-
 **Info**
 
 Rust callers receive the full `Session`, including the refresh token. Sanitization happens at the command boundary, so only the webview sees a stripped session.
-
-
-
 
 ## Session lifecycle [#session-lifecycle]
 
@@ -58,13 +54,9 @@ auth.link_identity("github", None).await?;
 auth.unlink_identity(&identity_id).await?;   // -> Vec<Identity>
 ```
 
-
 **Note**
 
 Permissions in `capabilities/` gate the **webview**, not Rust. A command excluded from the capability set is still callable from Rust — the permission model exists to limit what untrusted frontend code can reach.
-
-
-
 
 ## Passkeys [#passkeys]
 

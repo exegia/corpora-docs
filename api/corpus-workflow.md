@@ -22,11 +22,9 @@ curl --fail-with-body --silent --show-error "$API/corpora" \
 
 <Accordions>
 <Accordion title="Creation response and retry behavior">
-
 A completed creation returns **201** with `state: "repository_created"` and a `bootstrap_sha`. A same-input retry can return **200**, or **202** while pending. A created repository is still empty: it is not ready to read or publish.
 
 Save these IDs in your private run record. If a write times out, query `GET /corpora/ID` before taking another action. Do not generate a replacement corpus ID to bypass an uncertain result.
-
 </Accordion>
 </Accordions>
 
@@ -66,7 +64,6 @@ curl --fail-with-body --silent --show-error \
 
 <Accordions>
 <Accordion title="Import response and retry behavior">
-
 A new completed import returns **201**:
 
 ```json
@@ -79,7 +76,6 @@ A new completed import returns **201**:
 ```
 
 These UUIDs illustrate the response; your result contains your IDs. An exact completed retry returns **200**. An existing incomplete operation returns **202**. Inspect it with `GET /corpora/ID/imports/OPERATION_ID`; do not automatically redispatch an uncertain write. If its state is uncertain, POST to `/corpora/ID/imports/OPERATION_ID/reconcile` to verify the existing candidate without issuing another write.
-
 </Accordion>
 </Accordions>
 
@@ -118,7 +114,6 @@ A signed-in corpus owner or superadmin can [list versions](/api/get_corpus_versi
 ```
 
 The text feature depends on the corpus; inspect the node's features before editing. Replacement creates a new version and may change node IDs. The editor rejects a change if it cannot safely remap existing nested nodes, word attributes, links, or annotations; it also requires a default text format made from the selected feature.
-
 
 ## 4. Make API reads public [#4-make-api-reads-public]
 

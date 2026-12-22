@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CategoryType.ts" href="/reference/models/CategoryType.ts">Download CategoryType.ts</a>
 
 ```typescript
 /** Content category for categorized book types. */
 export type CategoryType = "biblical" | "religious" | "literary" | "historical" | "paratext"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CategoryType.rs" href="/reference/models/CategoryType.rs">Download CategoryType.rs</a>
 
 ```rust
@@ -44,19 +42,17 @@ pub enum CategoryType {
     Paratext,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CategoryType.py" href="/reference/models/CategoryType.py">Download CategoryType.py</a>
 
 ```python
 type CategoryType = Literal["biblical", "religious", "literary", "historical", "paratext"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CategoryType.swift" href="/reference/models/CategoryType.swift">Download CategoryType.swift</a>
 
 ```swift
@@ -69,10 +65,9 @@ public enum CategoryType: String, Codable, Equatable, Sendable {
     case paratext = "paratext"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CategoryType.kt" href="/reference/models/CategoryType.kt">Download CategoryType.kt</a>
 
 ```kotlin
@@ -85,10 +80,9 @@ enum class CategoryType {
     @SerialName("paratext") Paratext
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CategoryType.cs" href="/reference/models/CategoryType.cs">Download CategoryType.cs</a>
 
 ```csharp
@@ -102,6 +96,5 @@ public enum CategoryType
     [JsonStringEnumMemberName("paratext")] Paratext
 }
 ```
-
 </Tab>
 </Tabs>

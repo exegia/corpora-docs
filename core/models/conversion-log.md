@@ -16,7 +16,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ConversionLog.ts" href="/reference/models/ConversionLog.ts">Download ConversionLog.ts</a>
 
 ```typescript
@@ -30,10 +29,9 @@ export interface ConversionLog {
   tone: LogTone
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ConversionLog.rs" href="/reference/models/ConversionLog.rs">Download ConversionLog.rs</a>
 
 ```rust
@@ -48,10 +46,9 @@ pub struct ConversionLog {
     pub tone: LogTone,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ConversionLog.py" href="/reference/models/ConversionLog.py">Download ConversionLog.py</a>
 
 ```python
@@ -61,10 +58,9 @@ ConversionLog = TypedDict("ConversionLog", {
     "tone": "LogTone",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ConversionLog.swift" href="/reference/models/ConversionLog.swift">Download ConversionLog.swift</a>
 
 ```swift
@@ -84,10 +80,9 @@ public struct ConversionLog: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ConversionLog.kt" href="/reference/models/ConversionLog.kt">Download ConversionLog.kt</a>
 
 ```kotlin
@@ -98,10 +93,9 @@ data class ConversionLog(
     val `tone`: LogTone,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ConversionLog.cs" href="/reference/models/ConversionLog.cs">Download ConversionLog.cs</a>
 
 ```csharp
@@ -115,6 +109,5 @@ public record ConversionLog
     public required LogTone @tone { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

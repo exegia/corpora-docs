@@ -28,7 +28,6 @@ curl --fail-with-body --silent --show-error \
 
 <Accordions>
 <Accordion title="Sign in from Python with a dedicated test account">
-
 For a dedicated test account with password sign-in enabled, this Python example obtains a session. Ask the environment administrator for the **project URL and publishable key**; do not use an admin key.
 
 ```python
@@ -56,7 +55,6 @@ print("Identity request:", identity.status_code)
 ```
 
 This assumes the test account already exists and the project permits password sign-in. It does not create an account or bypass email confirmation. Install `requests` in your own virtual environment if needed.
-
 </Accordion>
 </Accordions>
 

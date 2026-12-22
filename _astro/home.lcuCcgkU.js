@@ -1,0 +1,1 @@
+import{ui as e}from"./parse.DHeWX_8i.js";import{HomeShell as t,useHomeLayoutProps as n}from"./home.Dkpn3l7D.js";import{t as r}from"./home._P65awek.js";import{DefaultNotFound as i}from"./not-found.SZOZXFLP.js";var a=e();function o({layoutProps:e,notFound:o,children:s}){let c=n(e);return o?a.jsx(t,{layoutProps:e,children:a.jsx(i,{})}):a.jsx(r,{...c,children:s})}export{o as Home};

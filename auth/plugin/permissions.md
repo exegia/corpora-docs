@@ -8,13 +8,9 @@ Tauri gates every command behind a capability. The plugin ships a safe default s
 }
 ```
 
-
 **Warning**
 
 A command that is not granted rejects with `kind: "permissionDenied"`. That is a wiring error, not a runtime condition — grant the permission rather than handling it in the UI.
-
-
-
 
 ## The default set [#the-default-set]
 
@@ -37,12 +33,7 @@ A command that is not granted rejects with `kind: "permissionDenied"`. That is a
 
 Add these individually alongside `supabase-auth:default`.
 
-
-
-
-
 **Account**
-
 
 ```json
 {
@@ -62,12 +53,7 @@ Add these individually alongside `supabase-auth:default`.
 
 `useOnboardingFlow()` needs `allow-update-user` because it persists step progress in `user_metadata` so an abandoned flow resumes on the next launch.
 
-
-
-
-
 **Account linking**
-
 
 ```json
 {
@@ -87,12 +73,7 @@ Add these individually alongside `supabase-auth:default`.
 
 Linking also requires `enable_manual_linking = true` on the Supabase project. See [Provider setup](/auth/plugin/provider-setup).
 
-
-
-
-
 **Passkeys**
-
 
 ```json
 {
@@ -117,13 +98,6 @@ The sign-in surface and the management surface are separate grants, so an app ca
 | App-run ceremonies | `allow-passkey-registration-options`, `allow-passkey-registration-verify`, `allow-passkey-authentication-options`, `allow-passkey-authentication-verify` |
 
 Grant the last row only if your app runs its own WebAuthn ceremony in the webview. See [Passkeys](/auth/plugin/passkeys).
-
-
-
-
-
-
-
 
 ## Multi-window apps [#multi-window-apps]
 

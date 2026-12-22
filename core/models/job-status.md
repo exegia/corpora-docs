@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="JobStatus.ts" href="/reference/models/JobStatus.ts">Download JobStatus.ts</a>
 
 ```typescript
 /** Server-side conversion job lifecycle. */
 export type JobStatus = "queued" | "running" | "succeeded" | "failed"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="JobStatus.rs" href="/reference/models/JobStatus.rs">Download JobStatus.rs</a>
 
 ```rust
@@ -41,19 +39,17 @@ pub enum JobStatus {
     Failed,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="JobStatus.py" href="/reference/models/JobStatus.py">Download JobStatus.py</a>
 
 ```python
 type JobStatus = Literal["queued", "running", "succeeded", "failed"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="JobStatus.swift" href="/reference/models/JobStatus.swift">Download JobStatus.swift</a>
 
 ```swift
@@ -65,10 +61,9 @@ public enum JobStatus: String, Codable, Equatable, Sendable {
     case failed = "failed"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="JobStatus.kt" href="/reference/models/JobStatus.kt">Download JobStatus.kt</a>
 
 ```kotlin
@@ -80,10 +75,9 @@ enum class JobStatus {
     @SerialName("failed") Failed
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="JobStatus.cs" href="/reference/models/JobStatus.cs">Download JobStatus.cs</a>
 
 ```csharp
@@ -96,6 +90,5 @@ public enum JobStatus
     [JsonStringEnumMemberName("failed")] Failed
 }
 ```
-
 </Tab>
 </Tabs>

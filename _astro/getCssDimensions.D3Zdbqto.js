@@ -1,0 +1,1 @@
+import{Rn as e,Yn as t,rn as n}from"./parse.DHeWX_8i.js";function r(r){let i=e(r),a=parseFloat(i.width)||0,o=parseFloat(i.height)||0,s=t(r),c=s?r.offsetWidth:a,l=s?r.offsetHeight:o;return(n(a)!==c||n(o)!==l)&&(a=c,o=l),{width:a,height:o}}export{r as t};

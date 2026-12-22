@@ -28,13 +28,11 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 
 <Accordions>
 <Accordion title="Browse service and identity operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [GET Verified user identity](/api/user_identity_v1_auth_me_get) | `/v1/auth/me` | User |
 | [GET Deployment capabilities](/api/capabilities_v1_capabilities_get) | `/v1/capabilities` | Public |
 | [GET Service health](/api/health_v1_health_get) | `/v1/health` | Public |
-
 </Accordion>
 </Accordions>
 
@@ -42,7 +40,6 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 
 <Accordions>
 <Accordion title="Browse corpus lifecycle and reads operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [GET List Corpora](/api/list_corpora_v1_corpora_get) | `/v1/corpora` | User |
@@ -61,7 +58,6 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 | [GET Get Sections](/api/get_sections_v1_corpora__corpus_id__sections_get) | `/v1/corpora/{corpus_id}/sections` | Public or user |
 | [GET Get Visibility](/api/get_visibility_v1_corpora__corpus_id__visibility_get) | `/v1/corpora/{corpus_id}/visibility` | Public or user |
 | [PATCH Patch Visibility](/api/patch_visibility_v1_corpora__corpus_id__visibility_patch) | `/v1/corpora/{corpus_id}/visibility` | User |
-
 </Accordion>
 </Accordions>
 
@@ -69,7 +65,6 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 
 <Accordions>
 <Accordion title="Browse corpus editing, recovery, and sharing operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [GET Shared Corpora](/api/shared_corpora_v1_corpora_shared_get) | `/v1/corpora/shared` | User |
@@ -86,7 +81,6 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 | [PUT Add Corpus Reader](/api/add_corpus_reader_v1_corpora__corpus_id__readers__user_id__put) | `/v1/corpora/{corpus_id}/readers/{user_id}` | User |
 | [GET Get Corpus Versions](/api/get_corpus_versions_v1_corpora__corpus_id__versions_get) | `/v1/corpora/{corpus_id}/versions` | User |
 | [POST Restore Version](/api/restore_version_v1_corpora__corpus_id__versions__sequence__restore_post) | `/v1/corpora/{corpus_id}/versions/{sequence}/restore` | User |
-
 </Accordion>
 </Accordions>
 
@@ -94,14 +88,12 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 
 <Accordions>
 <Accordion title="Browse validation and ingestion operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [POST Ingest a document into a canonical graph](/api/create_ingestion_v1_ingest_post) | `/v1/ingest` | User |
 | [GET Poll an owned ingestion job](/api/get_ingestion_v1_ingest__job_id__get) | `/v1/ingest/{job_id}` | User |
 | [GET Download an owned schema-validated graph](/api/download_ingestion_v1_ingest__job_id__download_get) | `/v1/ingest/{job_id}/download` | User |
 | [POST Validate an uploaded corpus archive](/api/validate_corpus_upload_v1_validate_post) | `/v1/validate` | User |
-
 </Accordion>
 </Accordions>
 
@@ -109,7 +101,6 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 
 <Accordions>
 <Accordion title="Browse checks and conversion operations">
-
 Authenticated corpus reports accept a base64 ZIP containing a single TF corpus.
 The report includes a base64 ZIP of the output files, the input digest, and
 an owner-scoped cache key. Use `inventory`, `validate-tei`, `site`, or
@@ -141,7 +132,6 @@ From [v1.1.2](https://github.com/exegia/corpora-api/releases/tag/v1.1.2) these p
 | [POST Detect or select language](/api/detect_language_v1_language_detect_post) | `/v1/language/detect` | Service |
 
 From v1.1.2 the TEI and PDF conversions return bundles with word slots and the node types of their [document type](/core#document-types), in the format `corpora-tei-to-tf/2`. The endpoints take only the file: declare the type in the TEI header (see the [converter README](https://github.com/exegia/corpora-core/blob/main/packages/tei-to-tf/README.md)), otherwise the bundle uses `document`. The service runs the segmenter itself.
-
 </Accordion>
 </Accordions>
 
@@ -149,7 +139,6 @@ From v1.1.2 the TEI and PDF conversions return bundles with word slots and the n
 
 <Accordions>
 <Accordion title="Browse older storage adapter operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [GET List owned corpus archives](/api/list_stored_corpora_v1_storage_get) | `/v1/storage` | User |
@@ -163,7 +152,6 @@ From v1.1.2 the TEI and PDF conversions return bundles with word slots and the n
 | [GET Read one corpus graph node](/api/get_stored_corpus_node_v1_storage__filename__nodes__node__get) | `/v1/storage/{filename}/nodes/{node}` | User |
 | [GET Read a page of corpus sections](/api/get_stored_corpus_sections_v1_storage__filename__sections_get) | `/v1/storage/{filename}/sections` | User |
 | [GET Read a corpus version history](/api/get_stored_corpus_versions_v1_storage__filename__versions_get) | `/v1/storage/{filename}/versions` | User |
-
 </Accordion>
 </Accordions>
 
@@ -171,7 +159,6 @@ From v1.1.2 the TEI and PDF conversions return bundles with word slots and the n
 
 <Accordions>
 <Accordion title="Browse project membership and links operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [GET List Project Members](/api/list_project_members_v1_projects__project_id__members_get) | `/v1/projects/{project_id}/members` | User |
@@ -192,7 +179,6 @@ From v1.1.2 the TEI and PDF conversions return bundles with word slots and the n
 | [POST Decide Discovery](/api/decide_discovery_v1_projects__project_id__discoveries__discovery_id___action__post) | `/v1/projects/{project_id}/discoveries/{discovery_id}/{action}` | User |
 | [POST Import References](/api/import_references_v1_projects__project_id__references_import_post) | `/v1/projects/{project_id}/references/import` | User |
 | [POST Preview Reference Import](/api/preview_reference_import_v1_projects__project_id__references_import_preview_post) | `/v1/projects/{project_id}/references/import-preview` | User |
-
 </Accordion>
 </Accordions>
 
@@ -200,7 +186,6 @@ From v1.1.2 the TEI and PDF conversions return bundles with word slots and the n
 
 <Accordions>
 <Accordion title="Browse references and ai operations">
-
 | Operation | Path | Access |
 | --- | --- | --- |
 | [Reject a suggestion](/api/reject_ai_suggestion_v1_ai_suggestions__suggestion_id__reject_post) | `POST /v1/ai/suggestions/{suggestion_id}/reject` | User |
@@ -263,7 +248,6 @@ For a corpus-wide suggestion, the signed-in client completes these steps.
 4. Send the returned `confirmation_token` in the apply or undo request body.
    It expires after five minutes. A new confirmation replaces the prior one for
    that action. An updated thread or draft requires a fresh preview.
-
 </Accordion>
 </Accordions>
 

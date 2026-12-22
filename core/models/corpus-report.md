@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusReport.ts" href="/reference/models/CorpusReport.ts">Download CorpusReport.ts</a>
 
 ```typescript
@@ -32,10 +31,9 @@ export interface CorpusReport {
   validationPassed: boolean | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusReport.rs" href="/reference/models/CorpusReport.rs">Download CorpusReport.rs</a>
 
 ```rust
@@ -54,10 +52,9 @@ pub struct CorpusReport {
     pub validation_passed: Option<bool>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Generated Core binding. <a download="CorpusReport.py" href="/reference/models/CorpusReport.py">Download CorpusReport.py</a>
 
 ```python
@@ -70,10 +67,9 @@ class CorpusReport(BaseModel):
     archive_base64: str
     validation_passed: bool | None
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusReport.swift" href="/reference/models/CorpusReport.swift">Download CorpusReport.swift</a>
 
 ```swift
@@ -107,10 +103,9 @@ public struct CorpusReport: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusReport.kt" href="/reference/models/CorpusReport.kt">Download CorpusReport.kt</a>
 
 ```kotlin
@@ -123,10 +118,9 @@ data class CorpusReport(
     val `validation_passed`: Boolean?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusReport.cs" href="/reference/models/CorpusReport.cs">Download CorpusReport.cs</a>
 
 ```csharp
@@ -144,6 +138,5 @@ public record CorpusReport
     public required bool? @validation_passed { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

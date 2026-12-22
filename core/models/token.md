@@ -11,7 +11,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Token.ts" href="/reference/models/Token.ts">Download Token.ts</a>
 
 ```typescript
@@ -23,10 +22,9 @@ export interface Token {
   after: string
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Token.rs" href="/reference/models/Token.rs">Download Token.rs</a>
 
 ```rust
@@ -39,10 +37,9 @@ pub struct Token {
     pub after: String,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Token.py" href="/reference/models/Token.py">Download Token.py</a>
 
 ```python
@@ -51,10 +48,9 @@ Token = TypedDict("Token", {
     "after": "str",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Token.swift" href="/reference/models/Token.swift">Download Token.swift</a>
 
 ```swift
@@ -71,10 +67,9 @@ public struct Token: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Token.kt" href="/reference/models/Token.kt">Download Token.kt</a>
 
 ```kotlin
@@ -84,10 +79,9 @@ data class Token(
     val `after`: String,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Token.cs" href="/reference/models/Token.cs">Download Token.cs</a>
 
 ```csharp
@@ -99,6 +93,5 @@ public record Token
     public required string @after { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

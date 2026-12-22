@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ProjectLicense.ts" href="/reference/models/ProjectLicense.ts">Download ProjectLicense.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface ProjectLicense {
   agreedByUserId: string | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ProjectLicense.rs" href="/reference/models/ProjectLicense.rs">Download ProjectLicense.rs</a>
 
 ```rust
@@ -51,10 +49,9 @@ pub struct ProjectLicense {
     pub agreed_by_user_id: Option<uuid::Uuid>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ProjectLicense.py" href="/reference/models/ProjectLicense.py">Download ProjectLicense.py</a>
 
 ```python
@@ -65,10 +62,9 @@ ProjectLicense = TypedDict("ProjectLicense", {
     "agreed_by_user_id": "str | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ProjectLicense.swift" href="/reference/models/ProjectLicense.swift">Download ProjectLicense.swift</a>
 
 ```swift
@@ -98,10 +94,9 @@ public struct ProjectLicense: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ProjectLicense.kt" href="/reference/models/ProjectLicense.kt">Download ProjectLicense.kt</a>
 
 ```kotlin
@@ -113,10 +108,9 @@ data class ProjectLicense(
     val `agreed_by_user_id`: String?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ProjectLicense.cs" href="/reference/models/ProjectLicense.cs">Download ProjectLicense.cs</a>
 
 ```csharp
@@ -132,6 +126,5 @@ public record ProjectLicense
     public required string? @agreed_by_user_id { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

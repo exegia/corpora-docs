@@ -43,13 +43,9 @@ additional_redirect_urls = [
 ]
 ```
 
-
 **Warning**
 
 A missing redirect URL fails after the consent screen, inside GoTrue. It does not come back as a structured `AuthError`, so it surfaces as an unstructured failure — check this list first when a round-trip dies at the redirect.
-
-
-
 
 The provider's own callback URL is different: it points at GoTrue, not at the plugin. See [Provider setup](/auth/plugin/provider-setup).
 

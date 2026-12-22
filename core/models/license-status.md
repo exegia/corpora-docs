@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="LicenseStatus.ts" href="/reference/models/LicenseStatus.ts">Download LicenseStatus.ts</a>
 
 ```typescript
 /** Lifecycle status of a licence. */
 export type LicenseStatus = "active" | "retired" | "superseded"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="LicenseStatus.rs" href="/reference/models/LicenseStatus.rs">Download LicenseStatus.rs</a>
 
 ```rust
@@ -38,19 +36,17 @@ pub enum LicenseStatus {
     Superseded,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="LicenseStatus.py" href="/reference/models/LicenseStatus.py">Download LicenseStatus.py</a>
 
 ```python
 type LicenseStatus = Literal["active", "retired", "superseded"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="LicenseStatus.swift" href="/reference/models/LicenseStatus.swift">Download LicenseStatus.swift</a>
 
 ```swift
@@ -61,10 +57,9 @@ public enum LicenseStatus: String, Codable, Equatable, Sendable {
     case superseded = "superseded"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="LicenseStatus.kt" href="/reference/models/LicenseStatus.kt">Download LicenseStatus.kt</a>
 
 ```kotlin
@@ -75,10 +70,9 @@ enum class LicenseStatus {
     @SerialName("superseded") Superseded
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="LicenseStatus.cs" href="/reference/models/LicenseStatus.cs">Download LicenseStatus.cs</a>
 
 ```csharp
@@ -90,6 +84,5 @@ public enum LicenseStatus
     [JsonStringEnumMemberName("superseded")] Superseded
 }
 ```
-
 </Tab>
 </Tabs>

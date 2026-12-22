@@ -21,7 +21,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="IndexItem.ts" href="/reference/models/IndexItem.ts">Download IndexItem.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface IndexItem extends SectionEntry {
   children: SectionEntry[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="IndexItem.rs" href="/reference/models/IndexItem.rs">Download IndexItem.rs</a>
 
 ```rust
@@ -60,10 +58,9 @@ pub struct IndexItem {
     pub children: Vec<SectionEntry>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="IndexItem.py" href="/reference/models/IndexItem.py">Download IndexItem.py</a>
 
 ```python
@@ -78,10 +75,9 @@ IndexItem = TypedDict("IndexItem", {
     "children": "list[SectionEntry]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="IndexItem.swift" href="/reference/models/IndexItem.swift">Download IndexItem.swift</a>
 
 ```swift
@@ -127,10 +123,9 @@ public struct IndexItem: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="IndexItem.kt" href="/reference/models/IndexItem.kt">Download IndexItem.kt</a>
 
 ```kotlin
@@ -146,10 +141,9 @@ data class IndexItem(
     val `children`: List<SectionEntry>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="IndexItem.cs" href="/reference/models/IndexItem.cs">Download IndexItem.cs</a>
 
 ```csharp
@@ -173,6 +167,5 @@ public record IndexItem
     public required List<SectionEntry> @children { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

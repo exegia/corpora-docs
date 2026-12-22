@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ProjectStatus.ts" href="/reference/models/ProjectStatus.ts">Download ProjectStatus.ts</a>
 
 ```typescript
 /** Workflow status for a project. */
 export type ProjectStatus = "draft" | "started" | "ready-for-review" | "published" | "failed"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ProjectStatus.rs" href="/reference/models/ProjectStatus.rs">Download ProjectStatus.rs</a>
 
 ```rust
@@ -44,19 +42,17 @@ pub enum ProjectStatus {
     Failed,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ProjectStatus.py" href="/reference/models/ProjectStatus.py">Download ProjectStatus.py</a>
 
 ```python
 type ProjectStatus = Literal["draft", "started", "ready-for-review", "published", "failed"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ProjectStatus.swift" href="/reference/models/ProjectStatus.swift">Download ProjectStatus.swift</a>
 
 ```swift
@@ -69,10 +65,9 @@ public enum ProjectStatus: String, Codable, Equatable, Sendable {
     case failed = "failed"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ProjectStatus.kt" href="/reference/models/ProjectStatus.kt">Download ProjectStatus.kt</a>
 
 ```kotlin
@@ -85,10 +80,9 @@ enum class ProjectStatus {
     @SerialName("failed") Failed
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ProjectStatus.cs" href="/reference/models/ProjectStatus.cs">Download ProjectStatus.cs</a>
 
 ```csharp
@@ -102,6 +96,5 @@ public enum ProjectStatus
     [JsonStringEnumMemberName("failed")] Failed
 }
 ```
-
 </Tab>
 </Tabs>

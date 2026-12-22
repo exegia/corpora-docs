@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ConversionStepState.ts" href="/reference/models/ConversionStepState.ts">Download ConversionStepState.ts</a>
 
 ```typescript
 /** State of a conversion pipeline step. */
 export type ConversionStepState = "pending" | "active" | "completed" | "failed"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ConversionStepState.rs" href="/reference/models/ConversionStepState.rs">Download ConversionStepState.rs</a>
 
 ```rust
@@ -41,19 +39,17 @@ pub enum ConversionStepState {
     Failed,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ConversionStepState.py" href="/reference/models/ConversionStepState.py">Download ConversionStepState.py</a>
 
 ```python
 type ConversionStepState = Literal["pending", "active", "completed", "failed"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ConversionStepState.swift" href="/reference/models/ConversionStepState.swift">Download ConversionStepState.swift</a>
 
 ```swift
@@ -65,10 +61,9 @@ public enum ConversionStepState: String, Codable, Equatable, Sendable {
     case failed = "failed"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ConversionStepState.kt" href="/reference/models/ConversionStepState.kt">Download ConversionStepState.kt</a>
 
 ```kotlin
@@ -80,10 +75,9 @@ enum class ConversionStepState {
     @SerialName("failed") Failed
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ConversionStepState.cs" href="/reference/models/ConversionStepState.cs">Download ConversionStepState.cs</a>
 
 ```csharp
@@ -96,6 +90,5 @@ public enum ConversionStepState
     [JsonStringEnumMemberName("failed")] Failed
 }
 ```
-
 </Tab>
 </Tabs>

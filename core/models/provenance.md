@@ -17,7 +17,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Provenance.ts" href="/reference/models/Provenance.ts">Download Provenance.ts</a>
 
 ```typescript
@@ -33,10 +32,9 @@ export interface Provenance {
   derivedFrom: Reference[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Provenance.rs" href="/reference/models/Provenance.rs">Download Provenance.rs</a>
 
 ```rust
@@ -53,10 +51,9 @@ pub struct Provenance {
     pub derived_from: Vec<Reference>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Provenance.py" href="/reference/models/Provenance.py">Download Provenance.py</a>
 
 ```python
@@ -67,10 +64,9 @@ Provenance = TypedDict("Provenance", {
     "derived_from": "list[Reference]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Provenance.swift" href="/reference/models/Provenance.swift">Download Provenance.swift</a>
 
 ```swift
@@ -100,10 +96,9 @@ public struct Provenance: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Provenance.kt" href="/reference/models/Provenance.kt">Download Provenance.kt</a>
 
 ```kotlin
@@ -115,10 +110,9 @@ data class Provenance(
     val `derived_from`: List<Reference>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Provenance.cs" href="/reference/models/Provenance.cs">Download Provenance.cs</a>
 
 ```csharp
@@ -134,6 +128,5 @@ public record Provenance
     public required List<Reference> @derived_from { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

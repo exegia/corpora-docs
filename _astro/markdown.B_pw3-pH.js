@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime.BLXQ4ufn.js";import{r as t}from"./create-page.Bn9d7p-q.js";import{ui as n}from"./parse.DHeWX_8i.js";var r=e({Markdown:()=>a}),i=n();function a({md:e}){let{Markdown:n}=t();return i.jsx(n,{md:e})}export{r as n,a as t};

@@ -17,7 +17,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Corpus.ts" href="/reference/models/Corpus.ts">Download Corpus.ts</a>
 
 ```typescript
@@ -33,10 +32,9 @@ export interface Corpus {
   descriptor: CorpusDescriptor
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Corpus.rs" href="/reference/models/Corpus.rs">Download Corpus.rs</a>
 
 ```rust
@@ -53,10 +51,9 @@ pub struct Corpus {
     pub descriptor: CorpusDescriptor,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Corpus.py" href="/reference/models/Corpus.py">Download Corpus.py</a>
 
 ```python
@@ -67,10 +64,9 @@ Corpus = TypedDict("Corpus", {
     "descriptor": "CorpusDescriptor",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Corpus.swift" href="/reference/models/Corpus.swift">Download Corpus.swift</a>
 
 ```swift
@@ -93,10 +89,9 @@ public struct Corpus: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Corpus.kt" href="/reference/models/Corpus.kt">Download Corpus.kt</a>
 
 ```kotlin
@@ -108,10 +103,9 @@ data class Corpus(
     val `descriptor`: CorpusDescriptor,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Corpus.cs" href="/reference/models/Corpus.cs">Download Corpus.cs</a>
 
 ```csharp
@@ -127,6 +121,5 @@ public record Corpus
     public required CorpusDescriptor @descriptor { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

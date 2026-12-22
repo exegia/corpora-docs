@@ -4,31 +4,27 @@
 
 <Tabs items={["curl","JavaScript","Response"]}>
 <Tab value="curl">
-
 ```bash
 curl --fail-with-body --silent --show-error \
   https://api.exegia.co/v1/health
 ```
-
 </Tab>
-<Tab value="JavaScript">
 
+<Tab value="JavaScript">
 Run in a modern Node.js console:
 
 ```js
 const response = await fetch("https://api.exegia.co/v1/health");
 console.log(response.status, await response.json());
 ```
-
 </Tab>
-<Tab value="Response">
 
+<Tab value="Response">
 HTTP 200
 
 ```json
 {"status":"ok"}
 ```
-
 </Tab>
 </Tabs>
 

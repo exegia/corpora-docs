@@ -14,195 +14,103 @@ Sessions returned to the webview are sanitized: they carry the access token, exp
 
 ## Session lifecycle [#session-lifecycle]
 
-
 `signUp({ email, password, data? })` · `Promise<SignUpResult>`
 
   `{ status: "signedIn" | "pendingConfirmation", session? }`. Reports `pendingConfirmation` when the project requires email confirmation. `data` becomes `user_metadata`.
-
-
-
-
 
 `signInWithPassword({ email, password })` · `Promise<Session>`
 
   Email and password sign-in.
 
-
-
-
-
 `signInWithOtp({ email | phone, redirectTo? })` · `Promise<void>`
 
   Sends a magic link or one-time code.
-
-
-
-
 
 `verifyOtp({ email | phone, token, type })` · `Promise<Session>`
 
   Redeems a code. `type` is `"email" | "sms" | "recovery"`.
 
-
-
-
-
 `signInWithOAuth({ provider, scopes?, redirectTo? })` · `Promise<Session>`
 
   Opens the system browser and resolves when the loopback round-trip completes. See [OAuth](/auth/plugin/oauth). `redirectTo` is web-only: it picks the page GoTrue returns the browser to (omitted, the project's Site URL; provided, it must be in the project's Redirect URLs allow-list). On Tauri it is accepted and ignored — the loopback listener owns the redirect.
-
-
-
-
 
 `cancelOAuthFlow()` · `Promise<void>`
 
   Aborts an in-flight browser round-trip so the plugin stops waiting on the loopback instead of holding it for the full flow timeout.
 
-
-
-
-
 `signOut()` · `Promise<void>`
 
   Local-first: state clears even if the network is down.
-
-
-
-
 
 `getSession()` · `Promise<Session | null>`
 
   The current session, or `null`.
 
-
-
-
-
 `getUser()` · `Promise<User | null>`
 
   The current user, or `null`.
-
-
-
-
 
 `refreshSession()` · `Promise<Session>`
 
   Manual refresh. Background refresh is automatic unless `autoRefresh` is disabled.
 
-
-
-
 ## Account [#account]
 
 These require opt-in [permissions](/auth/plugin/permissions).
-
 
 `resetPasswordForEmail({ email, redirectTo? })` · `Promise<void>`
 
   Sends a recovery message. Needs `allow-reset-password-for-email`.
 
-
-
-
-
 `updateUser({ email?, password?, data? })` · `Promise<User>`
 
   Updates the signed-in user. Needs `allow-update-user`.
-
-
-
-
 
 `getIdentities()` · `Promise<Identity[]>`
 
   The sign-in identities attached to the account. Needs `allow-get-identities`.
 
-
-
-
-
 `linkIdentity({ provider, scopes?, redirectTo? })` · `Promise<Identity[]>`
 
   Attaches a provider identity to the current account via the system browser. Needs `allow-link-identity` and `enable_manual_linking` on the project. `redirectTo` behaves as in `signInWithOAuth`: web-only, allow-listed, ignored on Tauri.
-
-
-
-
 
 `unlinkIdentity({ identityId })` · `Promise<Identity[]>`
 
   Disconnects an identity. Removing the last sign-in method is refused with `lastSignInMethod`. Needs `allow-unlink-identity`.
 
-
-
-
 ## Passkeys [#passkeys]
-
 
 `getPasskeyCapability()` · `Promise<PasskeyCapability>`
 
   `{ usable, reason? }`. Never touches the network — gate passkey UI on it.
 
-
-
-
-
 `signInWithPasskey()` · `Promise<PasskeySignInResult>`
 
   Discoverable sign-in, no email needed. Resolves `{ status: "cancelled" }` when the user dismisses the OS prompt — that is not an error.
-
-
-
-
 
 `registerPasskey()` · `Promise<PasskeyRegistrationResult>`
 
   Adds a passkey to the current account. The name is server-derived; rename it afterwards.
 
-
-
-
-
 `listPasskeys()` · `Promise<Passkey[]>`
 
   Credentials registered on the account.
-
-
-
-
 
 `renamePasskey({ passkeyId, friendlyName })` · `Promise<Passkey>`
 
   `friendlyName` is 1–120 characters.
 
-
-
-
-
 `deletePasskey({ passkeyId })` · `Promise<void>`
 
   Deleting the last passkey is not blocked server-side. Confirm with the user first.
-
-
-
-
 
 `passkeyRegistrationOptions() / passkeyRegistrationVerify({ challengeId, credential })` · `Promise<PasskeyChallenge> / Promise<PasskeyRegistrationResult>`
 
   Two-step surface for apps running their own WebAuthn ceremony.
 
-
-
-
-
 `passkeyAuthenticationOptions() / passkeyAuthenticationVerify({ challengeId, credential })` · `Promise<PasskeyChallenge> / Promise<PasskeySignInResult>`
 
   The authentication half of the same surface.
-
-
-
 
 ## Auth state events [#auth-state-events]
 

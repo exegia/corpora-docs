@@ -1,0 +1,1 @@
+import{createOpenAPIPage as e}from"./ui.msGuplSW.js";var t=e();export{t as OpenAPIPage};

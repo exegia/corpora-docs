@@ -1,22 +1,21 @@
 # Core (https://docs.exegia.co/core)
 
-Core defines the conversion algorithms, validation rules, corpus versions, and shared types used across the backend. The CLI runs these tools locally. API, MCP, GraphQL, and persistence adapters can reuse the same contracts. [Backend project brief](/backend)
+Core defines the conversion algorithms, validation rules, corpus versions, and shared types used across the backend. The CLI runs these tools locally. API, MCP, GraphQL, and persistence adapters can reuse the same contracts. [Repository responsibilities](/api/architecture#repository-responsibilities)
 
 <Cards>
-  <Card title="Services" href="/core/services" description="Find the converter, validator, reader or report service for your task." />
-  <Card title="Types and models" href="/core/models" description="Inspect properties and relationships, then copy or download the type." />
+<Card title="Services" href="/core/services" description="Find the converter, validator, reader or report service for your task." />
+
+<Card title="Types and models" href="/core/models" description="Inspect properties and relationships, then copy or download the type." />
 </Cards>
 
 ## Set up Core [#set-up-core]
 
-<Tabs items={["Hosted API", "Local tools"]}>
+<Tabs items={["Hosted API","Local tools"]}>
 <Tab value="Hosted API">
-
 Use curl and jq. [Sign in and set `USER_TOKEN`](/api/authentication#user-access-token) for validation and drafts. For public ready corpus reads, omit the bearer header.
-
 </Tab>
-<Tab value="Local tools">
 
+<Tab value="Local tools">
 [Install the CLI and Core reader](/cli#set-up-the-reader), then inspect one passage without an API account:
 
 ```bash
@@ -25,7 +24,6 @@ corpora show tiny.corpus --ref Mini --limit 1 --json
 ```
 
 Look for `passages[0].text` in the result.
-
 </Tab>
 </Tabs>
 
@@ -33,9 +31,8 @@ Look for `passages[0].text` in the result.
 
 Download the synthetic five-word corpus, then upload its bytes in the multipart field `file`. The hosted limit is 3,000,000 bytes.
 
-<Tabs items={["Request", "Response"]}>
+<Tabs items={["Request","Response"]}>
 <Tab value="Request">
-
 ```bash
 curl -fsSL https://docs.exegia.co/fixtures/tiny.corpus -o tiny.corpus
 curl --fail-with-body -sS https://api.exegia.co/v1/validate \
@@ -43,16 +40,14 @@ curl --fail-with-body -sS https://api.exegia.co/v1/validate \
   -F 'file=@tiny.corpus;type=application/zip' |
   jq '{path, valid, slots: .stats.max_slot, reasons}'
 ```
-
 </Tab>
-<Tab value="Response">
 
+<Tab value="Response">
 HTTP 200, selected fields:
 
 ```json
 {"path":"tiny.corpus","valid":true,"slots":5,"reasons":[]}
 ```
-
 </Tab>
 </Tabs>
 
@@ -62,9 +57,8 @@ Check `valid` even on HTTP 200. A supported but invalid archive returns `valid: 
 
 After [importing the tutorial corpus](/api/corpus-workflow), use its UUID as `CORPUS_ID`. This GET takes query parameters and has no request body. The example reads one passage from the section named `Mini`.
 
-<Tabs items={["Request", "Response"]}>
+<Tabs items={["Request","Response"]}>
 <Tab value="Request">
-
 ```bash
 curl --fail-with-body -sS --get \
   "https://api.exegia.co/v1/corpora/$CORPUS_ID/content" \
@@ -72,16 +66,14 @@ curl --fail-with-body -sS --get \
   --data-urlencode 'ref=Mini' --data 'offset=0' --data 'limit=1' |
   jq '{total, text: .passages[0].text}'
 ```
-
 </Tab>
-<Tab value="Response">
 
+<Tab value="Response">
 HTTP 200, selected fields:
 
 ```json
 {"total":1,"text":"In the gap and out."}
 ```
-
 </Tab>
 </Tabs>
 
@@ -91,16 +83,14 @@ For a node, use `GET /v1/corpora/{corpus_id}/nodes/{node}`; for child sections, 
 
 `POST /v1/ai/drafts` takes the ID of a completed conversion job owned by the signed-in user. Send JSON with `Content-Type: application/json` and the user's bearer token. The following UUIDs and digest illustrate the wire format.
 
-<Tabs items={["Payload", "Response"]}>
+<Tabs items={["Payload","Response"]}>
 <Tab value="Payload">
-
 ```json
 {"job_id":"00000000-0000-4000-8000-000000000001"}
 ```
-
 </Tab>
-<Tab value="Response">
 
+<Tab value="Response">
 The first request returns **201 Created**. Repeating it for the same job returns **200** and its existing draft. An unknown or inaccessible job returns **404**.
 
 ```json
@@ -114,7 +104,6 @@ The first request returns **201 Created**. Repeating it for the same job returns
   "archive_url":"/v1/ai/drafts/00000000-0000-4000-8000-000000000002/archive"
 }
 ```
-
 </Tab>
 </Tabs>
 
@@ -185,13 +174,10 @@ See the [endpoint directory](/api/endpoints) for payloads and responses, [QA gui
 
 <Accordions>
 <Accordion title="Validation returned 200 but the archive failed">
-
 Read `valid` and `reasons` in the response. Download a fresh [known-good archive](/fixtures/tiny.corpus) to compare. A 413 means the upload exceeded the size limit.
-
 </Accordion>
+
 <Accordion title="A corpus or draft returned 404">
-
 Check the UUID, the signed-in owner, and whether the conversion completed. An inaccessible object and an unknown ID both return 404. [Status code guide](/api/testing#understand-an-error)
-
 </Accordion>
 </Accordions>

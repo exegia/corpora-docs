@@ -16,7 +16,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="InlineAnnotation.ts" href="/reference/models/InlineAnnotation.ts">Download InlineAnnotation.ts</a>
 
 ```typescript
@@ -30,10 +29,9 @@ export interface InlineAnnotation {
   provenance: Provenance
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="InlineAnnotation.rs" href="/reference/models/InlineAnnotation.rs">Download InlineAnnotation.rs</a>
 
 ```rust
@@ -48,10 +46,9 @@ pub struct InlineAnnotation {
     pub provenance: Provenance,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="InlineAnnotation.py" href="/reference/models/InlineAnnotation.py">Download InlineAnnotation.py</a>
 
 ```python
@@ -61,10 +58,9 @@ InlineAnnotation = TypedDict("InlineAnnotation", {
     "provenance": "Provenance",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="InlineAnnotation.swift" href="/reference/models/InlineAnnotation.swift">Download InlineAnnotation.swift</a>
 
 ```swift
@@ -84,10 +80,9 @@ public struct InlineAnnotation: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="InlineAnnotation.kt" href="/reference/models/InlineAnnotation.kt">Download InlineAnnotation.kt</a>
 
 ```kotlin
@@ -98,10 +93,9 @@ data class InlineAnnotation(
     val `provenance`: Provenance,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="InlineAnnotation.cs" href="/reference/models/InlineAnnotation.cs">Download InlineAnnotation.cs</a>
 
 ```csharp
@@ -115,6 +109,5 @@ public record InlineAnnotation
     public required Provenance @provenance { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

@@ -15,7 +15,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusPassage.ts" href="/reference/models/CorpusPassage.ts">Download CorpusPassage.ts</a>
 
 ```typescript
@@ -31,10 +30,9 @@ export interface CorpusPassage {
   tokens: PassageToken[] | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusPassage.rs" href="/reference/models/CorpusPassage.rs">Download CorpusPassage.rs</a>
 
 ```rust
@@ -52,10 +50,9 @@ pub struct CorpusPassage {
     pub tokens: Option<Vec<PassageToken>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusPassage.py" href="/reference/models/CorpusPassage.py">Download CorpusPassage.py</a>
 
 ```python
@@ -66,10 +63,9 @@ CorpusPassage = TypedDict("CorpusPassage", {
     "tokens": "list[PassageToken] | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusPassage.swift" href="/reference/models/CorpusPassage.swift">Download CorpusPassage.swift</a>
 
 ```swift
@@ -92,10 +88,9 @@ public struct CorpusPassage: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusPassage.kt" href="/reference/models/CorpusPassage.kt">Download CorpusPassage.kt</a>
 
 ```kotlin
@@ -107,10 +102,9 @@ data class CorpusPassage(
     val `tokens`: List<PassageToken>?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusPassage.cs" href="/reference/models/CorpusPassage.cs">Download CorpusPassage.cs</a>
 
 ```csharp
@@ -126,6 +120,5 @@ public record CorpusPassage
     public required List<PassageToken>? @tokens { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

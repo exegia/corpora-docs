@@ -18,7 +18,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="SectionEntry.ts" href="/reference/models/SectionEntry.ts">Download SectionEntry.ts</a>
 
 ```typescript
@@ -40,10 +39,9 @@ export interface SectionEntry {
   truncated: boolean | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="SectionEntry.rs" href="/reference/models/SectionEntry.rs">Download SectionEntry.rs</a>
 
 ```rust
@@ -67,10 +65,9 @@ pub struct SectionEntry {
     pub truncated: Option<bool>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="SectionEntry.py" href="/reference/models/SectionEntry.py">Download SectionEntry.py</a>
 
 ```python
@@ -84,10 +81,9 @@ SectionEntry = TypedDict("SectionEntry", {
     "truncated": "bool | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="SectionEntry.swift" href="/reference/models/SectionEntry.swift">Download SectionEntry.swift</a>
 
 ```swift
@@ -129,10 +125,9 @@ public struct SectionEntry: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="SectionEntry.kt" href="/reference/models/SectionEntry.kt">Download SectionEntry.kt</a>
 
 ```kotlin
@@ -147,10 +142,9 @@ data class SectionEntry(
     val `truncated`: Boolean?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="SectionEntry.cs" href="/reference/models/SectionEntry.cs">Download SectionEntry.cs</a>
 
 ```csharp
@@ -172,6 +166,5 @@ public record SectionEntry
     public required bool? @truncated { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

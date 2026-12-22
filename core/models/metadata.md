@@ -23,7 +23,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Metadata.ts" href="/reference/models/Metadata.ts">Download Metadata.ts</a>
 
 ```typescript
@@ -51,10 +50,9 @@ export interface Metadata {
   properties: Property[]
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Metadata.rs" href="/reference/models/Metadata.rs">Download Metadata.rs</a>
 
 ```rust
@@ -83,10 +81,9 @@ pub struct Metadata {
     pub properties: Vec<Property>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Metadata.py" href="/reference/models/Metadata.py">Download Metadata.py</a>
 
 ```python
@@ -103,10 +100,9 @@ Metadata = TypedDict("Metadata", {
     "properties": "list[Property]",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Metadata.swift" href="/reference/models/Metadata.swift">Download Metadata.swift</a>
 
 ```swift
@@ -147,10 +143,9 @@ public struct Metadata: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Metadata.kt" href="/reference/models/Metadata.kt">Download Metadata.kt</a>
 
 ```kotlin
@@ -168,10 +163,9 @@ data class Metadata(
     val `properties`: List<Property>,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Metadata.cs" href="/reference/models/Metadata.cs">Download Metadata.cs</a>
 
 ```csharp
@@ -199,6 +193,5 @@ public record Metadata
     public required List<Property> @properties { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

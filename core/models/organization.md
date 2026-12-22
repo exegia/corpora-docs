@@ -17,7 +17,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Organization.ts" href="/reference/models/Organization.ts">Download Organization.ts</a>
 
 ```typescript
@@ -33,10 +32,9 @@ export interface Organization {
   createdAt: string
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Organization.rs" href="/reference/models/Organization.rs">Download Organization.rs</a>
 
 ```rust
@@ -53,10 +51,9 @@ pub struct Organization {
     pub created_at: chrono::DateTime<chrono::Utc>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Organization.py" href="/reference/models/Organization.py">Download Organization.py</a>
 
 ```python
@@ -67,10 +64,9 @@ Organization = TypedDict("Organization", {
     "created_at": "str",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Organization.swift" href="/reference/models/Organization.swift">Download Organization.swift</a>
 
 ```swift
@@ -100,10 +96,9 @@ public struct Organization: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Organization.kt" href="/reference/models/Organization.kt">Download Organization.kt</a>
 
 ```kotlin
@@ -115,10 +110,9 @@ data class Organization(
     val `created_at`: String,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Organization.cs" href="/reference/models/Organization.cs">Download Organization.cs</a>
 
 ```csharp
@@ -134,6 +128,5 @@ public record Organization
     public required string @created_at { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

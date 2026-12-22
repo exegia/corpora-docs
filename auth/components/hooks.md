@@ -84,13 +84,9 @@ export async function requireSession(request: Request) {
 | `getSession()` | `Promise<Session \| null>`, and **rejects** on a transport failure |
 | `onAuthStateChange(cb)` | `Promise<() => void>` — the unsubscribe function; for bridging events into your own store |
 
-
 **Warning**
 
   `getSession` is the raw binding, not an `AuthResult` action. A network failure rejects rather than resolving to `null`, so catch it — otherwise a blip escapes your guard instead of redirecting to sign-in. `useSession()` already folds that case into `status: "signedOut"`.
-
-
-
 
 The package entry pulls React into the module graph whichever export you reach for. These exist for guards in a React app, not for a React-free runtime.
 

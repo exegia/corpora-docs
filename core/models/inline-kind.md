@@ -10,17 +10,15 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="InlineKind.ts" href="/reference/models/InlineKind.ts">Download InlineKind.ts</a>
 
 ```typescript
 /** Neutral semantic classification of source inline markup. */
 export type InlineKind = "emphasis" | "strong" | "quote" | "note" | "reference" | "foreign" | "term" | "correction" | "supplied" | "unclear" | "other"
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="InlineKind.rs" href="/reference/models/InlineKind.rs">Download InlineKind.rs</a>
 
 ```rust
@@ -62,19 +60,17 @@ pub enum InlineKind {
     Other,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="InlineKind.py" href="/reference/models/InlineKind.py">Download InlineKind.py</a>
 
 ```python
 type InlineKind = Literal["emphasis", "strong", "quote", "note", "reference", "foreign", "term", "correction", "supplied", "unclear", "other"]
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="InlineKind.swift" href="/reference/models/InlineKind.swift">Download InlineKind.swift</a>
 
 ```swift
@@ -93,10 +89,9 @@ public enum InlineKind: String, Codable, Equatable, Sendable {
     case other = "other"
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="InlineKind.kt" href="/reference/models/InlineKind.kt">Download InlineKind.kt</a>
 
 ```kotlin
@@ -115,10 +110,9 @@ enum class InlineKind {
     @SerialName("other") Other
 }
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="InlineKind.cs" href="/reference/models/InlineKind.cs">Download InlineKind.cs</a>
 
 ```csharp
@@ -138,6 +132,5 @@ public enum InlineKind
     [JsonStringEnumMemberName("other")] Other
 }
 ```
-
 </Tab>
 </Tabs>

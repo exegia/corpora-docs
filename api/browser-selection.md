@@ -39,7 +39,6 @@ within the project and never grants corpus access.
 
 <Accordions>
 <Accordion title="How the server verifies a selection">
-
 The server loads the authorized, digest-verified archive and checks **every captured
 reading text node**, in order, against the `beautifulsoup-html.parser/v1` source
 tree. Paths count all children from the document root, including comments and
@@ -48,7 +47,6 @@ whitespace. `head`, `script`, `style`, `template` and `noscript` subtrees are ex
 text is that source stream, which may differ from visual browser whitespace.
 Browser UTF-16 offsets are converted to Unicode scalars; an offset inside a
 surrogate pair is rejected. Parser and Python versions are retained in the locator.
-
 </Accordion>
 </Accordions>
 
@@ -63,7 +61,6 @@ surrogate pair is rejected. Parser and Python versions are retained in the locat
 
 <Accordions>
 <Accordion title="Capture limits and supported documents">
-
 The capture is limited to 350,000 encoded JSON bytes, 10,000 text nodes and path
 depth 128. The HTML asset is limited to 350,000 bytes and selected text to 32,768
 UTF-8 bytes. In addition, each mapped endpoint, including source identity, paths,
@@ -74,6 +71,5 @@ exceeded. Render source HTML in an isolated reader; do not execute untrusted
 source scripts. Reader wrappers, dynamic DOM changes and browser tree repairs
 that differ from the pinned parser are deliberately rejected. This operation does
 not map arbitrary webpages, rendered Text-Fabric views, PDF layers or EPUB CFIs.
-
 </Accordion>
 </Accordions>

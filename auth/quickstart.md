@@ -8,12 +8,7 @@ Email/password, magic links and one-time codes work against a fresh local Supaba
 - A Supabase project (hosted, or a local stack via `supabase start`)
 - A GitHub token with `read:packages` to install the bindings package from GitHub Packages (`@exegia/use-auth` comes from the public npm registry and needs no token)
 
-
-
-
-
 **Install the plugin**
-
 
 ```toml src-tauri/Cargo.toml
 [dependencies]
@@ -25,13 +20,7 @@ tauri::Builder::default()
     .plugin(tauri_plugin_supabase_auth::init())
 ```
 
-
-
-
-
-
 **Install the frontend packages**
-
 
 Both packages live on the public npm registry, so this needs no `.npmrc` and no token:
 
@@ -42,13 +31,7 @@ bun add @exegia/plugin-supabase-auth
 
 Adding the hooks pulls the bindings in with them — install the bindings on their own only if you are not using React.
 
-
-
-
-
-
 **Configure the project**
-
 
 ```json src-tauri/tauri.conf.json
 {
@@ -61,23 +44,13 @@ Adding the hooks pulls the bindings in with them — install the bindings on the
 }
 ```
 
-
 **Warning**
 
 Never use the service-role key here. It is readable from the app bundle and bypasses row-level security.
 
-
-
-
 Everything else has defaults — see [Configuration](/auth/plugin/configuration).
 
-
-
-
-
-
 **Grant permissions**
-
 
 ```json src-tauri/capabilities/default.json
 {
@@ -87,13 +60,7 @@ Everything else has defaults — see [Configuration](/auth/plugin/configuration)
 
 `supabase-auth:default` covers the everyday lifecycle. Account mutations such as password reset, profile updates, identity linking and passkey management are opt-in — see [Permissions](/auth/plugin/permissions).
 
-
-
-
-
-
 **Sign someone in**
-
 
 The fastest path from React is the hooks — headless, so the markup is yours:
 
@@ -148,13 +115,6 @@ let session = auth.sign_in_with_password("person@example.com", "correct horse ba
 auth.on_auth_state_change(|payload| println!("auth: {:?}", payload.event));
 ```
 
-
-
-
-
-
-
-
 ## Try the example app [#try-the-example-app]
 
 The repository ships a runnable multi-window demo wired to every block against a local Supabase stack.
@@ -168,16 +128,9 @@ make -C examples/tauri-app dev
 
 ## Next steps [#next-steps]
 
-
-
-
-
 **[Handle errors](/auth/plugin/errors)**
 
     Every rejection is a structured `AuthError` with a switchable `kind`.
-
-
-
 
 **[Add social sign-in](/auth/plugin/oauth)**
 

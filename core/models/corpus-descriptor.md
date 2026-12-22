@@ -19,7 +19,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusDescriptor.ts" href="/reference/models/CorpusDescriptor.ts">Download CorpusDescriptor.ts</a>
 
 ```typescript
@@ -39,10 +38,9 @@ export interface CorpusDescriptor {
   licence: string | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusDescriptor.rs" href="/reference/models/CorpusDescriptor.rs">Download CorpusDescriptor.rs</a>
 
 ```rust
@@ -63,10 +61,9 @@ pub struct CorpusDescriptor {
     pub licence: Option<String>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusDescriptor.py" href="/reference/models/CorpusDescriptor.py">Download CorpusDescriptor.py</a>
 
 ```python
@@ -79,10 +76,9 @@ CorpusDescriptor = TypedDict("CorpusDescriptor", {
     "licence": "str | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusDescriptor.swift" href="/reference/models/CorpusDescriptor.swift">Download CorpusDescriptor.swift</a>
 
 ```swift
@@ -111,10 +107,9 @@ public struct CorpusDescriptor: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusDescriptor.kt" href="/reference/models/CorpusDescriptor.kt">Download CorpusDescriptor.kt</a>
 
 ```kotlin
@@ -128,10 +123,9 @@ data class CorpusDescriptor(
     val `licence`: String?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusDescriptor.cs" href="/reference/models/CorpusDescriptor.cs">Download CorpusDescriptor.cs</a>
 
 ```csharp
@@ -151,6 +145,5 @@ public record CorpusDescriptor
     public required string? @licence { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

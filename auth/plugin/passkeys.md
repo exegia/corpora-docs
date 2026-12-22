@@ -4,35 +4,19 @@
 
 Supabase Auth's passkey API is an experimental beta. This plugin pins against current GoTrue behaviour and may need updates if that API changes.
 
-
-
-
 The plugin owns every server round-trip. Only the OS credential prompt is delegated, because WKWebView gates `navigator.credentials` behind an Apple-approved-browser entitlement — the webview cannot run WebAuthn on macOS at all.
 
 ## Two ways passkeys become unavailable [#two-ways-passkeys-become-unavailable]
 
 They surface differently on purpose:
 
-
-
-
-
 **Device capability**
 
     `getPasskeyCapability()` answers "can this device run a prompt?". Free, offline, no network. Check it before rendering any passkey UI.
 
-
-
-
 **Project configuration**
 
     Passkeys disabled on the server surfaces as a `configuration` error at call time, with the offending setting named in the message.
-
-
-
-
-
-
 
 ## Ceremony providers [#ceremony-providers]
 
@@ -51,10 +35,6 @@ The OS prompt runs behind a `CeremonyProvider` trait. Precedence:
 Both built-ins are compiled behind `cfg(target_os = …)`, so a Linux build carries neither.
 
 ### Supplying your own [#supplying-your-own]
-
-
-
-
 
 ```rust Rust
 use tauri_plugin_supabase_auth::{Availability, CeremonyOutcome, CeremonyProvider, PluginBuilder};
@@ -94,10 +74,6 @@ await passkeyRegistrationVerify({
 });
 ```
 
-
-
-
-
 `options` is passed through verbatim as the server's WebAuthn options JSON, and `CeremonyOutcome::Cancelled` is a first-class non-error outcome. Providers are invoked on a blocking thread and no timeout of the plugin's spans the prompt — the server's challenge TTL is the effective ceiling.
 
 The JavaScript route needs the four two-step [permissions](/auth/plugin/permissions) granted.
@@ -106,51 +82,25 @@ The JavaScript route needs the four two-step [permissions](/auth/plugin/permissi
 
 One-time work for the project owner:
 
-
-
-
-
 **Enable passkeys**
 
 Dashboard under **Authentication → Passkeys**, or `[auth.passkey] enabled = true` in `supabase/config.toml` for a local stack, or `GOTRUE_PASSKEY_ENABLED=true` self-hosted.
-
-
-
-
 
 **Set the relying-party config**
 
 `GOTRUE_WEBAUTHN_RP_ID` (a bare domain you control), `GOTRUE_WEBAUTHN_RP_DISPLAY_NAME`, and `GOTRUE_WEBAUTHN_RP_ORIGINS` — which must include the origin your ceremony asserts.
 
-
 **Warning**
 
 Changing `rp_id` later invalidates every enrolled passkey.
-
-
-
-
-
-
-
 
 **Optional limits**
 
 `GOTRUE_PASSKEY_MAX_PASSKEYS_PER_USER` (default 10) and `GOTRUE_WEBAUTHN_CHALLENGE_EXPIRY_DURATION` (default 5 minutes).
 
-
-
-
-
 **macOS only: associated domains**
 
 A signed build, an App ID with the Associated Domains capability, and an `apple-app-site-association` file with `webcredentials` served over HTTPS from `https://<rp-id>/.well-known/apple-app-site-association`.
-
-
-
-
-
-
 
 ## Using it [#using-it]
 

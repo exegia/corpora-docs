@@ -17,7 +17,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="Reference.ts" href="/reference/models/Reference.ts">Download Reference.ts</a>
 
 ```typescript
@@ -33,10 +32,9 @@ export interface Reference {
   range: TextRange | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="Reference.rs" href="/reference/models/Reference.rs">Download Reference.rs</a>
 
 ```rust
@@ -53,10 +51,9 @@ pub struct Reference {
     pub range: Option<TextRange>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="Reference.py" href="/reference/models/Reference.py">Download Reference.py</a>
 
 ```python
@@ -67,10 +64,9 @@ Reference = TypedDict("Reference", {
     "range": "TextRange | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="Reference.swift" href="/reference/models/Reference.swift">Download Reference.swift</a>
 
 ```swift
@@ -93,10 +89,9 @@ public struct Reference: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="Reference.kt" href="/reference/models/Reference.kt">Download Reference.kt</a>
 
 ```kotlin
@@ -108,10 +103,9 @@ data class Reference(
     val `range`: TextRange?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="Reference.cs" href="/reference/models/Reference.cs">Download Reference.cs</a>
 
 ```csharp
@@ -127,6 +121,5 @@ public record Reference
     public required TextRange? @range { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

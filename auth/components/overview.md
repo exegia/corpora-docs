@@ -19,13 +19,9 @@ Every hook:
 
 Guards that run outside the React tree — a router loader, a middleware — reach the same actions through [`authActions` and `getSession`](/auth/components/hooks#authactions-and-getsession) rather than a hook.
 
-
 **[Hooks reference](/auth/components/hooks)**
 
   `useSession`, `useAuth`, `useOnboarding`, `useOnboardingFlow`, `useIdentities`, `usePasskeys`, plus the hook-free `authActions` / `getSession`
-
-
-
 
 ## Permissions [#permissions]
 
@@ -46,7 +42,6 @@ The hooks make no assumptions about your components. Two starting points:
 
 - **`examples/tauri-app`** wires every hook to plain HTML and one small hand-written stylesheet. Nothing but the auth flow is in the way, so it doubles as a reference implementation.
 - **[`@exegia/corpora-ui`](https://github.com/exegia/corpora-ui)** ships presentational auth blocks — login, signup, code entry, passkey management, linked accounts, onboarding — that take data as props and report through callbacks. Pair them with these hooks when you want the screens already designed.
-
 
 **Note**
 

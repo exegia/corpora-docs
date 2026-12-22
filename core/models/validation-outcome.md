@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="ValidationOutcome.ts" href="/reference/models/ValidationOutcome.ts">Download ValidationOutcome.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface ValidationOutcome {
   stats: Record<string, number> | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="ValidationOutcome.rs" href="/reference/models/ValidationOutcome.rs">Download ValidationOutcome.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct ValidationOutcome {
     pub stats: Option<std::collections::BTreeMap<String, i64>>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="ValidationOutcome.py" href="/reference/models/ValidationOutcome.py">Download ValidationOutcome.py</a>
 
 ```python
@@ -59,10 +56,9 @@ ValidationOutcome = TypedDict("ValidationOutcome", {
     "stats": "dict[str, int] | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="ValidationOutcome.swift" href="/reference/models/ValidationOutcome.swift">Download ValidationOutcome.swift</a>
 
 ```swift
@@ -82,10 +78,9 @@ public struct ValidationOutcome: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="ValidationOutcome.kt" href="/reference/models/ValidationOutcome.kt">Download ValidationOutcome.kt</a>
 
 ```kotlin
@@ -96,10 +91,9 @@ data class ValidationOutcome(
     val `stats`: Map<String, Long>?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="ValidationOutcome.cs" href="/reference/models/ValidationOutcome.cs">Download ValidationOutcome.cs</a>
 
 ```csharp
@@ -113,6 +107,5 @@ public record ValidationOutcome
     public required Dictionary<string, long>? @stats { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>

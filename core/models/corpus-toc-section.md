@@ -14,7 +14,6 @@
 
 <Tabs items={["TypeScript","Rust","Python","Swift","Kotlin","C#"]}>
 <Tab value="TypeScript">
-
 Generated Core binding. <a download="CorpusTocSection.ts" href="/reference/models/CorpusTocSection.ts">Download CorpusTocSection.ts</a>
 
 ```typescript
@@ -28,10 +27,9 @@ export interface CorpusTocSection {
   words: number | null
 }
 ```
-
 </Tab>
-<Tab value="Rust">
 
+<Tab value="Rust">
 Generated Core binding. <a download="CorpusTocSection.rs" href="/reference/models/CorpusTocSection.rs">Download CorpusTocSection.rs</a>
 
 ```rust
@@ -46,10 +44,9 @@ pub struct CorpusTocSection {
     pub words: Option<i64>,
 }
 ```
-
 </Tab>
-<Tab value="Python">
 
+<Tab value="Python">
 Wire-shape example. <a download="CorpusTocSection.py" href="/reference/models/CorpusTocSection.py">Download CorpusTocSection.py</a>
 
 ```python
@@ -59,10 +56,9 @@ CorpusTocSection = TypedDict("CorpusTocSection", {
     "words": "int | None",
 })
 ```
-
 </Tab>
-<Tab value="Swift">
 
+<Tab value="Swift">
 Generated Core binding. <a download="CorpusTocSection.swift" href="/reference/models/CorpusTocSection.swift">Download CorpusTocSection.swift</a>
 
 ```swift
@@ -82,10 +78,9 @@ public struct CorpusTocSection: Codable, Equatable, Sendable {
     }
 }
 ```
-
 </Tab>
-<Tab value="Kotlin">
 
+<Tab value="Kotlin">
 Wire-shape example. <a download="CorpusTocSection.kt" href="/reference/models/CorpusTocSection.kt">Download CorpusTocSection.kt</a>
 
 ```kotlin
@@ -96,10 +91,9 @@ data class CorpusTocSection(
     val `words`: Long?,
 )
 ```
-
 </Tab>
-<Tab value="C#">
 
+<Tab value="C#">
 Wire-shape example. <a download="CorpusTocSection.cs" href="/reference/models/CorpusTocSection.cs">Download CorpusTocSection.cs</a>
 
 ```csharp
@@ -113,6 +107,5 @@ public record CorpusTocSection
     public required long? @words { get; init; }
 }
 ```
-
 </Tab>
 </Tabs>
