@@ -1,9 +1,8 @@
 {
-  "title": "Plugin",
+  "title": "Clients",
   "pages": [
     "installation",
     "configuration",
-    "permissions",
     "provider-setup",
     "javascript-api",
     "rust-api",

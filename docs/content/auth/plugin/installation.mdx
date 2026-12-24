@@ -1,94 +1,52 @@
 ---
 title: "Installation"
-description: "Add the Rust plugin to a Tauri v2 app and install the typed webview bindings."
+description: "Pin Corpora Auth in your repository and prepare the clients you need."
 ---
 
-The plugin has three installable pieces. The Rust crate is required; the bindings are required if the webview needs to authenticate; the React hooks are optional.
+## Pin the submodule
 
-## Requirements
+From the app root, pin the Rust crate, browser client and hooks to one revision.
 
-| Requirement | Notes |
-| --- | --- |
-| Tauri | v2 |
-| Rust | Whatever your Tauri app already uses |
-| Platforms | macOS, Windows, Linux. Mobile targets are not supported |
-| Supabase | Any GoTrue-backed project: hosted, self-hosted, or a local `supabase start` stack |
-| Node | Required alongside bun — the TypeScript toolchain spawns it |
+```bash
+git submodule add https://github.com/exegia/corpora-auth.git vendor/corpora-auth
+git -C vendor/corpora-auth checkout v0.15.0
+git add .gitmodules vendor/corpora-auth
+```
 
-## The Rust crate
+## Rust
 
-The crate is not on crates.io yet, so consume it as a git dependency.
+In the app’s root `Cargo.toml`, use a path relative to the manifest.
 
-```toml src-tauri/Cargo.toml
+```toml
 [dependencies]
-tauri-plugin-supabase-auth = { git = "https://github.com/exegia/corpora-auth" }
+corpora-auth = { path = "vendor/corpora-auth" }
 ```
 
-Register it on the builder:
+Build the client inside a Tokio runtime. See the [Rust API](/auth/plugin/rust-api).
 
-```rust src-tauri/src/lib.rs
-tauri::Builder::default()
-    .plugin(tauri_plugin_supabase_auth::init())
-    .run(tauri::generate_context!())
-    .expect("error while running tauri application");
+## Browser and React
+
+Run `make -C vendor/corpora-auth submodule` with Bun and Node installed.
+
+Add these entries to your app’s `package.json` dependencies. Omit `@exegia/use-auth` if you only need the bindings.
+
+```json
+{
+  "dependencies": {
+    "@exegia/corpora-auth": "file:vendor/corpora-auth/dist-packages/guest-js",
+    "@exegia/use-auth": "file:vendor/corpora-auth/dist-packages/react"
+  }
+}
 ```
 
-`init()` reads its configuration from `tauri.conf.json` and validates it at startup. If you need to supply a custom WebAuthn ceremony provider, use `PluginBuilder` instead — see [Passkeys](/auth/plugin/passkeys).
+Run `bun install` and commit the app manifest and lockfile with the submodule pointer. The hooks use the app’s React and React DOM 19.2.8 or later in the 19.x line. Keep the generated `dist-packages/` directories out of Git.
 
-## The frontend packages
+On another machine or in CI, prepare the pinned revision before installing the app.
 
-`@exegia/use-auth` is published to the public npm registry and installs with no extra configuration:
-
-
-
-
-
-```bash bun
-bun add @exegia/use-auth
+```bash
+git submodule update --init --recursive
+make -C vendor/corpora-auth submodule
+bun install --frozen-lockfile
 ```
 
-```bash npm
-npm install @exegia/use-auth
-```
-
-
-
-
-
-The bindings package is published there too, so installing it directly needs no registry mapping and no token either:
-
-
-
-
-
-```bash bun
-bun add @exegia/plugin-supabase-auth
-```
-
-```bash npm
-npm install @exegia/plugin-supabase-auth
-```
-
-
-
-
-
-
-**Note**
-
-  `@exegia/plugin-supabase-auth` is also published to GitHub Packages at the same version, for projects that already map the `@exegia` scope there. Both registries get every release, and the release pipeline verifies they agree before it tags. Nothing here requires that mapping — if you do use it, point the whole scope at GitHub Packages and give it a token with `read:packages`.
-
-
-
-
-`@exegia/use-auth` declares `react` and `react-dom` 19 as peer dependencies and depends on the bindings package, so installing the hooks pulls the bindings in with it. It ships no stylesheet and no components — nothing to import besides the hooks themselves.
-
-## Next
-
-
-**[Configuration](/auth/plugin/configuration)**
-
-  Point the plugin at your project and tune persistence, refresh, and OAuth ports.
-
-
-
+To upgrade, fetch tags inside the submodule, check out the reviewed tag and repeat the build. Update the app lockfile and commit the new submodule pointer.
