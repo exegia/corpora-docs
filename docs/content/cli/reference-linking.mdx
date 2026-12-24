@@ -12,7 +12,7 @@ corpora references retrieve endpoint.json --snapshot snapshot.json
 `check` validates the public Reference model and returns JSON with the same ID.
 It does not validate target existence, approve a link, or publish it. `retrieve`
 requires exactly one text locator and a full trusted TextSnapshot. It verifies
-work/edition/package/revision/document, stream, Unicode-scalar half-open offsets,
+the pinned CTS URN (including its revision), stream, Unicode-scalar half-open offsets,
 exact quote and surrounding context. A stale/missing selection exits 1 with no
 stdout; malformed inputs, unsupported selectors or missing core exit 2.
 Successful output is JSON: `{"text":"Selected words"}`. It never relocates a
@@ -25,24 +25,33 @@ review belong to the Python service, outside these offline commands.
 
 ## Availability
 
-Homebrew CLI v2.2.0 ships these commands and depends directly on the independently
-published `corpora-linking>=0.1.0,<0.2`. `uv sync` installs the core from PyPI;
-no local core source or unpublished umbrella package is needed.
+As of [Corpora CLI v6.2.0](https://github.com/exegia/corpora-cli/releases/tag/v6.2.0),
+the `references` commands use the `corpora-ref` core instead of `corpora-linking`.
+The CLI repository carries it as the `corpora-ref` submodule, and each release
+attaches the pinned `corpora-ref` wheel. Identity is a revision-pinned CTS URN.
+A snapshot is one named stream of text.
 
-Normal CLI commands and `references --help` import the core lazily; a broken
-installation reports the dependency to reinstall. Reference tests now require
-the dependency and fail rather than silently skipping when it is missing.
+From a checkout, initialise the submodule and install the core:
 
-Example snapshot (synthetic text and IDs):
+```bash
+git submodule update --init corpora-ref
+uv pip install ./corpora-ref
+```
+
+Normal CLI commands and `references --help` import the core lazily. If it is
+missing, a `references` command exits 2 and tells you to install `corpora-ref`
+or reinstall the CLI.
+
+Example snapshot (synthetic text and URN):
 
 ```json
-{"endpoint":{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[]},"stream_id":"body","text":"Before. Linked words. After."}
+{"urn":"urn:cts:demo:group.work.r1:","stream_id":"body","text":"Before. Linked words. After."}
 ```
 
 Matching endpoint:
 
 ```json
-{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[{"kind":"text","stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
+{"urn":"urn:cts:demo:group.work.r1:","locators":[{"stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
 ```
 
 ## Release sequence

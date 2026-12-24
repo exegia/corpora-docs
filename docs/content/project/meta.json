@@ -2,6 +2,7 @@
   "title": "The project",
   "pages": [
     "overview",
+    "personas",
     "specification",
     "quality-checklist",
     "00-foundations-and-design-language",

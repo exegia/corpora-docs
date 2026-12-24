@@ -20,14 +20,14 @@ doctor: ## Check the documentation build tools.
 	@node --version && npm --version && python3 --version
 
 setup: ## Install the locked site dependencies.
-	npm ci --prefix docs
+	bun install --cwd docs
 
 fmt: ## Check the patch for whitespace errors.
 	git diff --check
 
 ci: setup check-cli-protocol ## Typecheck, build and verify the hosted documentation.
-	npm run --prefix docs types:check
-	npm run --prefix docs build
+	bun run --cwd docs types:check
+	bun run --cwd docs build
 	python3 .github/scripts/check_site.py docs/dist
 
 check-cli-protocol: ## Check the CLI protocol contract.
