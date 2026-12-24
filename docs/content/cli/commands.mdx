@@ -80,6 +80,8 @@ ref                               passage
 
 `validate` asks whether a corpus is sound. These two ask whether it still matches its source.
 
+From v6.3.0 both commands use Core's optional `source-reconcile` package. The desktop runtime includes it. In a development checkout with Core access, run `make core`, then `uv pip install ./crates/corpora-core/packages/source-reconcile`. Without the package, the command stops and says how to install it. Regenerate EPUB schemas made by an earlier release before you compare character slots.
+
 ```bash
 corpora schema book.epub -o book.schema.json
 corpora reconcile book-tf --schema book.schema.json --yes --report report.md
