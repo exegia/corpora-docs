@@ -100,7 +100,7 @@ corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v5.0.0](https://github.com/exegia/corpora-cli/releases/tag/v5.0.0). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v6.0.0](https://github.com/exegia/corpora-cli/releases/tag/v6.0.0). Use `corpora COMMAND --help` for command-specific options.
 
 <Accordions>
 <Accordion title="Changed in v4.0.0">
