@@ -20,7 +20,7 @@ for (const file of endpoints.files) {
 }
 
 const guides = toFumadocsSource(await getCollection("docs"), await getCollection("meta"));
-const libraryPaths = new Set(["api", "graphql", "cli", "mcp-tools", "core", "data", "auth"]);
+const libraryPaths = new Set(["api", "graphql", "cli", "mcp-tools", "core", "data", "ref", "auth"]);
 for (const file of guides.files) {
   if (!libraryPaths.has(file.path.split("/")[0])) continue;
   if (file.type === "page") file.slugs = getSlugs(file.path);
@@ -43,4 +43,9 @@ export default createPress({
   site: {
     name: "Corpora Docs",
   },
+  head: [
+    { tag: "link", attrs: { rel: "icon", href: "/favicon.ico", sizes: "32x32" } },
+    { tag: "link", attrs: { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" } },
+    { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
+  ],
 });
