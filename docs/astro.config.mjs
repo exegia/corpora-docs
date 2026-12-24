@@ -6,6 +6,7 @@ import press from "@fumapress/astro";
 export default defineConfig({
   site: "https://docs.exegia.co",
   redirects: {
+    "/auth/plugin/permissions": { status: 308, destination: "/auth/plugin/configuration" },
     "/db": { status: 308, destination: "/data" },
     "/backend": { status: 308, destination: "/api/architecture" },
     "/backend/api": { status: 308, destination: "/api/architecture" },
