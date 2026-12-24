@@ -76,11 +76,40 @@ ref                               passage
 </Accordion>
 </Accordions>
 
+## edit
+
+[CLI v6.4.0](https://github.com/exegia/corpora-cli/pull/254) adds local review. Use the desktop runtime or a CLI environment
+that has Core’s validator, segmenter, report worker and source converters.
+
+```bash
+corpora edit prepare notes.md -o review
+# Edit review/text.xml. Keep detection.json and report.json in the same folder.
+corpora edit build review -o revised.corpus
+```
+
+The original source and the TEI folder stay on disk. Choose a fresh destination
+for each command. The sidecar checks the reviewed bytes and Core validates the
+rebuilt archive. A changed TEI file records `tei_edited: true` in `history.yml`.
+
+To publish, set `CORPORA_USER_TOKEN` to a signed-in user's access token.
+Use the [corpus ID and parent values](/api/corpus-workflow#publish-a-version-from-local-edits)
+you recorded before editing.
+
+```bash
+corpora edit publish revised.corpus --corpus-id "$CORPUS_ID" \
+  --revision "$REVISION" --sequence "$SEQUENCE" --parent "$COMMIT_SHA"
+```
+
+The CLI validates a private snapshot before uploading up to 200,000,000 bytes.
+Success prints a JSON receipt with the next sequence. Diagnostics and the operation
+UUID go to stderr. Inspect that operation after a timeout. Reuse `--operation-id`
+only for an identical retry. An outdated parent returns HTTP 409.
+
 ## schema and reconcile
 
 `validate` asks whether a corpus is sound. These two ask whether it still matches its source.
 
-From v6.3.0 both commands use Core's optional `source-reconcile` package. The desktop runtime includes it. In a development checkout with Core access, run `make core`, then `uv pip install ./crates/corpora-core/packages/source-reconcile`. Without the package, the command stops and says how to install it. Regenerate EPUB schemas made by an earlier release before you compare character slots.
+From [v6.3.0](https://github.com/exegia/corpora-cli/pull/248) both commands use Core's optional `source-reconcile` package. The desktop runtime includes it. In a development checkout with Core access, run `make core`, then `uv pip install ./crates/corpora-core/packages/source-reconcile`. Without the package, the command stops and says how to install it. Regenerate EPUB schemas made by an earlier release before you compare character slots. JSON reports include `report_version`, `status` and `slot_type`.
 
 ```bash
 corpora schema book.epub -o book.schema.json
