@@ -36,7 +36,7 @@ export default createPress({
   ui: {
     layoutProps: {
       nav: {
-        title: <span className="corpora-brand"><img src="/corpora-logo.svg" width="24" height="24" alt="" /><span>Corpora</span><b>DOCS</b></span>,
+        title: <span className="corpora-brand"><img className="corpora-logo-light" src="/corpora-logo-light.svg" width="80" height="36" alt="Corpora docs" /><img className="corpora-logo-dark" src="/corpora-logo-dark.svg" width="80" height="36" alt="Corpora docs" /></span>,
       },
     },
   },
