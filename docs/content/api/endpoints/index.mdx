@@ -54,7 +54,11 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 | [GET Get corpus creation status](/api/get_corpus_v1_corpora__corpus_id__get) | `/v1/corpora/{corpus_id}` | User |
 | [GET Get Content](/api/get_content_v1_corpora__corpus_id__content_get) | `/v1/corpora/{corpus_id}/content` | Public or user |
 | [GET Deletion Status](/api/deletion_status_v1_corpora__corpus_id__deletions__operation_id__get) | `/v1/corpora/{corpus_id}/deletions/{operation_id}` | User |
-| [POST Initial Import](/api/initial_import_v1_corpora__corpus_id__imports_post) | `/v1/corpora/{corpus_id}/imports` | User |
+| [POST Create Upload](/api/create_upload_v1_corpus_uploads_post) | `/v1/corpus-uploads` | User |
+| [GET Read Upload](/api/read_upload_v1_corpus_uploads__upload_id__get) | `/v1/corpus-uploads/{upload_id}` | User |
+| [POST Complete Upload](/api/complete_upload_v1_corpus_uploads__upload_id__complete_post) | `/v1/corpus-uploads/{upload_id}/complete` | User |
+| [POST Report Verified](/api/report_verified_v1_corpus_uploads__upload_id__verified_post) | `/v1/corpus-uploads/{upload_id}/verified` | User |
+| [POST Import an archive](/api/initial_import_v1_corpora__corpus_id__imports_post) | `/v1/corpora/{corpus_id}/imports` | User |
 | [GET Get Import](/api/get_import_v1_corpora__corpus_id__imports__operation_id__get) | `/v1/corpora/{corpus_id}/imports/{operation_id}` | User |
 | [GET Get Index](/api/get_index_v1_corpora__corpus_id__index_get) | `/v1/corpora/{corpus_id}/index` | Public or user |
 | [GET Get Manifest](/api/get_manifest_v1_corpora__corpus_id__manifest_get) | `/v1/corpora/{corpus_id}/manifest` | Public or user |
@@ -299,6 +303,6 @@ corpus publication. The existing hosted EPUB conversion endpoint remains availab
 
 ## Limits and response formats
 
-Conversion uploads are limited to 3 MB and return ZIP files; a score-gated PDF result can contain a review report without Text-Fabric output. Initial corpus import accepts a `.corpus` file with shipped cache, up to 3,000,000 bytes. Detail pagination accepts `limit` 1–200. Other operations have their own documented limits.
+Conversion uploads are limited to 3 MB and return ZIP files; a score-gated PDF result can contain a review report without Text-Fabric output. Initial and version imports use a completed signed upload of a `.corpus` file with shipped cache, up to 200,000,000 bytes. Detail pagination accepts `limit` 1–200. Other operations have their own documented limits.
 
 Most routes return JSON. Downloads can return binary artifacts. Always check the HTTP status and Content-Type before parsing a response. See [testing and errors](/api/testing).
