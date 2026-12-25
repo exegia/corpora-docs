@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/public/corpora-logo-dark.svg">
-    <img src="docs/public/corpora-logo-light.svg" alt="Corpora" width="120">
+    <img src="docs/public/corpora-logo-light.svg" alt="Corpora docs" width="260">
   </picture>
 
 # corpora-docs
