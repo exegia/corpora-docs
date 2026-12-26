@@ -1,6 +1,12 @@
 {
   "title": "Reference",
   "pages": [
+    "index",
+    "setup",
+    "usage",
+    "linking",
+    "cex",
+    "plugin",
     "service",
     "toolkit"
   ]
