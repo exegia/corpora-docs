@@ -1,6 +1,6 @@
 Actual command results; temporary paths shown as demo-link.
 
-$ python recordings/reference_demo.py demo-link
+$ python .github/scripts/release-demos/reference_demo.py demo-link
 Created a manual link between two verified text selections.
 Resolution: resolved. Review: pending. Publication: draft.
 
@@ -8,7 +8,7 @@ Resolution: resolved. Review: pending. Publication: draft.
 Exit: 0
 
 $ corpora references check demo-link/reference.json
-{"schema_version":"0.1.0","id":"4cfbfbc1-242f-4560-a21e-b3f5971b8753","source":{"work_id":"reader-notes","edition_id":"demo-edition","package_id":"demo-package","revision":"sha256:cba3b6740cac88bfcea7b682c47a181b260810be81b15a9f3eec38e7df051dc6","document_id":"body.txt","locators":[{"kind":"text","stream_id":"body","start":9,"end":28,"exact":"Love your neighbor.","prefix":"My note: ","suffix":" This is my selection.","normalization":"preserve","offset_unit":"unicode-scalar"}]},"target":{"work_id":"demo-book","edition_id":"demo-edition","package_id":"demo-package","revision":"sha256:83539a80948834fb4fc540d539a7e0169bdf7dbd514ef43f20060f1527a8262c","document_id":"body.txt","locators":[{"kind":"text","stream_id":"body","start":10,"end":41,"exact":"Love your neighbor as yourself.","prefix":"Before. 😀 ","suffix":" After.","normalization":"preserve","offset_unit":"unicode-scalar"}]},"relationship":"core:related","provenance":{"origin":"manual","agent_id":"demo-reader","method":"exact-selection","evidence":[]},"resolution":"resolved","review":"pending","publication":"draft"}
+{"id": "dfc2e09b-6181-5550-9e8c-8f64b3d59f76", "provenance": {"agent_id": "demo-reader", "method": "exact-selection", "origin": "manual"}, "publication": "draft", "relationship": "core:related", "resolution": "resolved", "review": "pending", "source": {"locators": [{"end": 28, "exact": "Love your neighbor.", "normalization": "preserve", "prefix": "My note: ", "start": 9, "stream_id": "body", "suffix": " This is my selection."}], "urn": "urn:cts:demo:notes.reader-notes.sha-cba3b6740cac:"}, "target": {"locators": [{"end": 41, "exact": "Love your neighbor as yourself.", "normalization": "preserve", "prefix": "Before. 😀 ", "start": 10, "stream_id": "body", "suffix": " After."}], "urn": "urn:cts:demo:notes.demo-book.sha-83539a809488:"}}
 
 
 Exit: 0
