@@ -940,6 +940,14 @@ The target feel: a modern scholarly reading room. Think university-press serious
 - **Content-layer language**, defined once here and reused everywhere: primary text · authoritative scholarship · community · AI-generated.
 - Color roles are shared between the desktop and web components (`corpora-ui`), so both apps look the same.
 
+**Logo**
+
+- The mark is a clay tablet with three wedge strokes cut out of it. The surface shows through the strokes.
+- Gold `#CA8900` on light surfaces, bright gold `#FFB71E` on dark ones.
+- The wordmark is lowercase "corpora", black on light and white on dark. Use the outlined SVG and never set it in a font.
+- Documentation sites use the badge version, with "docs" in a rounded badge under the wordmark.
+- Its tilt is part of the drawing. Keep it unrotated and in one flat color.
+
 ## Technical frame [#technical-frame]
 
 | Layer | What it is | Design impact |
@@ -2080,7 +2088,11 @@ The capability flags are limited: `hub_writable` refers to legacy storage, not t
 | [GET Get corpus creation status](/api/get_corpus_v1_corpora__corpus_id__get) | `/v1/corpora/{corpus_id}` | User |
 | [GET Get Content](/api/get_content_v1_corpora__corpus_id__content_get) | `/v1/corpora/{corpus_id}/content` | Public or user |
 | [GET Deletion Status](/api/deletion_status_v1_corpora__corpus_id__deletions__operation_id__get) | `/v1/corpora/{corpus_id}/deletions/{operation_id}` | User |
-| [POST Initial Import](/api/initial_import_v1_corpora__corpus_id__imports_post) | `/v1/corpora/{corpus_id}/imports` | User |
+| [POST Create Upload](/api/create_upload_v1_corpus_uploads_post) | `/v1/corpus-uploads` | User |
+| [GET Read Upload](/api/read_upload_v1_corpus_uploads__upload_id__get) | `/v1/corpus-uploads/{upload_id}` | User |
+| [POST Complete Upload](/api/complete_upload_v1_corpus_uploads__upload_id__complete_post) | `/v1/corpus-uploads/{upload_id}/complete` | User |
+| [POST Report Verified](/api/report_verified_v1_corpus_uploads__upload_id__verified_post) | `/v1/corpus-uploads/{upload_id}/verified` | User |
+| [POST Import an archive](/api/initial_import_v1_corpora__corpus_id__imports_post) | `/v1/corpora/{corpus_id}/imports` | User |
 | [GET Get Import](/api/get_import_v1_corpora__corpus_id__imports__operation_id__get) | `/v1/corpora/{corpus_id}/imports/{operation_id}` | User |
 | [GET Get Index](/api/get_index_v1_corpora__corpus_id__index_get) | `/v1/corpora/{corpus_id}/index` | Public or user |
 | [GET Get Manifest](/api/get_manifest_v1_corpora__corpus_id__manifest_get) | `/v1/corpora/{corpus_id}/manifest` | Public or user |
@@ -2312,7 +2324,7 @@ corpus publication. The existing hosted EPUB conversion endpoint remains availab
 
 ## Limits and response formats [#limits-and-response-formats]
 
-Conversion uploads are limited to 3 MB and return ZIP files; a score-gated PDF result can contain a review report without Text-Fabric output. Initial corpus import accepts a `.corpus` file with shipped cache, up to 3,000,000 bytes. Detail pagination accepts `limit` 1–200. Other operations have their own documented limits.
+Conversion uploads are limited to 3 MB and return ZIP files; a score-gated PDF result can contain a review report without Text-Fabric output. Initial and version imports use a completed signed upload of a `.corpus` file with shipped cache, up to 200,000,000 bytes. Detail pagination accepts `limit` 1–200. Other operations have their own documented limits.
 
 Most routes return JSON. Downloads can return binary artifacts. Always check the HTTP status and Content-Type before parsing a response. See [testing and errors](/api/testing).
 
@@ -2468,7 +2480,19 @@ Edit metadata at an expected revision; properties replace the complete object.
 
 # Initial Import (https://docs.exegia.co/api/initial_import_v1_corpora__corpus_id__imports_post)
 
-Store the initial validated .corpus; use one operation UUID for identical retries.
+Import a .corpus from a completed upload.
+
+For an existing corpus include expected_sequence and expected_parent_sha from
+the version being edited. A stale head conflicts. Omit both for the first import.
+Use GET /imports/{operation_id} to check an uncertain result and POST
+/edits/{operation_id}/reconcile to verify a streamed version save.
+
+Upload the archive first with POST /v1/corpus-uploads (up to 200 MB). The server
+runs Core's bounded preflight, then streams the stored archive unchanged to the
+corpus's private repository as one file; it never unpacks or loads it. Full loads
+run on the user's machine, and the upload stays `unverified` until one is reported
+with POST /v1/corpus-uploads/{id}/verified. Use one operation UUID for identical
+retries.
 
 # Get Import (https://docs.exegia.co/api/get_import_v1_corpora__corpus_id__imports__operation_id__get)
 
@@ -2597,9 +2621,9 @@ Upload one unencrypted, reflowable EPUB. An optional audited repair pass revalid
 
 Upload a PDF of at most 10 pages. OCR and source comparison gate TF export at a score above 95%. A gated result is still a ZIP containing the report. The score is OCR evidence, not transcription accuracy. Maximum upload: 3 MB; maximum ZIP: 4 MB.
 
-# Validate an uploaded corpus archive (https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post)
+# Preflight a stored corpus upload (https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post)
 
-Upload a .corpus or raw Text-Fabric .zip archive of at most 3 MB. A verified Supabase user token is required. Text-Fabric archives run real Text-Fabric and Context-Fabric load cycles; invalid supported archives return 200 with valid=false and reasons. The path field is the uploaded filename. Server paths, loaded corpus names, and legacy conversion job IDs are not accepted by this hosted endpoint.
+Run Core's bounded preflight on a `.corpus` or raw Text-Fabric `.zip` archive that the caller uploaded through `POST /v1/corpus-uploads` and completed. The body names the upload; archive bytes never pass through this endpoint, and the server reads only the zip central directory, `manifest.yml`, `history.yml` and `otype.tf` through range reads; a `.zip` is checked as a raw Text-Fabric zip. Archives may be up to 200 MB (1.5 GB unpacked, 3,000 files, 6,000,000 nodes). Full Text-Fabric and Context-Fabric loads run on the user's machine: a passed preflight makes the upload `unverified`, and `POST /v1/corpus-uploads/{id}/verified` records a successful full load. A failed preflight returns 200 with valid=false and rejects the upload, with Core's reasons and per-check results.
 
 # Ingest a document into a canonical graph (https://docs.exegia.co/api/create_ingestion_v1_ingest_post)
 
@@ -2779,6 +2803,32 @@ Publish a succeeded legacy /convert job owned by the caller. The API fetches its
 
 
 
+# Create Upload (https://docs.exegia.co/api/create_upload_v1_corpus_uploads_post)
+
+Record an upload and return a signed URL for the client to PUT the archive to.
+
+Archives of up to 200 MB are accepted (Core's limits: 1.5 GB unpacked, 3,000
+files, 6,000,000 nodes). The URL accepts one upload; the record expires after
+24 hours unless it is consumed.
+
+# Read Upload (https://docs.exegia.co/api/read_upload_v1_corpus_uploads__upload_id__get)
+
+
+
+# Complete Upload (https://docs.exegia.co/api/complete_upload_v1_corpus_uploads__upload_id__complete_post)
+
+Check the stored object against the declared size and SHA-256.
+
+The object is streamed in chunks; it is never held in memory or on disk.
+A mismatch rejects the upload and deletes the object.
+
+# Report Verified (https://docs.exegia.co/api/report_verified_v1_corpus_uploads__upload_id__verified_post)
+
+Report that the archive passed a full Text-Fabric and Context-Fabric load.
+
+Full validation runs on the user's machine (corpora-cli or Core's reader). This
+marks a preflighted upload `verified`, also after it has been consumed.
+
 # OpenAPI (https://docs.exegia.co/api/openapi)
 
 <Cards>
@@ -2825,7 +2875,7 @@ Save these IDs in your private run record. If a write times out, query `GET /cor
 
 ## 2. Import the first archive [#2-import-the-first-archive]
 
-The upload must be a valid `.corpus` archive with its shipped Context-Fabric cache, no larger than **3,000,000 bytes**. A canonical graph JSON from `/ingest` is a different artifact; renaming it to `.corpus` does not make it importable. Use a validated archive produced by the corpus tooling.
+The upload must be a valid `.corpus` archive with its shipped Context-Fabric cache, no larger than **200,000,000 bytes**. A canonical graph JSON from `/ingest` is a different artifact; renaming it to `.corpus` does not make it importable. Use a validated archive produced by the corpus tooling.
 
 For this walkthrough, download the **synthetic tutorial fixture**. It contains only “In the gap and out.”, an intentionally incomplete section hierarchy, and a shipped cache. It contains no credentials or user data.
 
@@ -2845,17 +2895,43 @@ curl --fail-with-body --silent --show-error \
   -H "Authorization: Bearer $USER_TOKEN"
 ```
 
-For a new untouched corpus, `revision` is **1**. Use the actual returned value:
+### Create and complete a signed upload [#create-and-complete-a-signed-upload]
+
+For a new untouched corpus, `revision` is **1**. Use the actual returned value.
+The following example uses `jq`. Request a signed URL for the exact file,
+PUT the bytes without your user token, and confirm the upload before importing it.
+Keep the signed URL private.
+
+```bash
+API='https://api.exegia.co/v1'
+SIZE=$(wc -c <tiny.corpus | tr -d ' ')
+SHA=$(shasum -a 256 tiny.corpus | cut -d' ' -f1)
+TICKET=$(curl -fsS "$API/corpus-uploads" \
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg sha "$SHA" --argjson size "$SIZE" \
+    '{filename:"tiny.corpus", size:$size, sha256:$sha}')")
+UPLOAD_ID=$(jq -er '.upload_id' <<<"$TICKET")
+curl -fsS -X PUT "$(jq -er '.upload_url' <<<"$TICKET")" \
+  -H 'Content-Type: application/octet-stream' --data-binary @tiny.corpus
+curl -fsS -X POST "$API/corpus-uploads/$UPLOAD_ID/complete" \
+  -H "Authorization: Bearer $USER_TOKEN" | jq -e '.state == "uploaded"'
+```
+
+Keep `UPLOAD_ID` to [preflight the file](/core#validate-an-archive) or import it.
+
+### Import the completed upload [#import-the-completed-upload]
 
 ```bash
 REVISION=1
-curl --fail-with-body --silent --show-error \
-  "$API/corpora/$CORPUS_ID/imports" \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -F "operation_id=$IMPORT_ID" \
-  -F "expected_revision=$REVISION" \
-  -F 'file=@tiny.corpus;type=application/zip'
+curl -fsS "$API/corpora/$CORPUS_ID/imports" \
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg op "$IMPORT_ID" --arg id "$UPLOAD_ID" --argjson rev "$REVISION" \
+    '{operation_id:$op, upload_id:$id, expected_revision:$rev}')"
 ```
+
+The API checks the archive and streams it to private storage. A full
+Text-Fabric and Context-Fabric load runs locally. An upload remains
+`unverified` until a client reports a successful load.
 
 <Accordions>
 <Accordion title="Import response and retry behavior">
@@ -2893,6 +2969,29 @@ curl --fail-with-body --silent --show-error \
 ```
 
 Content responses include `passages` and `total`; section responses include `items` and `next_offset`. Follow the response rather than assuming a page always contains the requested count. `limit` is **1–200** (default **50**) and `offset` starts at **0**. A section `ref` or `parent` is at most **512 characters**. Read the [endpoint schemas](/api/endpoints) for complete fields and optional format selection.
+
+### Publish a version from local edits [#publish-a-version-from-local-edits]
+
+[API v2.1.0](https://github.com/exegia/corpora-api/pull/313) supports signed uploads to an existing corpus. Keep the corpus UUID. Before editing, save the metadata `revision` and the latest
+`sequence` and `commit_sha` from `GET /corpora/ID/versions?limit=1`. Use
+[the CLI review commands](/cli/commands#edit) or repeat the signed upload with a
+new archive and operation UUID. Add both parent fields to the import request.
+
+```json
+{
+  "operation_id": "00000000-0000-4000-8000-000000000003",
+  "upload_id": "00000000-0000-4000-8000-000000000004",
+  "expected_revision": 2,
+  "expected_sequence": 1,
+  "expected_parent_sha": "0123456789abcdef0123456789abcdef01234567"
+}
+```
+
+A completed request returns sequence 2 for this example. HTTP 409 means
+the supplied state or operation conflicts. Review the current head before
+resubmitting. For a lost response, read `GET /corpora/ID/imports/OPERATION_ID`.
+Use `POST /corpora/ID/edits/OPERATION_ID/reconcile` for an uncertain version
+save. This checks existing evidence without publishing another copy.
 
 ### Edit corpus text and manage versions [#edit-corpus-text-and-manage-versions]
 
@@ -3477,7 +3576,7 @@ corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v6.0.0](https://github.com/exegia/corpora-cli/releases/tag/v6.0.0). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v6.4.0](https://github.com/exegia/corpora-cli/releases/tag/v6.4.0). Use `corpora COMMAND --help` for command-specific options.
 
 <Accordions>
 <Accordion title="Changed in v4.0.0">
@@ -3493,24 +3592,28 @@ These commands ship in [Corpora CLI v6.0.0](https://github.com/exegia/corpora-cl
 
 ## Run the same operations over HTTP [#run-the-same-operations-over-http]
 
-The commands above run locally. To use the hosted API from a shell, send the file or corpus UUID explicitly. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
+The commands above run locally. To use the hosted API from a shell, use a signed upload for archive validation and a corpus UUID for reads. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
 
 | Task | Local command | Hosted endpoint and credential |
 | --- | --- | --- |
-| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with multipart field `file` and a signed-in user's token |
+| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with JSON field `upload_id` and a signed-in user's token |
 | Read one passage | `corpora show tiny.corpus --ref Mini --limit 1 --json` | `GET /v1/corpora/{corpus_id}/content?ref=Mini&limit=1` after import. Send a user token for a private corpus |
 | Convert TEI | `corpora convert edition.xml -o edition-tf -- --choice edited` | `POST /v1/conversions/tei-to-tf?choice=edited` with multipart field `file` and a trusted service token |
 
-**Validate.** Set `USER_TOKEN` to your signed-in user's access token. HTTP 200 carries the verdict. The local CLI exits 1 for an invalid corpus.
+**Validate.** [Create and complete a signed upload](/api/corpus-workflow#create-and-complete-a-signed-upload)
+for `tiny.corpus` using your signed-in user token. Stop before importing the file.
+Keep `UPLOAD_ID` and `USER_TOKEN` in the same shell. The hosted preflight accepts up
+to 200,000,000 bytes. Run `corpora validate tiny.corpus` locally for a full load.
 
 ```bash
 curl --fail-with-body -sS https://api.exegia.co/v1/validate \
-  -H "Authorization: Bearer $USER_TOKEN" -F 'file=@tiny.corpus' |
-  jq '{path,valid,reasons}'
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg id "$UPLOAD_ID" '{upload_id:$id}')" |
+  jq '{filename,valid,verification,reasons}'
 ```
 
 ```json
-{"path":"tiny.corpus","valid":true,"reasons":[]}
+{"filename":"tiny.corpus","valid":true,"verification":"unverified","reasons":[]}
 ```
 
 **Read.** Set `CORPUS_ID` to the managed corpus containing that archive. This request takes no body. The selected response fields show the first passage.
@@ -3633,9 +3736,40 @@ ref                               passage
 </Accordion>
 </Accordions>
 
+## edit [#edit]
+
+[CLI v6.4.0](https://github.com/exegia/corpora-cli/pull/254) adds local review. Use the desktop runtime or a CLI environment
+that has Core’s validator, segmenter, report worker and source converters.
+
+```bash
+corpora edit prepare notes.md -o review
+# Edit review/text.xml. Keep detection.json and report.json in the same folder.
+corpora edit build review -o revised.corpus
+```
+
+The original source and the TEI folder stay on disk. Choose a fresh destination
+for each command. The sidecar checks the reviewed bytes and Core validates the
+rebuilt archive. A changed TEI file records `tei_edited: true` in `history.yml`.
+
+To publish, set `CORPORA_USER_TOKEN` to a signed-in user's access token.
+Use the [corpus ID and parent values](/api/corpus-workflow#publish-a-version-from-local-edits)
+you recorded before editing.
+
+```bash
+corpora edit publish revised.corpus --corpus-id "$CORPUS_ID" \
+  --revision "$REVISION" --sequence "$SEQUENCE" --parent "$COMMIT_SHA"
+```
+
+The CLI validates a private snapshot before uploading up to 200,000,000 bytes.
+Success prints a JSON receipt with the next sequence. Diagnostics and the operation
+UUID go to stderr. Inspect that operation after a timeout. Reuse `--operation-id`
+only for an identical retry. An outdated parent returns HTTP 409.
+
 ## schema and reconcile [#schema-and-reconcile]
 
 `validate` asks whether a corpus is sound. These two ask whether it still matches its source.
+
+From [v6.3.0](https://github.com/exegia/corpora-cli/pull/248) both commands use Core's optional `source-reconcile` package. The desktop runtime includes it. In a development checkout with Core access, run `make core`, then `uv pip install ./crates/corpora-core/packages/source-reconcile`. Without the package, the command stops and says how to install it. Regenerate EPUB schemas made by an earlier release before you compare character slots. JSON reports include `report_version`, `status` and `slot_type`.
 
 ```bash
 corpora schema book.epub -o book.schema.json
@@ -3875,6 +4009,43 @@ are suggestions or findings, not permission to modify the source. Large reports
 must be emitted as separate bounded messages, not truncated silently. If one
 diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
 
+## Archive operations and the TEI review route [#archive-operations-and-the-tei-review-route]
+
+When the Core validator is installed (or `CORPORA_CORE_PYTHON` points to it),
+`ready.capabilities` also lists `source_to_corpus`, `source_to_tei` and
+`tei_to_corpus`. They take an absolute local `input.path` and `output.path` like
+`epub_to_tf`, and publish to a new path. The input is a `.txt`, `.md`, `.pdf`,
+`.epub` or TEI `.xml` file.
+
+| Operation | Output path | `outputs[].kind` | Options |
+| --- | --- | --- | --- |
+| `source_to_corpus` | A new `.corpus` file | `corpus` | None |
+| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | None |
+| `tei_to_corpus` | A new `.corpus` file | `corpus` | `expected_tei_sha256` (required) |
+
+Use `source_to_tei` and `tei_to_corpus` to let the reader review the TEI before
+building the corpus:
+
+1. `source_to_tei` writes a TEI folder with `text.xml`, `report.json` and
+   `detection.json`. It sends an `info` diagnostic with code `tei_ready`. Its
+   `message` is a JSON string with the `title`, `document_type`, `tei_sha256`,
+   `source_format`, the number of `findings` and the document-type `detection`.
+2. The app shows the TEI and findings to the reader.
+3. `tei_to_corpus` takes the `text.xml` of that folder as `input.path`, and
+   `expected_tei_sha256`, the 64-character hexadecimal `tei_sha256` the reader
+   validated. If `text.xml` no longer matches, the job fails with
+   `tei_not_validated`. Any other input name fails with `invalid_input`, and a
+   missing or malformed hash fails with `invalid_options`.
+
+An invalid output path fails with `invalid_output`. Options other than those in
+the table fail with `invalid_options`.
+
+When `source_to_tei` converts a PDF, its legibility gate can refuse the file.
+The job then fails with the error code `legibility_gate` and writes no TEI. The
+message gives the score and the minimum, and asks for a better-quality PDF: a
+clean scan at 300 dpi or more, or a PDF with a text layer. Each weak page and
+issue is reported as a `diagnostic` event.
+
 ## Cancellation and terminal results [#cancellation-and-terminal-results]
 
 ```json
@@ -3946,7 +4117,7 @@ corpora references retrieve endpoint.json --snapshot snapshot.json
 `check` validates the public Reference model and returns JSON with the same ID.
 It does not validate target existence, approve a link, or publish it. `retrieve`
 requires exactly one text locator and a full trusted TextSnapshot. It verifies
-work/edition/package/revision/document, stream, Unicode-scalar half-open offsets,
+the pinned CTS URN (including its revision), stream, Unicode-scalar half-open offsets,
 exact quote and surrounding context. A stale/missing selection exits 1 with no
 stdout; malformed inputs, unsupported selectors or missing core exit 2.
 Successful output is JSON: `{"text":"Selected words"}`. It never relocates a
@@ -3959,24 +4130,33 @@ review belong to the Python service, outside these offline commands.
 
 ## Availability [#availability]
 
-Homebrew CLI v2.2.0 ships these commands and depends directly on the independently
-published `corpora-linking>=0.1.0,<0.2`. `uv sync` installs the core from PyPI;
-no local core source or unpublished umbrella package is needed.
+As of [Corpora CLI v6.2.0](https://github.com/exegia/corpora-cli/releases/tag/v6.2.0),
+the `references` commands use the `corpora-ref` core instead of `corpora-linking`.
+The CLI repository carries it as the `corpora-ref` submodule, and each release
+attaches the pinned `corpora-ref` wheel. Identity is a revision-pinned CTS URN.
+A snapshot is one named stream of text.
 
-Normal CLI commands and `references --help` import the core lazily; a broken
-installation reports the dependency to reinstall. Reference tests now require
-the dependency and fail rather than silently skipping when it is missing.
+From a checkout, initialise the submodule and install the core:
 
-Example snapshot (synthetic text and IDs):
+```bash
+git submodule update --init corpora-ref
+uv pip install ./corpora-ref
+```
+
+Normal CLI commands and `references --help` import the core lazily. If it is
+missing, a `references` command exits 2 and tells you to install `corpora-ref`
+or reinstall the CLI.
+
+Example snapshot (synthetic text and URN):
 
 ```json
-{"endpoint":{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[]},"stream_id":"body","text":"Before. Linked words. After."}
+{"urn":"urn:cts:demo:group.work.r1:","stream_id":"body","text":"Before. Linked words. After."}
 ```
 
 Matching endpoint:
 
 ```json
-{"work_id":"book","edition_id":"edition","package_id":"pkg","revision":"rev1","document_id":"d","locators":[{"kind":"text","stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
+{"urn":"urn:cts:demo:group.work.r1:","locators":[{"stream_id":"body","start":8,"end":20,"exact":"Linked words","prefix":"Before. ","suffix":". After.","normalization":"preserve"}]}
 ```
 
 ## Release sequence [#release-sequence]
@@ -4236,16 +4416,18 @@ Look for `passages[0].text` in the result.
 
 ## Validate an archive [#validate-an-archive]
 
-Download the synthetic five-word corpus, then upload its bytes in the multipart field `file`. The hosted limit is 3,000,000 bytes.
+[Create and complete a signed upload](/api/corpus-workflow#create-and-complete-a-signed-upload)
+for `tiny.corpus` using your signed-in user token. Stop before importing the file.
+Keep `UPLOAD_ID` and `USER_TOKEN` in the same shell. The hosted preflight accepts up
+to 200,000,000 bytes. Run `corpora validate tiny.corpus` locally for a full load.
 
 <Tabs items={["Request","Response"]}>
 <Tab value="Request">
 ```bash
-curl -fsSL https://docs.exegia.co/fixtures/tiny.corpus -o tiny.corpus
 curl --fail-with-body -sS https://api.exegia.co/v1/validate \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -F 'file=@tiny.corpus;type=application/zip' |
-  jq '{path, valid, slots: .stats.max_slot, reasons}'
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg id "$UPLOAD_ID" '{upload_id:$id}')" |
+  jq '{filename,valid,verification,reasons}'
 ```
 </Tab>
 
@@ -4253,7 +4435,7 @@ curl --fail-with-body -sS https://api.exegia.co/v1/validate \
 HTTP 200, selected fields:
 
 ```json
-{"path":"tiny.corpus","valid":true,"slots":5,"reasons":[]}
+{"filename":"tiny.corpus","valid":true,"verification":"unverified","reasons":[]}
 ```
 </Tab>
 </Tabs>
@@ -13539,467 +13721,124 @@ cross_check(catalog, corpus)
 
 `cross_check` raises a `CatalogError` when the two halves disagree — an online cataloged text with no passages, or passages for a text the catalog does not list — which is exactly what `ReferenceService.from_cex` enforces on load.
 
-# Introduction (https://docs.exegia.co/auth)
+# Corpora Auth (https://docs.exegia.co/auth)
 
-<img src="/auth/images/banner.png" alt="Introduction banner" width="100%" />
+[Pin the repository as a Git submodule](/auth/plugin/installation) and choose the client for your app.
 
-Desktop authentication has a few problems the web does not: token storage that is not a plain-text JSON file, OAuth redirects with no web server to redirect to, sessions that survive a restart, and background refreshes that must never race a sign-out. This plugin solves them once and exposes the result to both sides of a Tauri app.
+| Client | Use it for |
+| --- | --- |
+| [Rust](/auth/plugin/rust-api) | Native applications using Tokio, OS credential storage and browser-based OAuth |
+| [TypeScript](/auth/plugin/javascript-api) | Browser sessions, redirects and WebAuthn through Supabase |
+| [React](/auth/components/overview) | Hooks for sign-in, sessions, onboarding, identity linking and passkeys |
 
-## What ships [#what-ships]
+The Rust and browser clients manage their own sessions. React shares the browser client.
 
-| Artifact                       | What it is                                                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `tauri-plugin-supabase-auth`   | The Rust plugin. Owns the session, the keychain, the OAuth loopback, and the refresh task                         |
-| `@exegia/plugin-supabase-auth` | Typed webview bindings over `invoke`, plus push auth-state events                                                 |
-| `@exegia/use-auth`              | React hooks built on the bindings: session, auth actions, onboarding, identities, passkeys |
-
-All three are versioned in lockstep from one repository.
-
-## Guarantees worth knowing [#guarantees-worth-knowing]
-
-**Refresh tokens never reach the webview**
-
-    Sessions crossing the IPC boundary are sanitized. Only Rust sees the full
-    session.
-
-**No zombie sessions**
-
-    Every mutation serializes through one lock held across the network await, so
-    a sign-out racing a background refresh always ends fully signed out.
-
-**Offline-friendly**
-
-    Launching offline with an unexpired stored session keeps you signed in;
-    refresh retries in the background. Corrupt or revoked stored sessions
-    degrade to signed-out, never a crash.
-
-**Nothing hangs**
-
-    Every call resolves or rejects within a 15 second network budget. A stalled
-    request surfaces as a `network` error, not a pending promise.
-
-## Where to go next [#where-to-go-next]
-
-**[Quickstart](/auth/quickstart)**
-
-    Install, configure, and sign someone in.
-
-**[React hooks](/auth/components/overview)**
-
-    Session state and never-throwing auth actions, with no UI of their own.
-
-**[JavaScript API](/auth/plugin/javascript-api)**
-
-    Every binding, and the structured error type behind each rejection.
-
-**[Permissions](/auth/plugin/permissions)**
-
-    The default command set, and the account mutations you opt into.
+Start with the [quickstart](/auth/quickstart) or [configure providers](/auth/plugin/provider-setup) for OAuth and passkeys.
 
 # Quickstart (https://docs.exegia.co/auth/quickstart)
 
-Email/password, magic links and one-time codes work against a fresh local Supabase stack with no extra credentials. OAuth, account linking and passkeys need project configuration described in [Provider setup](/auth/plugin/provider-setup).
+Follow [installation](/auth/plugin/installation) to pin the submodule. Use a Supabase project URL and a public client key. Keep server credentials out of client applications.
 
-## Prerequisites [#prerequisites]
+## Browser [#browser]
 
-- A Tauri v2 app with a Rust `src-tauri/` crate
-- A Supabase project (hosted, or a local stack via `supabase start`)
-- A GitHub token with `read:packages` to install the bindings package from GitHub Packages (`@exegia/use-auth` comes from the public npm registry and needs no token)
-
-**Install the plugin**
-
-```toml src-tauri/Cargo.toml
-[dependencies]
-tauri-plugin-supabase-auth = { git = "https://github.com/exegia/corpora-auth" }
-```
-
-```rust src-tauri/src/lib.rs
-tauri::Builder::default()
-    .plugin(tauri_plugin_supabase_auth::init())
-```
-
-**Install the frontend packages**
-
-Both packages live on the public npm registry, so this needs no `.npmrc` and no token:
-
-```bash
-bun add @exegia/use-auth        # optional: the React hooks
-bun add @exegia/plugin-supabase-auth
-```
-
-Adding the hooks pulls the bindings in with them — install the bindings on their own only if you are not using React.
-
-**Configure the project**
-
-```json src-tauri/tauri.conf.json
-{
-  "plugins": {
-    "supabase-auth": {
-      "url": "https://your-project.supabase.co",
-      "publishableKey": "your-publishable-or-anon-key"
-    }
-  }
-}
-```
-
-**Warning**
-
-Never use the service-role key here. It is readable from the app bundle and bypasses row-level security.
-
-Everything else has defaults — see [Configuration](/auth/plugin/configuration).
-
-**Grant permissions**
-
-```json src-tauri/capabilities/default.json
-{
-  "permissions": ["core:default", "supabase-auth:default"]
-}
-```
-
-`supabase-auth:default` covers the everyday lifecycle. Account mutations such as password reset, profile updates, identity linking and passkey management are opt-in — see [Permissions](/auth/plugin/permissions).
-
-**Sign someone in**
-
-The fastest path from React is the hooks — headless, so the markup is yours:
-
-```tsx
-import { useAuth, useSession } from "@exegia/use-auth";
-
-export default function App() {
-  const { status, user } = useSession();
-  const auth = useAuth();
-
-  if (status === "loading") return <p>Restoring session…</p>;
-  if (status === "signedIn") return <p>Signed in as {user?.email}</p>;
-
-  return (
-    <form
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const result = await auth.signIn({ email, password });
-        if (!result.ok) setError(resolveMessage(result.error));
-      }}
-    >
-      {/* your fields */}
-    </form>
-  );
-}
-```
-
-Or call the bindings directly:
+Call `configureWeb` before rendering the app or reading the session.
 
 ```ts
-import {
-  signUp,
-  signInWithPassword,
-  onAuthStateChange,
-} from "@exegia/plugin-supabase-auth";
+import { configureWeb, getSession } from "@exegia/corpora-auth";
 
-await signUp({ email, password });
-await signInWithPassword({ email, password });
-
-const unlisten = await onAuthStateChange(({ event, session }) => {
-  // "SIGNED_IN" | "SIGNED_OUT" | "TOKEN_REFRESHED" | "PASSWORD_RECOVERY" | "IDENTITIES_CHANGED"
+configureWeb({
+  url: import.meta.env.VITE_SUPABASE_URL,
+  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
 });
+const session = await getSession();
 ```
 
-And from Rust, symmetrically:
+The result is `null` when signed out. If your app already uses Supabase, pass `configureWeb({ client: supabase.auth })` instead to share the session and refresh timer.
 
-```rust
-use tauri_plugin_supabase_auth::SupabaseAuthExt;
+## Rust [#rust]
 
-let auth = app.supabase_auth();
-let session = auth.sign_in_with_password("person@example.com", "correct horse battery").await?;
-auth.on_auth_state_change(|payload| println!("auth: {:?}", payload.event));
-```
+Build the [Rust client](/auth/plugin/rust-api) inside a Tokio runtime. After `build().await` completes, `auth.session().await` returns the restored session if one is available.
 
-## Try the example app [#try-the-example-app]
+## React [#react]
 
-The repository ships a runnable multi-window demo wired to every block against a local Supabase stack.
-
-```bash
-git clone https://github.com/exegia/corpora-auth && cd corpora-auth
-make setup                # bun install + toolchain preflight
-make supabase-up          # local stack; mail UI at http://127.0.0.1:54324
-make -C examples/tauri-app dev
-```
-
-## Next steps [#next-steps]
-
-**[Handle errors](/auth/plugin/errors)**
-
-    Every rejection is a structured `AuthError` with a switchable `kind`.
-
-**[Add social sign-in](/auth/plugin/oauth)**
-
-    How the loopback + PKCE round-trip works, and what to allow-list.
+After browser setup, use [useSession](/auth/components/hooks#usesession) in your components. The [web example](https://github.com/exegia/corpora-auth/tree/main/examples/web-app) demonstrates the setup.
 
 # Installation (https://docs.exegia.co/auth/plugin/installation)
 
-The plugin has three installable pieces. The Rust crate is required; the bindings are required if the webview needs to authenticate; the React hooks are optional.
+## Pin the submodule [#pin-the-submodule]
 
-## Requirements [#requirements]
+From the app root, pin the Rust crate, browser client and hooks to one revision.
 
-| Requirement | Notes |
-| --- | --- |
-| Tauri | v2 |
-| Rust | Whatever your Tauri app already uses |
-| Platforms | macOS, Windows, Linux. Mobile targets are not supported |
-| Supabase | Any GoTrue-backed project: hosted, self-hosted, or a local `supabase start` stack |
-| Node | Required alongside bun — the TypeScript toolchain spawns it |
+```bash
+git submodule add https://github.com/exegia/corpora-auth.git vendor/corpora-auth
+git -C vendor/corpora-auth checkout v0.15.0
+git add .gitmodules vendor/corpora-auth
+```
 
-## The Rust crate [#the-rust-crate]
+## Rust [#rust]
 
-The crate is not on crates.io yet, so consume it as a git dependency.
+In the app’s root `Cargo.toml`, use a path relative to the manifest.
 
-```toml src-tauri/Cargo.toml
+```toml
 [dependencies]
-tauri-plugin-supabase-auth = { git = "https://github.com/exegia/corpora-auth" }
+corpora-auth = { path = "vendor/corpora-auth" }
 ```
 
-Register it on the builder:
+Build the client inside a Tokio runtime. See the [Rust API](/auth/plugin/rust-api).
 
-```rust src-tauri/src/lib.rs
-tauri::Builder::default()
-    .plugin(tauri_plugin_supabase_auth::init())
-    .run(tauri::generate_context!())
-    .expect("error while running tauri application");
-```
+## Browser and React [#browser-and-react]
 
-`init()` reads its configuration from `tauri.conf.json` and validates it at startup. If you need to supply a custom WebAuthn ceremony provider, use `PluginBuilder` instead — see [Passkeys](/auth/plugin/passkeys).
+Run `make -C vendor/corpora-auth submodule` with Bun and Node installed.
 
-## The frontend packages [#the-frontend-packages]
+Add these entries to your app’s `package.json` dependencies. Omit `@exegia/use-auth` if you only need the bindings.
 
-`@exegia/use-auth` is published to the public npm registry and installs with no extra configuration:
-
-```bash bun
-bun add @exegia/use-auth
-```
-
-```bash npm
-npm install @exegia/use-auth
-```
-
-The bindings package is published there too, so installing it directly needs no registry mapping and no token either:
-
-```bash bun
-bun add @exegia/plugin-supabase-auth
-```
-
-```bash npm
-npm install @exegia/plugin-supabase-auth
-```
-
-**Note**
-
-  `@exegia/plugin-supabase-auth` is also published to GitHub Packages at the same version, for projects that already map the `@exegia` scope there. Both registries get every release, and the release pipeline verifies they agree before it tags. Nothing here requires that mapping — if you do use it, point the whole scope at GitHub Packages and give it a token with `read:packages`.
-
-`@exegia/use-auth` declares `react` and `react-dom` 19 as peer dependencies and depends on the bindings package, so installing the hooks pulls the bindings in with it. It ships no stylesheet and no components — nothing to import besides the hooks themselves.
-
-## Next [#next]
-
-**[Configuration](/auth/plugin/configuration)**
-
-  Point the plugin at your project and tune persistence, refresh, and OAuth ports.
-
-# Configuration (https://docs.exegia.co/auth/plugin/configuration)
-
-Configuration lives under `plugins.supabase-auth` in `tauri.conf.json`. Two fields are required; the rest have defaults.
-
-```json src-tauri/tauri.conf.json
+```json
 {
-  "plugins": {
-    "supabase-auth": {
-      "url": "https://your-project.supabase.co",
-      "publishableKey": "your-publishable-or-anon-key",
-      "sessionPersistence": "keychain",
-      "autoRefresh": true,
-      "refreshBufferSecs": 60,
-      "oauth": {
-        "callbackPorts": [43823, 43824, 43825],
-        "flowTimeoutSecs": 300
-      },
-      "passkeys": {
-        "origin": "https://auth.example.com"
-      }
-    }
+  "dependencies": {
+    "@exegia/corpora-auth": "file:vendor/corpora-auth/dist-packages/guest-js",
+    "@exegia/use-auth": "file:vendor/corpora-auth/dist-packages/react"
   }
 }
 ```
 
-**Info**
+Run `bun install` and commit the app manifest and lockfile with the submodule pointer. The hooks use the app’s React and React DOM 19.2.8 or later in the 19.x line. Keep the generated `dist-packages/` directories out of Git.
 
-Configuration is validated at startup. A typo aborts launch with a message naming the offending field, rather than failing at the first sign-in.
+On another machine or in CI, prepare the pinned revision before installing the app.
 
-## Options [#options]
+```bash
+git submodule update --init --recursive
+make -C vendor/corpora-auth submodule
+bun install --frozen-lockfile
+```
 
-`url` · `string` (required)
+To upgrade, fetch tags inside the submodule, check out the reviewed tag and repeat the build. Update the app lockfile and commit the new submodule pointer.
 
-  Your Supabase project URL. For a local stack this is `http://127.0.0.1:54321`.
+# Configuration (https://docs.exegia.co/auth/plugin/configuration)
 
-`publishableKey` · `string` (required)
+## Browser [#browser]
 
-  The publishable (anon) key. Never the service-role key — it is readable from the app bundle and bypasses row-level security.
+Pass the project URL and public key to `configureWeb({ url, anonKey })`. Set `storageKey` to isolate multiple accounts on one origin. If you inject a client, its Supabase options control persistence and refresh. See the [quickstart](/auth/quickstart).
 
-`sessionPersistence` · `"keychain" | "file" | "none"` · default `keychain`
+## Rust [#rust]
 
-  Where the session is stored between launches. `keychain` uses the OS credential store. `file` writes to the app data directory with `0600` permissions. `none` keeps the session in memory only, so quitting signs the user out.
+Set `AuthConfig.url` and `AuthConfig.publishable_key`. Use HTTPS outside local development. The [builder](/auth/plugin/rust-api) validates the settings before restoring a session.
 
-`autoRefresh` · `boolean` · default `true`
-
-  Refresh sessions in the background before they expire. The plugin owns this task itself — one task sleeping until `expires_at - refreshBufferSecs`, re-evaluated on every state transition.
-
-`refreshBufferSecs` · `number` · default `60`
-
-  How many seconds before expiry the background refresh fires.
-
-`oauth.callbackPorts` · `number[]` · default `[43823, 43824, 43825]`
-
-  Loopback ports tried in order for the OAuth redirect. The plugin binds the first free one and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`.
-
-`oauth.flowTimeoutSecs` · `number` · default `300`
-
-  How long an abandoned browser round-trip waits before failing with `oauthFlowInterrupted`.
-
-`passkeys.origin` · `string`
-
-  The HTTPS origin a built-in native WebAuthn ceremony asserts. Required on Windows, ignored on macOS (the OS derives the origin from Associated Domains). Must appear in the project's `GOTRUE_WEBAUTHN_RP_ORIGINS`.
-
-## Changing the callback ports [#changing-the-callback-ports]
-
-Supabase matches `additional_redirect_urls` exactly. If you change `oauth.callbackPorts`, add the matching `http://127.0.0.1:<port>/callback` URLs to the project.
-
-**Warning**
-
-A missing redirect URL fails after the consent screen, inside GoTrue — it does not surface as a structured plugin error. See [OAuth](/auth/plugin/oauth).
-
-## Session persistence trade-offs [#session-persistence-trade-offs]
-
-| Mode | Survives restart | Where |
+| Field | Default | Purpose |
 | --- | --- | --- |
-| `keychain` | Yes | macOS Keychain, Windows Credential Manager, Secret Service on Linux |
-| `file` | Yes | App data directory, mode `0600` |
-| `none` | No | Memory only |
+| `session_persistence` | `Keychain` | Choose `Keychain`, `File` or `None` |
+| `auto_refresh` | `true` | Run a Tokio task while the client is alive |
+| `refresh_buffer_secs` | `60` | Refresh this many seconds before expiry |
+| `oauth.callback_ports` | `43823`, `43824`, `43825` | Try each loopback port in order |
+| `oauth.flow_timeout_secs` | `300` | Limit the browser round-trip |
+| `passkeys.origin` | Unset | Supply the relying party origin on Windows |
 
-A corrupt or revoked stored session degrades to signed-out at startup. It never crashes the app and never leaves a half-restored session behind.
+For file persistence, pass an absolute private directory to `AuthBuilder::data_dir`. File storage keeps credentials on disk. For a custom backend, pass a `SessionStore` to `session_store`.
 
-# Permissions (https://docs.exegia.co/auth/plugin/permissions)
-
-Tauri gates every command behind a capability. The plugin ships a safe default set covering the session lifecycle; anything that mutates the account is excluded and must be granted by name.
-
-```json src-tauri/capabilities/default.json
-{
-  "permissions": ["core:default", "supabase-auth:default"]
-}
-```
-
-**Warning**
-
-A command that is not granted rejects with `kind: "permissionDenied"`. That is a wiring error, not a runtime condition — grant the permission rather than handling it in the UI.
-
-## The default set [#the-default-set]
-
-`supabase-auth:default` grants these commands:
-
-| Permission | Command |
-| --- | --- |
-| `allow-sign-up` | `signUp` |
-| `allow-sign-in-with-password` | `signInWithPassword` |
-| `allow-sign-in-with-otp` | `signInWithOtp` |
-| `allow-verify-otp` | `verifyOtp` |
-| `allow-start-oauth-flow` | `signInWithOAuth` |
-| `allow-cancel-oauth-flow` | `cancelOAuthFlow` |
-| `allow-sign-out` | `signOut` |
-| `allow-get-session` | `getSession` |
-| `allow-get-user` | `getUser` |
-| `allow-refresh-session` | `refreshSession` |
-
-## Opt-in permissions [#opt-in-permissions]
-
-Add these individually alongside `supabase-auth:default`.
-
-**Account**
-
-```json
-{
-  "permissions": [
-    "core:default",
-    "supabase-auth:default",
-    "supabase-auth:allow-reset-password-for-email",
-    "supabase-auth:allow-update-user"
-  ]
-}
-```
-
-| Permission | Needed by |
-| --- | --- |
-| `allow-reset-password-for-email` | `resetPasswordForEmail`, `useAuth().resetPassword` |
-| `allow-update-user` | `updateUser`, `useAuth().updateUser`, `useOnboardingFlow()` |
-
-`useOnboardingFlow()` needs `allow-update-user` because it persists step progress in `user_metadata` so an abandoned flow resumes on the next launch.
-
-**Account linking**
-
-```json
-{
-  "permissions": [
-    "supabase-auth:allow-get-identities",
-    "supabase-auth:allow-link-identity",
-    "supabase-auth:allow-unlink-identity"
-  ]
-}
-```
-
-| Permission | Needed by |
-| --- | --- |
-| `allow-get-identities` | `getIdentities` — list the identities on the account |
-| `allow-link-identity` | `linkIdentity` — attach a provider identity via the system browser |
-| `allow-unlink-identity` | `unlinkIdentity` — disconnect an identity |
-
-Linking also requires `enable_manual_linking = true` on the Supabase project. See [Provider setup](/auth/plugin/provider-setup).
-
-**Passkeys**
-
-```json
-{
-  "permissions": [
-    "supabase-auth:allow-get-passkey-capability",
-    "supabase-auth:allow-sign-in-with-passkey",
-    "supabase-auth:allow-register-passkey",
-    "supabase-auth:allow-list-passkeys",
-    "supabase-auth:allow-rename-passkey",
-    "supabase-auth:allow-delete-passkey"
-  ]
-}
-```
-
-The sign-in surface and the management surface are separate grants, so an app can offer passkey sign-in without exposing management.
-
-| Surface | Permissions |
-| --- | --- |
-| Capability probe | `allow-get-passkey-capability` |
-| Sign-in | `allow-sign-in-with-passkey` |
-| Management | `allow-register-passkey`, `allow-list-passkeys`, `allow-rename-passkey`, `allow-delete-passkey` |
-| App-run ceremonies | `allow-passkey-registration-options`, `allow-passkey-registration-verify`, `allow-passkey-authentication-options`, `allow-passkey-authentication-verify` |
-
-Grant the last row only if your app runs its own WebAuthn ceremony in the webview. See [Passkeys](/auth/plugin/passkeys).
-
-## Multi-window apps [#multi-window-apps]
-
-Capabilities are scoped to window labels. If your app opens authentication in its own windows, the capability's `windows` glob has to cover their labels — a window outside the glob gets zero capabilities and every auth command in it fails with a non-`AuthError` rejection.
-
-```json src-tauri/capabilities/default.json
-{
-  "windows": ["main", "auth-*"],
-  "permissions": ["core:default", "supabase-auth:default"]
-}
-```
+Keep the app identifier stable. The default keychain service is `corpora-auth:{identifier}`. To reuse an existing service with the same session format and account, pass `corpora_auth::persistence::KeychainStore::with_service(service)` to `session_store`. A new service needs a fresh sign-in.
 
 # Provider setup (https://docs.exegia.co/auth/plugin/provider-setup)
 
 Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
-
-**Note**
 
 For a local stack these values live in `supabase/config.toml`, which is read only at boot. After any change, run `supabase stop && supabase start`.
 
@@ -14007,7 +13846,7 @@ For a local stack these values live in `supabase/config.toml`, which is read onl
 
 Create an OAuth app at [github.com/settings/developers](https://github.com/settings/developers).
 
-Set its **Authorization callback URL** to GoTrue, not to the plugin:
+Set its **Authorization callback URL** to GoTrue.
 
 ```
 http://127.0.0.1:54321/auth/v1/callback
@@ -14042,15 +13881,11 @@ enabled = true
 skip_nonce_check = true
 ```
 
-**Warning**
-
 `skip_nonce_check = true` is required for loopback sign-in. The nonce cannot be verified over a local redirect.
 
 ## Apple sign-in [#apple-sign-in]
 
 Apple does not fit the shape above, and the differences are the kind that cost an afternoon.
-
-**Warning**
 
 **Apple sign-in cannot be tested against a local stack.** Apple rejects a Return URL that is `http://` or points at `localhost` / `127.0.0.1`, so `http://127.0.0.1:54321/auth/v1/callback` — the callback GitHub and Google use — cannot be registered on the Apple side at all. You need a hosted project, or an HTTPS tunnel terminating in front of GoTrue.
 
@@ -14066,15 +13901,13 @@ The client secret is not a string. Apple wants an **ES256-signed JWT** built fro
 
 ```bash
 export SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID=com.example.service
-export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET=eyJhbGciOiJFUzI1NiIs...
+export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET="$APPLE_CLIENT_SECRET"
 ```
 
 ```toml supabase/config.toml
 [auth.external.apple]
 enabled = true
 ```
-
-**Warning**
 
 **The secret expires.** Apple refuses a client secret JWT dated more than six months out, so sign-in works for months and then starts failing with no code change and no deploy to blame. Rotate it on a calendar reminder, and keep the `.p8` — you need it to mint each replacement.
 
@@ -14086,7 +13919,7 @@ Users may also sign in with **Hide My Email**, which mints a per-app `…@privat
 
 ## Redirect URLs [#redirect-urls]
 
-Every provider depends on `additional_redirect_urls`. The plugin binds the first free port from `oauth.callbackPorts` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
+Every provider depends on `additional_redirect_urls`. The Rust client binds the first free port from `oauth.callback_ports` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
 
 This is the hop *after* the provider, so the loopback address is fine here even for Apple — GoTrue redirects to it, Apple never sees it.
 
@@ -14099,7 +13932,7 @@ additional_redirect_urls = [
 ]
 ```
 
-Change `oauth.callbackPorts` in `tauri.conf.json` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured plugin error.
+Change `oauth.callback_ports` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured client error.
 
 ## Account linking [#account-linking]
 
@@ -14116,9 +13949,9 @@ The server side needs `[auth.passkey] enabled = true` plus the relying-party set
 
 | Platform | What you need |
 | --- | --- |
-| Windows | Nothing beyond `plugins.supabase-auth.passkeys.origin` in `tauri.conf.json`, listed in `rp_origins` |
+| Windows | Nothing beyond `passkeys.origin`, listed in `rp_origins` |
 | macOS | An Apple Developer account, a provisioning profile whose App ID carries the Associated Domains capability, and an [AASA file](https://developer.apple.com/documentation/xcode/supporting-associated-domains) served over HTTPS at `https://<rp-id>/.well-known/apple-app-site-association` |
-| Linux | Not supported — supply your own ceremony via `PluginBuilder::ceremony_provider` |
+| Linux | Not supported — supply your own ceremony via `AuthBuilder::ceremony_provider` |
 
 ## Local development [#local-development]
 
@@ -14130,345 +13963,86 @@ The mail UI catches confirmation and recovery messages, so email flows are testa
 
 # JavaScript API (https://docs.exegia.co/auth/plugin/javascript-api)
 
-`@exegia/plugin-supabase-auth` wraps Tauri's `invoke` with types. There is no client to construct and no provider to mount — import the function you need.
+The package root and `@exegia/corpora-auth/web` share the same configured client. [Configure it once](/auth/quickstart) before calling any action.
 
 ```ts
 import {
-  signInWithPassword,
-  onAuthStateChange,
-  isAuthError,
-} from "@exegia/plugin-supabase-auth";
-```
+  signInWithPassword, onAuthStateChange, signOut,
+} from "@exegia/corpora-auth";
 
-Sessions returned to the webview are sanitized: they carry the access token, expiry, token type and user, and never a refresh token.
+const unsubscribe = await onAuthStateChange(({ event }) => {
+  console.log(event);
+});
+await signInWithPassword({ email, password });
+await signOut();
+unsubscribe();
+```
 
 ## Session lifecycle [#session-lifecycle]
 
-`signUp({ email, password, data? })` · `Promise<SignUpResult>`
-
-  `{ status: "signedIn" | "pendingConfirmation", session? }`. Reports `pendingConfirmation` when the project requires email confirmation. `data` becomes `user_metadata`.
-
-`signInWithPassword({ email, password })` · `Promise<Session>`
-
-  Email and password sign-in.
-
-`signInWithOtp({ email | phone, redirectTo? })` · `Promise<void>`
-
-  Sends a magic link or one-time code.
-
-`verifyOtp({ email | phone, token, type })` · `Promise<Session>`
-
-  Redeems a code. `type` is `"email" | "sms" | "recovery"`.
-
-`signInWithOAuth({ provider, scopes?, redirectTo? })` · `Promise<Session>`
-
-  Opens the system browser and resolves when the loopback round-trip completes. See [OAuth](/auth/plugin/oauth). `redirectTo` is web-only: it picks the page GoTrue returns the browser to (omitted, the project's Site URL; provided, it must be in the project's Redirect URLs allow-list). On Tauri it is accepted and ignored — the loopback listener owns the redirect.
-
-`cancelOAuthFlow()` · `Promise<void>`
-
-  Aborts an in-flight browser round-trip so the plugin stops waiting on the loopback instead of holding it for the full flow timeout.
-
-`signOut()` · `Promise<void>`
-
-  Local-first: state clears even if the network is down.
-
-`getSession()` · `Promise<Session | null>`
-
-  The current session, or `null`.
-
-`getUser()` · `Promise<User | null>`
-
-  The current user, or `null`.
-
-`refreshSession()` · `Promise<Session>`
-
-  Manual refresh. Background refresh is automatic unless `autoRefresh` is disabled.
+| Action | Behavior |
+| --- | --- |
+| `signUp` | Returns a session or a confirmation step |
+| `signInWithOtp`, `verifyOtp` | Request and redeem a one-time code |
+| `signInWithOAuth` | Start an [OAuth redirect](/auth/plugin/oauth) |
+| `getSession`, `getUser` | Read the current session or user |
+| `refreshSession` | Request a fresh access token |
+| `resetPasswordForEmail`, `updateUser` | Start recovery or update the current user |
 
 ## Account [#account]
 
-These require opt-in [permissions](/auth/plugin/permissions).
-
-`resetPasswordForEmail({ email, redirectTo? })` · `Promise<void>`
-
-  Sends a recovery message. Needs `allow-reset-password-for-email`.
-
-`updateUser({ email?, password?, data? })` · `Promise<User>`
-
-  Updates the signed-in user. Needs `allow-update-user`.
-
-`getIdentities()` · `Promise<Identity[]>`
-
-  The sign-in identities attached to the account. Needs `allow-get-identities`.
-
-`linkIdentity({ provider, scopes?, redirectTo? })` · `Promise<Identity[]>`
-
-  Attaches a provider identity to the current account via the system browser. Needs `allow-link-identity` and `enable_manual_linking` on the project. `redirectTo` behaves as in `signInWithOAuth`: web-only, allow-listed, ignored on Tauri.
-
-`unlinkIdentity({ identityId })` · `Promise<Identity[]>`
-
-  Disconnects an identity. Removing the last sign-in method is refused with `lastSignInMethod`. Needs `allow-unlink-identity`.
+Use `getIdentities`, `linkIdentity` and `unlinkIdentity` to manage providers. Enable manual linking in the project first.
 
 ## Passkeys [#passkeys]
 
-`getPasskeyCapability()` · `Promise<PasskeyCapability>`
-
-  `{ usable, reason? }`. Never touches the network — gate passkey UI on it.
-
-`signInWithPasskey()` · `Promise<PasskeySignInResult>`
-
-  Discoverable sign-in, no email needed. Resolves `{ status: "cancelled" }` when the user dismisses the OS prompt — that is not an error.
-
-`registerPasskey()` · `Promise<PasskeyRegistrationResult>`
-
-  Adds a passkey to the current account. The name is server-derived; rename it afterwards.
-
-`listPasskeys()` · `Promise<Passkey[]>`
-
-  Credentials registered on the account.
-
-`renamePasskey({ passkeyId, friendlyName })` · `Promise<Passkey>`
-
-  `friendlyName` is 1–120 characters.
-
-`deletePasskey({ passkeyId })` · `Promise<void>`
-
-  Deleting the last passkey is not blocked server-side. Confirm with the user first.
-
-`passkeyRegistrationOptions() / passkeyRegistrationVerify({ challengeId, credential })` · `Promise<PasskeyChallenge> / Promise<PasskeyRegistrationResult>`
-
-  Two-step surface for apps running their own WebAuthn ceremony.
-
-`passkeyAuthenticationOptions() / passkeyAuthenticationVerify({ challengeId, credential })` · `Promise<PasskeyChallenge> / Promise<PasskeySignInResult>`
-
-  The authentication half of the same surface.
+Check `getPasskeyCapability` before calling `registerPasskey` or `signInWithPasskey`. Manage enrolled credentials with `listPasskeys`, `renamePasskey` and `deletePasskey`. See [Passkeys](/auth/plugin/passkeys).
 
 ## Auth state events [#auth-state-events]
 
-The plugin pushes state changes over a Tauri event. There is no polling.
-
-```ts
-import { onAuthStateChange } from "@exegia/plugin-supabase-auth";
-
-const unlisten = await onAuthStateChange(({ event, session }) => {
-  switch (event) {
-    case "SIGNED_IN":
-    case "TOKEN_REFRESHED":
-      setSession(session);
-      break;
-    case "SIGNED_OUT":
-      setSession(null);
-      break;
-  }
-});
-
-// later
-unlisten();
-```
-
-| Event | Fires when |
-| --- | --- |
-| `SIGNED_IN` | A session was established, including a session restored at startup |
-| `SIGNED_OUT` | The session was cleared |
-| `TOKEN_REFRESHED` | A background or manual refresh produced a new access token |
-| `PASSWORD_RECOVERY` | A recovery code was redeemed and a session exists for the password change |
-| `IDENTITIES_CHANGED` | An identity was linked or unlinked |
-| `PASSKEYS_CHANGED` | A passkey was registered, renamed or deleted |
-
-## Types [#types]
-
-```ts
-/** Frontend-sanitized session — never contains the refresh token. */
-interface Session {
-  accessToken: string;
-  expiresAt: string; // ISO 8601
-  tokenType: string;
-  user: User;
-}
-
-interface User {
-  id: string;
-  email: string | null;
-  phone: string | null;
-  emailConfirmedAt: string | null;
-  phoneConfirmedAt: string | null;
-  lastSignInAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  userMetadata: Record<string, unknown>;
-  appMetadata: Record<string, unknown>;
-}
-
-interface Identity {
-  identityId: string; // row key used for unlinking
-  providerSubject: string;
-  provider: string;
-  email: string | null;
-  createdAt: string | null;
-  lastSignInAt: string | null;
-}
-
-interface Passkey {
-  id: string;
-  friendlyName: string | null;
-  createdAt: string | null;
-  lastUsedAt: string | null;
-}
-
-interface PasskeyCapability {
-  usable: boolean;
-  reason?: "unsupportedPlatform" | (string & {});
-}
-
-type Provider =
-  | "google"
-  | "github"
-  | "gitlab"
-  | "bitbucket"
-  | "azure"
-  | "facebook"
-  | "twitter"
-  | "discord"
-  | "slack"
-  | "apple"
-  | (string & {});
-```
-
-Rejections are always a structured [`AuthError`](/auth/plugin/errors), never a bare string.
+The browser forwards `SIGNED_IN`, `SIGNED_OUT`, `TOKEN_REFRESHED` and `PASSWORD_RECOVERY`. Reload identities and passkeys after mutations. For failed actions, use [isAuthError](/auth/plugin/errors) to narrow the error.
 
 # Rust API (https://docs.exegia.co/auth/plugin/rust-api)
 
-The plugin manages a `SupabaseAuth<R>` handle. Reach it from any `Manager` — an `AppHandle`, a `Window`, or the `App` itself — through the `SupabaseAuthExt` trait.
-
 ```rust
-use tauri_plugin_supabase_auth::SupabaseAuthExt;
+use corpora_auth::{AuthBuilder, AuthConfig, Result, SupabaseAuth};
 
-let auth = app.supabase_auth();
-let session = auth
-    .sign_in_with_password("person@example.com", "correct horse battery")
-    .await?;
+async fn connect(url: String, key: String) -> Result<SupabaseAuth> {
+    let config = AuthConfig {
+        url: Some(url),
+        publishable_key: Some(key),
+        ..Default::default()
+    };
+    AuthBuilder::new("com.example.reader", config).build().await
+}
 ```
 
-**Info**
-
-Rust callers receive the full `Session`, including the refresh token. Sanitization happens at the command boundary, so only the webview sees a stripped session.
+Choose an app-specific identifier for the [session store](/auth/plugin/configuration). Keep the client alive for the lifetime of your session. Use `Arc<SupabaseAuth>` to share it across tasks. Dropping the client stops background refresh.
 
 ## Session lifecycle [#session-lifecycle]
 
-```rust
-use tauri_plugin_supabase_auth::{OtpKind, OtpTarget};
+- Read `session().await` or `user().await` after startup. Keep tokens private.
+- Authenticate with `sign_up`, `sign_in_with_password`, or `sign_in_with_otp` followed by `verify_otp`.
+- Use `start_oauth_flow("github", None).await` for [OAuth](/auth/plugin/oauth). Another task can call `cancel_oauth_flow().await`.
+- Register a callback with `on_auth_state_change`. Pass its handle to `remove_auth_listener` when the subscriber goes away.
+- Use `refresh_session().await` for manual refresh and `sign_out().await` to end the session.
 
-auth.sign_up("person@example.com", "hunter22", None).await?;   // -> SignUpResult
-auth.sign_in_with_password("person@example.com", "hunter22").await?; // -> Session
+## Account management [#account-management]
 
-auth.sign_in_with_otp(OtpTarget::Email("person@example.com".into()), None).await?;
-auth.verify_otp(OtpTarget::Email("person@example.com".into()), "123456", OtpKind::Email).await?;
+Use `reset_password_for_email` and `update_user` for recovery and profile updates. Use `identities`, `link_identity` and `unlink_identity` to manage providers.
 
-auth.session().await;          // -> Option<Session>
-auth.user().await;             // -> Option<User>
-auth.refresh_session().await?; // -> Session
-auth.sign_out().await?;
-```
-
-`sign_up`'s third argument is optional `serde_json::Value` stored as `user_metadata`.
-
-## OAuth [#oauth]
-
-```rust
-let session = auth.start_oauth_flow("github", Some(vec!["read:user".into()])).await?;
-auth.cancel_oauth_flow().await;
-```
-
-`start_oauth_flow` opens the system browser, binds the loopback listener, and resolves when the PKCE exchange completes. See [OAuth](/auth/plugin/oauth).
-
-## Account [#account]
-
-```rust
-auth.reset_password_for_email("person@example.com", None).await?;
-auth.update_user(Some("new@example.com".into()), None, None).await?; // -> User
-
-auth.identities().await?;                    // -> Vec<Identity>
-auth.link_identity("github", None).await?;
-auth.unlink_identity(&identity_id).await?;   // -> Vec<Identity>
-```
-
-**Note**
-
-Permissions in `capabilities/` gate the **webview**, not Rust. A command excluded from the capability set is still callable from Rust — the permission model exists to limit what untrusted frontend code can reach.
-
-## Passkeys [#passkeys]
-
-```rust
-auth.passkey_capability();                      // -> PasskeyCapability, no network
-auth.register_passkey().await?;                 // -> PasskeyRegistrationResult
-auth.sign_in_with_passkey().await?;             // -> PasskeySignInResult
-auth.list_passkeys().await?;                    // -> Vec<Passkey>
-auth.rename_passkey(&id, "MacBook Touch ID").await?;
-auth.delete_passkey(&id).await?;
-```
-
-The two-step surface for app-supplied ceremonies is `passkey_registration_options` / `passkey_registration_verify` and `passkey_authentication_options` / `passkey_authentication_verify`.
-
-## State-change callbacks [#state-change-callbacks]
-
-`AuthCore` is deliberately Tauri-free: it emits to registered callbacks, and the plugin registers one that forwards to `AppHandle::emit` for the webview. You can register your own.
-
-```rust
-let handle = auth.on_auth_state_change(|payload| {
-    println!("auth: {:?} for {:?}", payload.event, payload.session.as_ref().map(|s| &s.user.id));
-});
-
-// later
-auth.remove_auth_listener(handle);
-```
-
-The callback receives an `AuthChangePayload { event, session }` with the same events the webview sees.
-
-## Custom ceremony provider [#custom-ceremony-provider]
-
-Use `PluginBuilder` instead of `init()` when supplying your own WebAuthn ceremony:
-
-```rust
-use tauri_plugin_supabase_auth::{Availability, CeremonyOutcome, CeremonyProvider, PluginBuilder};
-
-struct MyCeremony;
-
-impl CeremonyProvider for MyCeremony {
-    fn availability(&self) -> Availability {
-        Availability::Available
-    }
-    fn create(&self, options_json: &str) -> CeremonyOutcome {
-        // OS registration prompt; return the raw WebAuthn credential JSON
-        todo!()
-    }
-    fn get(&self, options_json: &str) -> CeremonyOutcome {
-        // OS assertion prompt
-        todo!()
-    }
-}
-
-tauri::Builder::default()
-    .plugin(PluginBuilder::new().ceremony_provider(MyCeremony).build())
-```
-
-An app-supplied provider wins over the built-in for the target OS. See [Passkeys](/auth/plugin/passkeys).
-
-## Concurrency model [#concurrency-model]
-
-Every session mutation — sign-in, sign-up, sign-out, refresh, restore, OAuth completion — serializes through a single mutex held across the network await. That is what makes a sign-out racing a background refresh always end fully signed out: the refresh re-checks state under the lock and cannot resurrect a terminated session.
-
-If you add mutations on top of this handle, keep them inside the same discipline rather than reading state, awaiting, and writing back.
+Check `passkey_capability()` before offering [passkeys](/auth/plugin/passkeys). Use `register_passkey` for enrollment and `sign_in_with_passkey` for authentication.
 
 # Errors (https://docs.exegia.co/auth/plugin/errors)
 
 No binding ever rejects with a bare string. Narrow the rejection with `isAuthError()` and switch on `kind`.
 
 ```ts
-import { signInWithPassword, isAuthError } from "@exegia/plugin-supabase-auth";
+import { signInWithPassword, isAuthError } from "@exegia/corpora-auth";
 
 try {
   await signInWithPassword({ email, password });
 } catch (e) {
-  if (!isAuthError(e)) throw e; // not from the plugin — rethrow
+  if (!isAuthError(e)) throw e;
 
   switch (e.kind) {
     case "invalidCredentials":
@@ -14488,8 +14062,6 @@ interface AuthError {
   retryAfterSecs?: number; // set on rateLimited when the server reports it
 }
 ```
-
-**Note**
 
 `message` is written for developers. For user-facing copy, use `@exegia/use-auth` — every block renders resolved messages and accepts per-kind overrides through `errorMessages`.
 
@@ -14532,273 +14104,72 @@ interface AuthError {
 
 | Kind | Raised when | Typical response |
 | --- | --- | --- |
-| `configuration` | Bad plugin config, or the provider is not enabled in Supabase | Developer error — fix the setup |
-| `permissionDenied` | The command is not granted in `capabilities/` | Developer error — [grant the permission](/auth/plugin/permissions) |
+| `configuration` | Bad client configuration, or the provider is not enabled in Supabase | Developer error — fix the setup |
+| `permissionDenied` | Supabase rejected the action | Check session authorization and project settings |
 | `unknown` | Anything unmapped | Generic retry |
 
-## Timeouts [#timeouts]
+## Cancellation [#cancellation]
 
-Every operation resolves or rejects within a 15 second network budget. A stalled request surfaces as `network` rather than a promise that never settles, so a spinner always has an exit.
-
-The one exception is the OS credential prompt during a passkey ceremony: no network timeout spans it, because the user decides how long it takes. The server's challenge TTL is the effective ceiling there.
-
-## Cancellation is not an error [#cancellation-is-not-an-error]
-
-Two flows report user cancellation as a status rather than a rejection:
-
-- `signInWithPasskey()` and `registerPasskey()` resolve with `{ status: "cancelled" }` when the OS prompt is dismissed.
-- `cancelOAuthFlow()` aborts a browser round-trip; the pending `signInWithOAuth()` call rejects with `oauthFlowInterrupted`, which is a return to idle rather than a failure — treat it as such in your UI.
+A dismissed passkey prompt can return `{ status: "cancelled" }`. Return to the sign-in screen and let the user retry.
 
 # OAuth (https://docs.exegia.co/auth/plugin/oauth)
 
-A desktop app has no web server for a provider to redirect to, and Google and GitHub both reject custom URI schemes as redirect targets. The plugin uses the provider-sanctioned native pattern instead: open the system browser, listen on a loopback port, exchange the code with PKCE.
+## Browser [#browser]
 
 ```ts
-import { signInWithOAuth, cancelOAuthFlow } from "@exegia/plugin-supabase-auth";
+import { signInWithOAuth } from "@exegia/corpora-auth";
 
-const session = await signInWithOAuth({ provider: "github" });
-```
-
-## The round-trip [#the-round-trip]
-
-```mermaid
-sequenceDiagram
-    participant App as Your app
-    participant P as Plugin (Rust)
-    participant B as System browser
-    participant S as Supabase
-
-    App->>P: signInWithOAuth({ provider: "github" })
-    P->>P: generate PKCE verifier + challenge,<br/>bind one-shot server on 127.0.0.1
-    P->>B: open /authorize?flow_type=pkce
-    B->>S: user consents at provider
-    S-->>B: redirect to http://127.0.0.1:43823/callback?code=…
-    B->>P: loopback callback (state-checked)
-    P->>S: POST /token?grant_type=pkce (code + verifier)
-    S-->>P: session
-    P-->>App: Session + SIGNED_IN event
-```
-
-The listener is one-shot and state-checked: it accepts a single callback matching the state parameter it generated, then shuts down.
-
-## Redirect allow-list [#redirect-allow-list]
-
-The plugin binds the first free port from `oauth.callbackPorts` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. Supabase matches `additional_redirect_urls` **exactly**, so every port you might bind has to be listed.
-
-```toml supabase/config.toml
-[auth]
-additional_redirect_urls = [
-  "http://127.0.0.1:43823/callback",
-  "http://127.0.0.1:43824/callback",
-  "http://127.0.0.1:43825/callback",
-]
-```
-
-**Warning**
-
-A missing redirect URL fails after the consent screen, inside GoTrue. It does not come back as a structured `AuthError`, so it surfaces as an unstructured failure — check this list first when a round-trip dies at the redirect.
-
-The provider's own callback URL is different: it points at GoTrue, not at the plugin. See [Provider setup](/auth/plugin/provider-setup).
-
-## In the browser [#in-the-browser]
-
-The [web bindings](/auth/plugin/javascript-api) hand the whole redirect to GoTrue instead of a loopback listener, so the landing page is yours to choose: pass `redirectTo` to `signInWithOAuth` / `linkIdentity` (e.g. `/auth/callback?next=…` in a multi-environment SPA where localhost dev and the production domain need different callbacks). Omitted, GoTrue returns the browser to the project's **Site URL**; provided, the URL must appear in the same Redirect URLs allow-list above or GoTrue falls back to the Site URL. On Tauri the option is accepted for signature parity and ignored — the loopback redirect is the plugin's.
-
-## Cancelling [#cancelling]
-
-While a round-trip is in flight, the plugin holds the loopback listener until the browser returns or `oauth.flowTimeoutSecs` elapses. If the user backs out in your UI, cancel explicitly so the listener closes immediately:
-
-```ts
-await cancelOAuthFlow();
-```
-
-The pending `signInWithOAuth()` call rejects with `oauthFlowInterrupted`. `useIdentities()` exposes `cancelLink()` for the linking side; wire a Cancel action to it (and to `cancelOAuthFlow()` for sign-in) so a user is never stuck waiting on a browser tab they closed.
-
-## Linking versus signing in [#linking-versus-signing-in]
-
-`signInWithOAuth()` establishes a new session. `linkIdentity()` runs the same round-trip authenticated as the current user, so the provider identity is attached to the existing account rather than creating a second one.
-
-If the identity already belongs to another account, the call rejects with `identityAlreadyLinked` and the current account is left untouched.
-
-Linking needs `enable_manual_linking = true` on the project and the `allow-link-identity` [permission](/auth/plugin/permissions).
-
-# Passkeys (https://docs.exegia.co/auth/plugin/passkeys)
-
-**Warning**
-
-Supabase Auth's passkey API is an experimental beta. This plugin pins against current GoTrue behaviour and may need updates if that API changes.
-
-The plugin owns every server round-trip. Only the OS credential prompt is delegated, because WKWebView gates `navigator.credentials` behind an Apple-approved-browser entitlement — the webview cannot run WebAuthn on macOS at all.
-
-## Two ways passkeys become unavailable [#two-ways-passkeys-become-unavailable]
-
-They surface differently on purpose:
-
-**Device capability**
-
-    `getPasskeyCapability()` answers "can this device run a prompt?". Free, offline, no network. Check it before rendering any passkey UI.
-
-**Project configuration**
-
-    Passkeys disabled on the server surfaces as a `configuration` error at call time, with the offending setting named in the message.
-
-## Ceremony providers [#ceremony-providers]
-
-The OS prompt runs behind a `CeremonyProvider` trait. Precedence:
-
-1. An app-supplied provider via `PluginBuilder::ceremony_provider`
-2. The built-in provider for the compile target
-3. Neither — passkeys report unusable
-
-| Platform | Built-in | Notes |
-| --- | --- | --- |
-| macOS | `ASAuthorizationPlatformPublicKeyCredentialProvider`, macOS 13+ | The OS builds `clientDataJSON` and derives the origin from Associated Domains, so `passkeys.origin` is ignored here |
-| Windows | `webauthn.dll`, Windows 10 19H1+ | The app asserts the configured `passkeys.origin`; without it the provider reports unavailable. The DLL is loaded dynamically, so older systems report `Unavailable` rather than failing to launch |
-| Linux | None | No platform authenticator. `getPasskeyCapability()` reports it honestly, and `usePasskeys().capability` stays unusable so your UI can hide itself |
-
-Both built-ins are compiled behind `cfg(target_os = …)`, so a Linux build carries neither.
-
-### Supplying your own [#supplying-your-own]
-
-```rust Rust
-use tauri_plugin_supabase_auth::{Availability, CeremonyOutcome, CeremonyProvider, PluginBuilder};
-
-struct MyCeremony;
-
-impl CeremonyProvider for MyCeremony {
-    fn availability(&self) -> Availability {
-        Availability::Available
-    }
-    fn create(&self, options_json: &str) -> CeremonyOutcome {
-        // OS registration prompt -> CeremonyOutcome::Completed(credential_json)
-        todo!()
-    }
-    fn get(&self, options_json: &str) -> CeremonyOutcome {
-        // OS assertion prompt
-        todo!()
-    }
-}
-
-tauri::Builder::default()
-    .plugin(PluginBuilder::new().ceremony_provider(MyCeremony).build())
-```
-
-```ts JavaScript
-// Where the webview does support WebAuthn — WebView2 on Windows, for example
-import {
-  passkeyRegistrationOptions,
-  passkeyRegistrationVerify,
-} from "@exegia/plugin-supabase-auth";
-
-const { challengeId, options } = await passkeyRegistrationOptions();
-const credential = await navigator.credentials.create({ publicKey: options });
-await passkeyRegistrationVerify({
-  challengeId,
-  credential: credential.toJSON(),
+await signInWithOAuth({
+  provider: "github",
+  redirectTo: new URL("/auth/callback", location.origin).href,
 });
 ```
 
-`options` is passed through verbatim as the server's WebAuthn options JSON, and `CeremonyOutcome::Cancelled` is a first-class non-error outcome. Providers are invoked on a blocking thread and no timeout of the plugin's spans the prompt — the server's challenge TTL is the effective ceiling.
+Allow the callback URL in Supabase and read the session on the landing page. Without `redirectTo`, Supabase uses the project Site URL. Navigation can unload the calling page before the promise resolves. `cancelOAuthFlow()` cannot undo browser navigation.
 
-The JavaScript route needs the four two-step [permissions](/auth/plugin/permissions) granted.
+## Rust [#rust]
 
-## Project prerequisites [#project-prerequisites]
+`auth.start_oauth_flow("github", None).await` opens the system browser and listens for a matching callback on the first available configured loopback port. The client checks state and exchanges the authorization code using PKCE. Call `auth.cancel_oauth_flow().await` to stop waiting.
 
-One-time work for the project owner:
+Allow each [configured redirect](/auth/plugin/provider-setup#redirect-urls) in Supabase. The provider’s own callback points to GoTrue.
 
-**Enable passkeys**
+## Linking [#linking]
 
-Dashboard under **Authentication → Passkeys**, or `[auth.passkey] enabled = true` in `supabase/config.toml` for a local stack, or `GOTRUE_PASSKEY_ENABLED=true` self-hosted.
+Enable manual linking in Supabase and use `linkIdentity` or `link_identity` while signed in to attach another provider. A provider identity already linked to another user returns `identityAlreadyLinked`.
 
-**Set the relying-party config**
+# Passkeys (https://docs.exegia.co/auth/plugin/passkeys)
 
-`GOTRUE_WEBAUTHN_RP_ID` (a bare domain you control), `GOTRUE_WEBAUTHN_RP_DISPLAY_NAME`, and `GOTRUE_WEBAUTHN_RP_ORIGINS` — which must include the origin your ceremony asserts.
+## Project setup [#project-setup]
 
-**Warning**
+Enable passkeys in Supabase. For local development set `[auth.passkey] enabled = true` and configure `rp_id`, `rp_display_name` and `rp_origins` under `[auth.webauthn]`. Choose a stable relying party ID before enrolling users. Changing it can make their credentials unusable.
 
-Changing `rp_id` later invalidates every enrolled passkey.
+## Browser [#browser]
 
-**Optional limits**
+Use a secure context and check `getPasskeyCapability()`. The browser probe checks device support only. When injecting your own Supabase client, enable `auth: { experimental: { passkey: true } }` on that client. Handle project configuration failures separately.
 
-`GOTRUE_PASSKEY_MAX_PASSKEYS_PER_USER` (default 10) and `GOTRUE_WEBAUTHN_CHALLENGE_EXPIRY_DURATION` (default 5 minutes).
+Register a credential while signed in, then try signing in with it. Treat a cancelled prompt as a return to the sign-in screen. Refresh the credential list after registration, renaming or deletion.
 
-**macOS only: associated domains**
+## Rust [#rust]
 
-A signed build, an App ID with the Associated Domains capability, and an `apple-app-site-association` file with `webcredentials` served over HTTPS from `https://<rp-id>/.well-known/apple-app-site-association`.
+`AuthBuilder::ceremony_provider` accepts a custom `CeremonyProvider`. Without an override the client uses the platform provider when available. Check `passkey_capability()` before displaying the option.
 
-## Using it [#using-it]
-
-```tsx
-import { usePasskeys } from "@exegia/use-auth";
-
-// Sign-in screen — renders nothing when the device can't prompt
-const { capability, signIn } = usePasskeys();
-
-// Settings screen
-const { passkeys, register, rename, remove } = usePasskeys();
-```
-
-Or through the [bindings](/auth/plugin/javascript-api) directly.
-
-## Traps worth knowing [#traps-worth-knowing]
-
-- **Registration always requires an authenticated user.** A passkey binds to an existing account, so there is no passkey-first sign-up. Sign in another way, then register.
-- **Deleting the last passkey is not blocked server-side.** Warn before it happens in your UI, and keep another sign-in method on every account.
-- **On macOS, an unentitled build reports passkeys as usable.** Availability keys on the macOS version floor alone, so the entitlement failure only surfaces at prompt time. A build that looks fine can fail at the prompt.
-- **`rp_id` cannot stay `localhost` for macOS native ceremonies.** An associated domain must be a real domain you control, so `rp_id` and `rp_origins` both have to move — and moving `rp_id` invalidates enrolled passkeys.
-
-# Overview (https://docs.exegia.co/auth/components/overview)
-
-`@exegia/use-auth` is a set of React hooks that talk to the plugin bindings directly. There is no provider or context to mount, no components, and no stylesheet — the package renders nothing, so every pixel of your auth screens stays yours.
-
-```bash
-bun add @exegia/use-auth
-```
-
-```tsx
-import { useAuth, useSession } from "@exegia/use-auth";
-```
-
-Every hook:
-
-- talks to the plugin directly — no store to configure, no provider to wrap
-- exposes actions that **never throw**: each resolves to `{ ok: true, data } | { ok: false, error }`, so a failure is a branch rather than a `try`/`catch`
-- reports loading, ready and error states explicitly, and never fakes an empty result for a failed load
-- keeps user-facing copy out of your way: `resolveMessage(error, overrides?)` maps an `AuthError` to a string you can override per `AuthErrorKind`
-
-Guards that run outside the React tree — a router loader, a middleware — reach the same actions through [`authActions` and `getSession`](/auth/components/hooks#authactions-and-getsession) rather than a hook.
-
-**[Hooks reference](/auth/components/hooks)**
-
-  `useSession`, `useAuth`, `useOnboarding`, `useOnboardingFlow`, `useIdentities`, `usePasskeys`, plus the hook-free `authActions` / `getSession`
-
-## Permissions [#permissions]
-
-`supabase-auth:default` covers the sign-in lifecycle. Anything that mutates the account is opted into by name:
-
-| What you call | Permission |
+| Platform | Setup |
 | --- | --- |
-| `useAuth().resetPassword` | `allow-reset-password-for-email` |
-| `useAuth().updateUser`, and every onboarding profile write | `allow-update-user` |
-| `useIdentities()` | `allow-get-identities`, `allow-link-identity`, `allow-unlink-identity` |
-| `usePasskeys()` | `allow-register-passkey`, `allow-list-passkeys`, `allow-rename-passkey`, `allow-delete-passkey`, `allow-get-passkey-capability` |
+| macOS 13+ | Sign the app, enable Associated Domains and serve the Apple association file for the relying party. AuthenticationServices derives the origin. |
+| Windows 10 19H1+ | Set `passkeys.origin` to an allowed relying party origin for the Windows WebAuthn API. |
+| Linux | Supply a provider or offer another sign-in method. |
 
-See [Permissions](/auth/plugin/permissions) for the full set.
+See [provider setup](/auth/plugin/provider-setup#passkeys) for the platform requirements.
 
-## Building the UI [#building-the-ui]
+# React hooks (https://docs.exegia.co/auth/components/overview)
 
-The hooks make no assumptions about your components. Two starting points:
+[Install both local packages](/auth/plugin/installation) and [configure the browser client](/auth/quickstart) before rendering. Import hooks from `@exegia/use-auth`. Your app owns the UI.
 
-- **`examples/tauri-app`** wires every hook to plain HTML and one small hand-written stylesheet. Nothing but the auth flow is in the way, so it doubles as a reference implementation.
-- **[`@exegia/corpora-ui`](https://github.com/exegia/corpora-ui)** ships presentational auth blocks — login, signup, code entry, passkey management, linked accounts, onboarding — that take data as props and report through callbacks. Pair them with these hooks when you want the screens already designed.
-
-**Note**
-
-Earlier releases of this package also shipped rendered blocks (`SignInForm`, `OnboardingFlow`, `LinkedAccounts`, …) and a stylesheet. Those moved to `@exegia/corpora-ui` as prop-driven components; the hooks they were built on are unchanged and still live here.
+Use `useSession` to read the current session and `useAuth` to start sign-in or sign-out. For multi-step flows, use `useOnboardingFlow`, `useIdentities` or `usePasskeys`. See the [hook reference](/auth/components/hooks) and [web example](https://github.com/exegia/corpora-auth/tree/main/examples/web-app).
 
 # Hooks (https://docs.exegia.co/auth/components/hooks)
 
-Every hook talks to the plugin bindings directly. There is no provider to mount and no shared store to configure.
+Every hook talks to the shared browser client directly. There is no provider to mount and no shared store to configure.
 
 Actions never throw. They resolve to a discriminated result, so a failed call is a branch rather than a `try`/`catch`.
 
@@ -14882,15 +14253,13 @@ export async function requireSession(request: Request) {
 | `getSession()` | `Promise<Session \| null>`, and **rejects** on a transport failure |
 | `onAuthStateChange(cb)` | `Promise<() => void>` — the unsubscribe function; for bridging events into your own store |
 
-**Warning**
-
   `getSession` is the raw binding, not an `AuthResult` action. A network failure rejects rather than resolving to `null`, so catch it — otherwise a blip escapes your guard instead of redirecting to sign-in. `useSession()` already folds that case into `status: "signedOut"`.
 
 The package entry pulls React into the module graph whichever export you reach for. These exist for guards in a React app, not for a React-free runtime.
 
 ## useIdentities [#useidentities]
 
-The identity list for the signed-in account. Loads on mount, refreshes on `IDENTITIES_CHANGED`.
+The identity list for the signed-in account. Loads on mount. Call `refresh()` after changes.
 
 ```tsx
 const { identities, status, link, unlink, linkInFlight, cancelLink } = useIdentities();
@@ -14904,7 +14273,7 @@ const { identities, status, link, unlink, linkInFlight, cancelLink } = useIdenti
 | `linkInFlight` | `Provider \| null` | The provider whose round-trip is currently in the browser |
 | `refresh()` | `Promise<void>` | Re-fetches |
 | `link(provider)` | `Promise<IdentityActionResult>` | Starts the browser round-trip |
-| `cancelLink()` | `Promise<void>` | Cancels an in-flight link |
+| `cancelLink()` | `Promise<void>` | Cannot undo a browser redirect |
 | `unlink(identityId)` | `Promise<IdentityActionResult>` | Disconnects; refused for the last sign-in method |
 
 ```ts
@@ -14913,11 +14282,11 @@ type IdentityActionResult =
   | { ok: false; error: AuthError };
 ```
 
-Needs the identity [permissions](/auth/plugin/permissions).
+Enable manual linking in Supabase before connecting a provider.
 
 ## usePasskeys [#usepasskeys]
 
-Device capability plus the credential list. Probes capability on mount without touching the network, loads the list when signed in, refreshes on `PASSKEYS_CHANGED`.
+Device capability plus the credential list. Probes capability on mount without touching the network, and loads the list when signed in. Call `refresh()` after changes.
 
 ```tsx
 const { capability, passkeys, register, signIn, rename, remove } = usePasskeys();
@@ -14980,215 +14349,20 @@ Actions: `submitCredentials({ email, password })`, `submitCode(code)`, `resendCo
 
 While waiting on email confirmation the hook re-checks on an interval, so the funnel advances on its own once the user confirms in another window.
 
-Both onboarding hooks need `allow-update-user`.
+# Development commands (https://docs.exegia.co/auth/contributing/commands)
 
-# Repository commands (https://docs.exegia.co/auth/contributing/commands)
-
-This page is for working *in* this repository. If you are consuming the published packages instead, [Quickstart](/auth/quickstart) is the page you want.
-
-The root `Makefile` is the task runner. Running `make` with no target prints the same index this page documents:
-
-```bash
-make          # list every target
-make setup    # install everything
-make build test
-```
-
-Every script in every workspace `package.json` has a root target, so the whole monorepo is drivable from the repo root. The Makefile is a thin wrapper — nothing is reachable *only* through `make`.
-
-**Note**
-
-Targets are named in an `area:thing` form, but each is an alias over a plain-named rule: `build:ui` and `build-ui` are the same target. Both spellings work on the command line. The distinction matters only when editing the `Makefile`, because GNU make accepts an escaped colon in a target name but silently ignores one in a *prerequisite* list — so dependencies between rules are always expressed with the plain names.
-
-## Setup [#setup]
-
-| Target | What it does |
+| Command | Purpose |
 | --- | --- |
-| `make setup` | `bun install` across the workspace, then preflight the toolchain |
-| `make install` | `bun install` across the workspace |
-| `make doctor` | Diagnose the toolchain, Supabase stack and ports |
+| `make setup` | Install workspace dependencies and check Bun, Node and Rust |
+| `make dev:web` | Run the [web example](https://github.com/exegia/corpora-auth/tree/main/examples/web-app) on port 3000 |
+| `make test:rust` | Run the Rust tests |
+| `make test:ui` | Build the browser client and test React hooks |
+| `make ci` | Run lint, type checks, tests and builds |
+| `make test-submodule` | Verify the generated packages in a clean consumer |
+| `make supabase-up` and `make test:e2e` | Start the local backend and exercise the authentication lifecycle |
+| `make help` | List all targets |
 
-`setup` is `install` plus the example app's `doctor` check, which is the one to run on a fresh clone.
-
-## Running the examples [#running-the-examples]
-
-| Target | What it does |
-| --- | --- |
-| `make dev:web` | Run the web example (Bun dev server, hot reload, port 3000) |
-| `make dev:tauri` | Run the Tauri example (Vite + Tauri) |
-| `make dev:mcp` | Run the Tauri example with `window.__TAURI__` exposed, for `tauri-mcp` |
-| `make start:web` | Serve the web example in production mode |
-| `make preview:tauri` | Serve the built Tauri frontend without Tauri |
-| `make tauri` | Run the Tauri CLI in the example app |
-
-`make tauri` forwards arguments through the `ARGS` variable:
-
-```bash
-make tauri ARGS="info"
-```
-
-**Warning**
-
-These targets are not standalone — they build their prerequisites first, and that ordering is load-bearing.
-
-Both example apps consume `@exegia/use-auth`, which imports the bindings package; that resolves to `guest-js/dist` through the workspace link, so **the bindings must exist before either dev server can start**. The web example goes one step further: its `tsconfig` maps `@exegia/use-auth` to `react/dist`, and bun honours `tsconfig` paths, so its bundle comes from the built package rather than from source. A stale `react/dist` is a stale app.
-
-That is why `dev:web` and `start:web` depend on `build:ui` while `dev:tauri` and `dev:mcp` only need `build:bindings`.
-
-## Building [#building]
-
-| Target | What it does |
-| --- | --- |
-| `make build` | Build every publishable artifact |
-| `make build:bindings` | Build `@exegia/plugin-supabase-auth` (tsup, esm + cjs + dts) |
-| `make build:ui` | Build `@exegia/use-auth` into `react/dist` (needs the bindings' dist) |
-| `make build:plugin` | Verify the Rust crate packages cleanly for crates.io (`cargo publish --dry-run`) |
-| `make build:example` | Build the Tauri example's frontend bundle |
-| `make build:tauri` | Alias for `build:example` |
-| `make build:web` | Build the web example's frontend bundle |
-| `make build:docker` | Build the Linux CI toolchain image |
-| `make docker:shell` | Build the image and open a shell in it with the repo mounted |
-| `make pack` | Produce inspectable npm tarballs in `dist-packages/` |
-
-`make build` chains the three publishable artifacts in dependency order: bindings, then the hooks package, then the crate package check.
-
-**Note**
-
-`build:plugin` and `pack` only *verify* that a release would work. Neither publishes anything — releases happen when a `release/vX.Y.Z` PR merges into `main`, via the `publish:*` targets.
-
-`pack` exists because `bun pm pack` does not apply `publishConfig` field overrides, so packing `@exegia/use-auth` naively yields a tarball still pointing at `./src/index.ts`. `scripts/pack.sh` mirrors the rewrite that the release workflow performs.
-
-The Docker targets reproduce the Linux CI toolchain (Rust, webkit2gtk, bun, node, the Supabase CLI) so the Linux build is reachable from macOS. The image is for local use; CI itself runs on `runs-on`, not inside it.
-
-## Testing [#testing]
-
-| Target | What it does |
-| --- | --- |
-| `make test` | Run every offline suite (Rust + UI) |
-| `make test:rust` | `cargo test` for the plugin crate |
-| `make test:plugin` | Alias for `test:rust` |
-| `make test:bindings` | Run `@exegia/plugin-supabase-auth`'s test script |
-| `make test:workspaces` | Run the `test` script in every workspace package |
-| `make test:ui` | vitest for `@exegia/use-auth` (builds the bindings first) |
-| `make test:e2e` | Full auth lifecycle against the local Supabase stack |
-| `make test:example` | Run the Tauri example's own test script |
-
-Narrower runs go through the underlying tools directly:
-
-```bash
-cargo test --test auth_lifecycle sign_up_with_autoconfirm_signs_in   # one Rust test
-cd react && bun x vitest run src/hooks/__tests__/use-passkeys.test.ts  # one file
-cd react && bun x vitest run -t "resumes"                             # by test name
-```
-
-**Warning**
-
-The UI suite resolves `@exegia/plugin-supabase-auth` through the built bindings, so a fresh checkout fails until they exist. `make test:ui` handles that ordering; a raw `vitest` invocation does not.
-
-The E2E lifecycle test is `#[ignore]`d and needs credentials. `make test:e2e` reads them from `supabase status`, so start the stack with `make supabase-up` first.
-
-## Quality gates [#quality-gates]
-
-| Target | What it does |
-| --- | --- |
-| `make check` | Lint and type-check everything |
-| `make lint` | `cargo fmt --check` + clippy for the plugin and the example |
-| `make fmt` | Format the Rust sources |
-| `make typecheck` | `tsc --noEmit` across the TypeScript packages |
-| `make typecheck:ui` | `tsc --noEmit` for `@exegia/use-auth` |
-| `make typecheck:tauri` | `tsc --noEmit` for the Tauri example |
-| `make typecheck:web` | `tsc --noEmit` for the web example |
-
-`lint` and `fmt` cover two Cargo workspaces: the plugin at the repo root, and the example's `src-tauri/`, which has its own lockfile and is not reached by root `cargo` commands.
-
-## Release pipeline [#release-pipeline]
-
-Every step in `.github/workflows/*.yml` is one of these targets, so anything CI does can be run locally. The branch flow they implement is described in [`.github/WORKFLOW.md`](https://github.com/exegia/corpora-auth/blob/main/.github/WORKFLOW.md).
-
-| Target | What it does |
-| --- | --- |
-| `make ci` | Everything CI runs on a pull request: `install check test build` |
-| `make pr:guard` | Validate a PR's base, branch name, title and version lockstep (env: `BASE`, `HEAD`, `TITLE`) |
-| `make version:current` | Print the version the three manifests declare |
-| `make version:next` | Print the version after the newest `vX.Y.Z` tag (env: `BUMP`) |
-| `make version:set` | Write `VERSION` into both packages and the crate, refresh both lockfiles |
-| `make version:check` | Fail unless both packages and the crate agree on one version |
-| `make release:notes` | Print a markdown changelog for `RANGE` |
-| `make release:pr` | Open or refresh the draft release PR into `main` (env: `BRANCH`) |
-| `make release:branch` | Cut `release/v<next>` from `main` with the versions bumped |
-| `make release:delete` | Delete a remote branch, tolerating one already gone (env: `BRANCH`) |
-| `make release:tag` | Tag `v<version>` and publish the GitHub Release |
-| `make publish` | Publish all three artifacts — CI only, needs registry tokens |
-| `make publish:bindings` | Publish `@exegia/plugin-supabase-auth` to GitHub Packages |
-| `make publish:ui` | Publish `@exegia/use-auth` to npmjs.org |
-| `make publish:crate` | Publish the crate to crates.io (skips without `CARGO_REGISTRY_TOKEN`) |
-| `make rulesets:diff` | List the rulesets GitHub currently has |
-| `make rulesets:apply` | Push `.github/rulesets/*.json` to GitHub, matched by name |
-
-**Note**
-
-One version number covers all three artifacts. `version:set` writes `guest-js/package.json`, `react/package.json` and `Cargo.toml`, then regenerates `bun.lock` — a plain `bun install` does not re-resolve a workspace member's pinned version, and a stale pin ships the hooks package depending on an old copy of the bindings.
-
-**Warning**
-
-`publish:*` is for CI. Each target writes a registry-scoped `$HOME/.npmrc` for the duration of one publish and restores whatever was there before, but it still needs a real token in `NODE_AUTH_TOKEN` and publishes for real. Use `make pack` to inspect what a release would ship.
-
-## Local Supabase stack [#local-supabase-stack]
-
-| Target | What it does |
-| --- | --- |
-| `make supabase-up` | Start the local Supabase stack |
-| `make supabase-down` | Stop the local Supabase stack |
-| `make supabase-status` | Show local Supabase service URLs and keys |
-
-The Supabase config lives at the repo root, not in the example app.
-
-## Cleaning [#cleaning]
-
-| Target | What it does |
-| --- | --- |
-| `make clean` | Remove `node_modules`, build output, Cargo targets and generated files |
-| `make clean:build` | Remove build output only, keeping `node_modules` |
-| `make clean:dry` | Report what `clean` would remove, without removing it |
-
-**Warning**
-
-`make clean` at the repo root removes both Cargo target directories and every `node_modules` — on the order of 10 GB. It prompts before doing so, and `make clean:dry` shows the list first.
-
-The example app's own `clean` is a different, narrower target that keeps dependencies. `make clean:build` is the root equivalent.
-
-Tooling changes are worth verifying against a clean tree:
-
-```bash
-make clean && make setup && make build && make test
-```
-
-Ordering defects — a missing build prerequisite — pass on a warm tree and only fail on a fresh checkout.
-
-## The example app's own targets [#the-example-apps-own-targets]
-
-`examples/tauri-app/` has a second Makefile. The root targets above delegate to it rather than duplicating it, and it carries the app-specific work that has no root equivalent:
-
-```bash
-make -C examples/tauri-app help
-```
-
-| Area | Targets |
-| --- | --- |
-| Setup | `setup`, `install`, `doctor` |
-| Run | `dev`, `dev-mcp`, `preview` |
-| Build | `build`, `build-app` |
-| Quality | `typecheck`, `fmt`, `lint`, `check` |
-| Test | `test`, `test-e2e` |
-| Supabase | `supabase-up`, `supabase-down`, `supabase-restart`, `supabase-status`, `supabase-reset`, `supabase-flags`, `mail` |
-| tauri-mcp | `mcp-install`, `mcp-doctor`, `mcp-start`, `mcp-status`, `mcp-stop`, `mcp-restart`, `mcp-shot`, `mcp-logs` |
-| Clean | `clean`, `clean-plugin`, `distclean` |
-
-The `mcp-*` targets drive the running app through the `tauri-mcp` CLI — screenshotting the webview, querying the DOM, evaluating JS — which is how UI changes get verified against the real app. `supabase-restart` is needed after editing `supabase/config.toml`, and `supabase-reset` destroys all local auth users.
-
-**Note**
-
-The example app is multi-window, so every `tauri-mcp` CLI call needs `--window-id`. `main` is the method picker; each method opens its own `auth-<id>` window. Without the flag you drive whichever window is default and silently assert against the wrong DOM.
+See the [release workflow](https://github.com/exegia/corpora-auth/blob/main/.github/WORKFLOW.md) for branch and version rules.
 
 # Updating documentation (https://docs.exegia.co/contributing/multi-repo-docs)
 

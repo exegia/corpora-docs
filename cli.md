@@ -100,7 +100,7 @@ corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v6.0.0](https://github.com/exegia/corpora-cli/releases/tag/v6.0.0). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v6.4.0](https://github.com/exegia/corpora-cli/releases/tag/v6.4.0). Use `corpora COMMAND --help` for command-specific options.
 
 <Accordions>
 <Accordion title="Changed in v4.0.0">
@@ -116,24 +116,28 @@ These commands ship in [Corpora CLI v6.0.0](https://github.com/exegia/corpora-cl
 
 ## Run the same operations over HTTP [#run-the-same-operations-over-http]
 
-The commands above run locally. To use the hosted API from a shell, send the file or corpus UUID explicitly. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
+The commands above run locally. To use the hosted API from a shell, use a signed upload for archive validation and a corpus UUID for reads. The examples use the [five-word tutorial archive](https://docs.exegia.co/fixtures/tiny.corpus).
 
 | Task | Local command | Hosted endpoint and credential |
 | --- | --- | --- |
-| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with multipart field `file` and a signed-in user's token |
+| Validate an archive | `corpora validate tiny.corpus --json` | `POST /v1/validate` with JSON field `upload_id` and a signed-in user's token |
 | Read one passage | `corpora show tiny.corpus --ref Mini --limit 1 --json` | `GET /v1/corpora/{corpus_id}/content?ref=Mini&limit=1` after import. Send a user token for a private corpus |
 | Convert TEI | `corpora convert edition.xml -o edition-tf -- --choice edited` | `POST /v1/conversions/tei-to-tf?choice=edited` with multipart field `file` and a trusted service token |
 
-**Validate.** Set `USER_TOKEN` to your signed-in user's access token. HTTP 200 carries the verdict. The local CLI exits 1 for an invalid corpus.
+**Validate.** [Create and complete a signed upload](/api/corpus-workflow#create-and-complete-a-signed-upload)
+for `tiny.corpus` using your signed-in user token. Stop before importing the file.
+Keep `UPLOAD_ID` and `USER_TOKEN` in the same shell. The hosted preflight accepts up
+to 200,000,000 bytes. Run `corpora validate tiny.corpus` locally for a full load.
 
 ```bash
 curl --fail-with-body -sS https://api.exegia.co/v1/validate \
-  -H "Authorization: Bearer $USER_TOKEN" -F 'file=@tiny.corpus' |
-  jq '{path,valid,reasons}'
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg id "$UPLOAD_ID" '{upload_id:$id}')" |
+  jq '{filename,valid,verification,reasons}'
 ```
 
 ```json
-{"path":"tiny.corpus","valid":true,"reasons":[]}
+{"filename":"tiny.corpus","valid":true,"verification":"unverified","reasons":[]}
 ```
 
 **Read.** Set `CORPUS_ID` to the managed corpus containing that archive. This request takes no body. The selected response fields show the first passage.

@@ -66,6 +66,14 @@ The target feel: a modern scholarly reading room. Think university-press serious
 - **Content-layer language**, defined once here and reused everywhere: primary text · authoritative scholarship · community · AI-generated.
 - Color roles are shared between the desktop and web components (`corpora-ui`), so both apps look the same.
 
+**Logo**
+
+- The mark is a clay tablet with three wedge strokes cut out of it. The surface shows through the strokes.
+- Gold `#CA8900` on light surfaces, bright gold `#FFB71E` on dark ones.
+- The wordmark is lowercase "corpora", black on light and white on dark. Use the outlined SVG and never set it in a font.
+- Documentation sites use the badge version, with "docs" in a rounded badge under the wordmark.
+- Its tilt is part of the drawing. Keep it unrotated and in one flat color.
+
 ## Technical frame [#technical-frame]
 
 | Layer | What it is | Design impact |

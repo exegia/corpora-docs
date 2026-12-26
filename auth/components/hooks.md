@@ -1,6 +1,6 @@
 # Hooks (https://docs.exegia.co/auth/components/hooks)
 
-Every hook talks to the plugin bindings directly. There is no provider to mount and no shared store to configure.
+Every hook talks to the shared browser client directly. There is no provider to mount and no shared store to configure.
 
 Actions never throw. They resolve to a discriminated result, so a failed call is a branch rather than a `try`/`catch`.
 
@@ -84,15 +84,13 @@ export async function requireSession(request: Request) {
 | `getSession()` | `Promise<Session \| null>`, and **rejects** on a transport failure |
 | `onAuthStateChange(cb)` | `Promise<() => void>` — the unsubscribe function; for bridging events into your own store |
 
-**Warning**
-
   `getSession` is the raw binding, not an `AuthResult` action. A network failure rejects rather than resolving to `null`, so catch it — otherwise a blip escapes your guard instead of redirecting to sign-in. `useSession()` already folds that case into `status: "signedOut"`.
 
 The package entry pulls React into the module graph whichever export you reach for. These exist for guards in a React app, not for a React-free runtime.
 
 ## useIdentities [#useidentities]
 
-The identity list for the signed-in account. Loads on mount, refreshes on `IDENTITIES_CHANGED`.
+The identity list for the signed-in account. Loads on mount. Call `refresh()` after changes.
 
 ```tsx
 const { identities, status, link, unlink, linkInFlight, cancelLink } = useIdentities();
@@ -106,7 +104,7 @@ const { identities, status, link, unlink, linkInFlight, cancelLink } = useIdenti
 | `linkInFlight` | `Provider \| null` | The provider whose round-trip is currently in the browser |
 | `refresh()` | `Promise<void>` | Re-fetches |
 | `link(provider)` | `Promise<IdentityActionResult>` | Starts the browser round-trip |
-| `cancelLink()` | `Promise<void>` | Cancels an in-flight link |
+| `cancelLink()` | `Promise<void>` | Cannot undo a browser redirect |
 | `unlink(identityId)` | `Promise<IdentityActionResult>` | Disconnects; refused for the last sign-in method |
 
 ```ts
@@ -115,11 +113,11 @@ type IdentityActionResult =
   | { ok: false; error: AuthError };
 ```
 
-Needs the identity [permissions](/auth/plugin/permissions).
+Enable manual linking in Supabase before connecting a provider.
 
 ## usePasskeys [#usepasskeys]
 
-Device capability plus the credential list. Probes capability on mount without touching the network, loads the list when signed in, refreshes on `PASSKEYS_CHANGED`.
+Device capability plus the credential list. Probes capability on mount without touching the network, and loads the list when signed in. Call `refresh()` after changes.
 
 ```tsx
 const { capability, passkeys, register, signIn, rename, remove } = usePasskeys();
@@ -181,5 +179,3 @@ Actions: `submitCredentials({ email, password })`, `submitCode(code)`, `resendCo
 `onComplete` fires exactly once, only after the final status write succeeds. It receives `{ user, profile }`, where `profile` holds the values collected during this mount and is empty on an already-complete resume.
 
 While waiting on email confirmation the hook re-checks on an interval, so the funnel advances on its own once the user confirms in another window.
-
-Both onboarding hooks need `allow-update-user`.

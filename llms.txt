@@ -84,7 +84,19 @@ authorship and history are retained as explicitly unverified evidence.
         - [Create a private corpus repository](https://docs.exegia.co/api/post_corpus_v1_corpora_post.md): Supply a stable corpus UUID and title. Creation reserves owner-bound metadata and provisions one private repository. Repeat the same request to retrieve its durable state without another repository creation. Changed input conflicts. An accepted creation may finish after logout; new requests require a live session. Repository creation does not upload corpus content or make the corpus public. Disabled unless the server enables corpus creation.
         - [Corpus Metadata](https://docs.exegia.co/api/corpus_metadata_v1_corpora__corpus_id__metadata_get.md): Read owned metadata or a public ready corpus; supplied tokens must remain valid.
         - [Patch Corpus Metadata](https://docs.exegia.co/api/patch_corpus_metadata_v1_corpora__corpus_id__metadata_patch.md): Edit metadata at an expected revision; properties replace the complete object.
-        - [Initial Import](https://docs.exegia.co/api/initial_import_v1_corpora__corpus_id__imports_post.md): Store the initial validated .corpus; use one operation UUID for identical retries.
+        - [Initial Import](https://docs.exegia.co/api/initial_import_v1_corpora__corpus_id__imports_post.md): Import a .corpus from a completed upload.
+
+For an existing corpus include expected_sequence and expected_parent_sha from
+the version being edited. A stale head conflicts. Omit both for the first import.
+Use GET /imports/{operation_id} to check an uncertain result and POST
+/edits/{operation_id}/reconcile to verify a streamed version save.
+
+Upload the archive first with POST /v1/corpus-uploads (up to 200 MB). The server
+runs Core's bounded preflight, then streams the stored archive unchanged to the
+corpus's private repository as one file; it never unpacks or loads it. Full loads
+run on the user's machine, and the upload stays `unverified` until one is reported
+with POST /v1/corpus-uploads/{id}/verified. Use one operation UUID for identical
+retries.
         - [Get Import](https://docs.exegia.co/api/get_import_v1_corpora__corpus_id__imports__operation_id__get.md): Inspect a retained import operation without redispatching a worker.
         - [Reconcile Import](https://docs.exegia.co/api/reconcile_import_v1_corpora__corpus_id__imports__operation_id__reconcile_post.md): Verify an uncertain initial import without issuing another Hub write.
         - [Resume Import](https://docs.exegia.co/api/resume_import_v1_corpora__corpus_id__imports__operation_id__resume_post.md): Retry the same staged import only if its operation branch still has the original parent.
@@ -125,7 +137,7 @@ A staged save remains uncertain unless its published result can be verified.
         - [Convert EPUB to Text-Fabric](https://docs.exegia.co/api/convert_epub_v1_conversions_epub_to_tf_post.md): Upload one unencrypted, reflowable EPUB. An optional audited repair pass revalidates the source before export. Maximum upload: 3 MB; maximum ZIP: 4 MB.
         - [Convert PDF to TEI and Text-Fabric](https://docs.exegia.co/api/convert_pdf_v1_conversions_pdf_to_tf_post.md): Upload a PDF of at most 10 pages. OCR and source comparison gate TF export at a score above 95%. A gated result is still a ZIP containing the report. The score is OCR evidence, not transcription accuracy. Maximum upload: 3 MB; maximum ZIP: 4 MB.
       - Validation
-        - [Validate an uploaded corpus archive](https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post.md): Upload a .corpus or raw Text-Fabric .zip archive of at most 3 MB. A verified Supabase user token is required. Text-Fabric archives run real Text-Fabric and Context-Fabric load cycles; invalid supported archives return 200 with valid=false and reasons. The path field is the uploaded filename. Server paths, loaded corpus names, and legacy conversion job IDs are not accepted by this hosted endpoint.
+        - [Preflight a stored corpus upload](https://docs.exegia.co/api/validate_corpus_upload_v1_validate_post.md): Run Core's bounded preflight on a `.corpus` or raw Text-Fabric `.zip` archive that the caller uploaded through `POST /v1/corpus-uploads` and completed. The body names the upload; archive bytes never pass through this endpoint, and the server reads only the zip central directory, `manifest.yml`, `history.yml` and `otype.tf` through range reads; a `.zip` is checked as a raw Text-Fabric zip. Archives may be up to 200 MB (1.5 GB unpacked, 3,000 files, 6,000,000 nodes). Full Text-Fabric and Context-Fabric loads run on the user's machine: a passed preflight makes the upload `unverified`, and `POST /v1/corpus-uploads/{id}/verified` records a successful full load. A failed preflight returns 200 with valid=false and rejects the upload, with Core's reasons and per-check results.
       - Ingestion
         - [Ingest a document into a canonical graph](https://docs.exegia.co/api/create_ingestion_v1_ingest_post.md): Upload one document (up to 3 MB). UTF-8 .txt runs in the API; PDF, DOCX, PPTX, HTML, and Markdown require a separately installed Docling Python worker. The API validates a Context Fabric v1 graph and stores the completed job and graph.json in the shared Supabase job store. A verified user token is required. Supply the same Idempotency-Key when retrying identical input to reuse the same job. Reusing a key with different input returns 409.
         - [Poll an owned ingestion job](https://docs.exegia.co/api/get_ingestion_v1_ingest__job_id__get.md)
@@ -176,6 +188,21 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
         - [Inspect an owned corpus archive](https://docs.exegia.co/api/get_stored_corpus_v1_storage__filename__get.md)
         - [Delete a stored corpus archive](https://docs.exegia.co/api/delete_stored_corpus_v1_storage__filename__delete.md)
         - [Download an owned corpus archive](https://docs.exegia.co/api/download_stored_corpus_v1_storage__filename__download_get.md)
+      - Corpus uploads
+        - [Create Upload](https://docs.exegia.co/api/create_upload_v1_corpus_uploads_post.md): Record an upload and return a signed URL for the client to PUT the archive to.
+
+Archives of up to 200 MB are accepted (Core's limits: 1.5 GB unpacked, 3,000
+files, 6,000,000 nodes). The URL accepts one upload; the record expires after
+24 hours unless it is consumed.
+        - [Read Upload](https://docs.exegia.co/api/read_upload_v1_corpus_uploads__upload_id__get.md)
+        - [Complete Upload](https://docs.exegia.co/api/complete_upload_v1_corpus_uploads__upload_id__complete_post.md): Check the stored object against the declared size and SHA-256.
+
+The object is streamed in chunks; it is never held in memory or on disk.
+A mismatch rejects the upload and deletes the object.
+        - [Report Verified](https://docs.exegia.co/api/report_verified_v1_corpus_uploads__upload_id__verified_post.md): Report that the archive passed a full Text-Fabric and Context-Fabric load.
+
+Full validation runs on the user's machine (corpora-cli or Core's reader). This
+marks a preflighted upload `verified`, also after it has been consumed.
     - [OpenAPI](https://docs.exegia.co/api/openapi.md): Download the API contract or inspect a specific operation.
     - [Create and read a corpus](https://docs.exegia.co/api/corpus-workflow.md): Follow one disposable corpus from creation to deletion
     - [Browser selections](https://docs.exegia.co/api/browser-selection.md): Map a browser HTML range to its exact stored source locations.
@@ -299,22 +326,21 @@ The revision is the stored 40-character commit ID. A previous revision returns 4
     - [The reference service](https://docs.exegia.co/ref/service.md): The three calls — create, parse, preview — and the typed failure modes every caller handles.
     - [URNs, CEX and the corpus](https://docs.exegia.co/ref/toolkit.md): What else the package can do — CtsUrn comparison and derived copies, the safe CEX block reader and writer, and direct catalog and corpus access.
   - Auth
-    - [Introduction](https://docs.exegia.co/auth.md): Supabase authentication for Tauri v2 desktop apps: a Rust plugin, typed webview bindings, and React hooks shipped from one lockstep version.
-    - [Quickstart](https://docs.exegia.co/auth/quickstart.md): Install the plugin and bindings, point them at a Supabase project, and sign someone in.
-    - Plugin
-      - [Installation](https://docs.exegia.co/auth/plugin/installation.md): Add the Rust plugin to a Tauri v2 app and install the typed webview bindings.
-      - [Configuration](https://docs.exegia.co/auth/plugin/configuration.md): Every plugin option in tauri.conf.json, its default, and what it changes.
-      - [Permissions](https://docs.exegia.co/auth/plugin/permissions.md): The default command set, and the account mutations a capability has to opt into explicitly.
+    - [Corpora Auth](https://docs.exegia.co/auth.md): Supabase authentication for native Rust apps, browser apps and React.
+    - [Quickstart](https://docs.exegia.co/auth/quickstart.md): Read a session in a browser or native Rust app.
+    - Clients
+      - [Installation](https://docs.exegia.co/auth/plugin/installation.md): Pin Corpora Auth in your repository and prepare the clients you need.
+      - [Configuration](https://docs.exegia.co/auth/plugin/configuration.md): Choose the project, session store and OAuth callbacks for your app.
       - [Provider setup](https://docs.exegia.co/auth/plugin/provider-setup.md): The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites.
-      - [JavaScript API](https://docs.exegia.co/auth/plugin/javascript-api.md): Every function exported by @exegia/plugin-supabase-auth, and the auth-state event stream.
-      - [Rust API](https://docs.exegia.co/auth/plugin/rust-api.md): Authenticate from the Rust side of a Tauri app, with full sessions and state-change callbacks.
+      - [JavaScript API](https://docs.exegia.co/auth/plugin/javascript-api.md): Use the browser client in TypeScript or JavaScript.
+      - [Rust API](https://docs.exegia.co/auth/plugin/rust-api.md): Build and share a native Supabase client using Tokio.
       - [Errors](https://docs.exegia.co/auth/plugin/errors.md): Every rejection is a structured AuthError with an exhaustive, switchable kind.
-      - [OAuth](https://docs.exegia.co/auth/plugin/oauth.md): How the desktop OAuth round-trip works: system browser, loopback listener, PKCE exchange.
-      - [Passkeys](https://docs.exegia.co/auth/plugin/passkeys.md): WebAuthn sign-in and management, the pluggable ceremony seam, and what each platform requires.
+      - [OAuth](https://docs.exegia.co/auth/plugin/oauth.md): Configure browser redirects and native loopback callbacks.
+      - [Passkeys](https://docs.exegia.co/auth/plugin/passkeys.md): Check device support and configure a WebAuthn relying party.
     - React
-      - [Overview](https://docs.exegia.co/auth/components/overview.md): @exegia/use-auth: React hooks over the plugin bindings, with no UI of their own.
+      - [React hooks](https://docs.exegia.co/auth/components/overview.md): Use React hooks with the shared browser client.
       - [Hooks](https://docs.exegia.co/auth/components/hooks.md): The whole published surface of @exegia/use-auth: state and actions, no UI.
     - Contributing
-      - [Repository commands](https://docs.exegia.co/auth/contributing/commands.md): Every make target in the repository task runner: setup, running the examples, building the three artifacts, the test suites, quality gates, the local Supabase stack, and cleaning.
+      - [Development commands](https://docs.exegia.co/auth/contributing/commands.md): Build and test Corpora Auth from the repository root.
 - Contributing
   - [Updating documentation](https://docs.exegia.co/contributing/multi-repo-docs.md): Publish changes to the library guides and the deployed API reference.

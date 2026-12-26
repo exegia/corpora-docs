@@ -29,16 +29,18 @@ Look for `passages[0].text` in the result.
 
 ## Validate an archive [#validate-an-archive]
 
-Download the synthetic five-word corpus, then upload its bytes in the multipart field `file`. The hosted limit is 3,000,000 bytes.
+[Create and complete a signed upload](/api/corpus-workflow#create-and-complete-a-signed-upload)
+for `tiny.corpus` using your signed-in user token. Stop before importing the file.
+Keep `UPLOAD_ID` and `USER_TOKEN` in the same shell. The hosted preflight accepts up
+to 200,000,000 bytes. Run `corpora validate tiny.corpus` locally for a full load.
 
 <Tabs items={["Request","Response"]}>
 <Tab value="Request">
 ```bash
-curl -fsSL https://docs.exegia.co/fixtures/tiny.corpus -o tiny.corpus
 curl --fail-with-body -sS https://api.exegia.co/v1/validate \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -F 'file=@tiny.corpus;type=application/zip' |
-  jq '{path, valid, slots: .stats.max_slot, reasons}'
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg id "$UPLOAD_ID" '{upload_id:$id}')" |
+  jq '{filename,valid,verification,reasons}'
 ```
 </Tab>
 
@@ -46,7 +48,7 @@ curl --fail-with-body -sS https://api.exegia.co/v1/validate \
 HTTP 200, selected fields:
 
 ```json
-{"path":"tiny.corpus","valid":true,"slots":5,"reasons":[]}
+{"filename":"tiny.corpus","valid":true,"verification":"unverified","reasons":[]}
 ```
 </Tab>
 </Tabs>

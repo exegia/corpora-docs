@@ -2,15 +2,13 @@
 
 Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
 
-**Note**
-
 For a local stack these values live in `supabase/config.toml`, which is read only at boot. After any change, run `supabase stop && supabase start`.
 
 ## GitHub sign-in [#github-sign-in]
 
 Create an OAuth app at [github.com/settings/developers](https://github.com/settings/developers).
 
-Set its **Authorization callback URL** to GoTrue, not to the plugin:
+Set its **Authorization callback URL** to GoTrue.
 
 ```
 http://127.0.0.1:54321/auth/v1/callback
@@ -45,15 +43,11 @@ enabled = true
 skip_nonce_check = true
 ```
 
-**Warning**
-
 `skip_nonce_check = true` is required for loopback sign-in. The nonce cannot be verified over a local redirect.
 
 ## Apple sign-in [#apple-sign-in]
 
 Apple does not fit the shape above, and the differences are the kind that cost an afternoon.
-
-**Warning**
 
 **Apple sign-in cannot be tested against a local stack.** Apple rejects a Return URL that is `http://` or points at `localhost` / `127.0.0.1`, so `http://127.0.0.1:54321/auth/v1/callback` — the callback GitHub and Google use — cannot be registered on the Apple side at all. You need a hosted project, or an HTTPS tunnel terminating in front of GoTrue.
 
@@ -69,15 +63,13 @@ The client secret is not a string. Apple wants an **ES256-signed JWT** built fro
 
 ```bash
 export SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID=com.example.service
-export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET=eyJhbGciOiJFUzI1NiIs...
+export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET="$APPLE_CLIENT_SECRET"
 ```
 
 ```toml supabase/config.toml
 [auth.external.apple]
 enabled = true
 ```
-
-**Warning**
 
 **The secret expires.** Apple refuses a client secret JWT dated more than six months out, so sign-in works for months and then starts failing with no code change and no deploy to blame. Rotate it on a calendar reminder, and keep the `.p8` — you need it to mint each replacement.
 
@@ -89,7 +81,7 @@ Users may also sign in with **Hide My Email**, which mints a per-app `…@privat
 
 ## Redirect URLs [#redirect-urls]
 
-Every provider depends on `additional_redirect_urls`. The plugin binds the first free port from `oauth.callbackPorts` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
+Every provider depends on `additional_redirect_urls`. The Rust client binds the first free port from `oauth.callback_ports` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
 
 This is the hop *after* the provider, so the loopback address is fine here even for Apple — GoTrue redirects to it, Apple never sees it.
 
@@ -102,7 +94,7 @@ additional_redirect_urls = [
 ]
 ```
 
-Change `oauth.callbackPorts` in `tauri.conf.json` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured plugin error.
+Change `oauth.callback_ports` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured client error.
 
 ## Account linking [#account-linking]
 
@@ -119,9 +111,9 @@ The server side needs `[auth.passkey] enabled = true` plus the relying-party set
 
 | Platform | What you need |
 | --- | --- |
-| Windows | Nothing beyond `plugins.supabase-auth.passkeys.origin` in `tauri.conf.json`, listed in `rp_origins` |
+| Windows | Nothing beyond `passkeys.origin`, listed in `rp_origins` |
 | macOS | An Apple Developer account, a provisioning profile whose App ID carries the Associated Domains capability, and an [AASA file](https://developer.apple.com/documentation/xcode/supporting-associated-domains) served over HTTPS at `https://<rp-id>/.well-known/apple-app-site-association` |
-| Linux | Not supported — supply your own ceremony via `PluginBuilder::ceremony_provider` |
+| Linux | Not supported — supply your own ceremony via `AuthBuilder::ceremony_provider` |
 
 ## Local development [#local-development]
 
