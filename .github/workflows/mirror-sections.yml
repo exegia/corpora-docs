@@ -18,7 +18,7 @@ jobs:
   review-updates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         id: docs
         with:
           app-id: ${{ secrets.AUTOMATION_APP_ID }}
@@ -41,7 +41,7 @@ jobs:
           pending=$(gh pr list --base "$base" --limit 1000 --json headRefName | jq --arg prefix "$prefix" '[.[] | select(.headRefName | startswith($prefix))] | length')
           echo "pending=$pending" >> "$GITHUB_OUTPUT"
           if [ "$pending" = 0 ]; then git switch --create "$branch" "origin/$base"; fi
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         if: steps.refresh.outputs.pending == '0'
         id: sources
         with:
