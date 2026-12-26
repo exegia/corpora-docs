@@ -1,5 +1,8 @@
 <div align="center">
-  <img src="docs/public/corpora-logo.svg" alt="Corpora" width="120" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/corpora-logo-dark.svg">
+    <img src="docs/public/corpora-logo-light.svg" alt="Corpora docs" width="260">
+  </picture>
 
 # corpora-docs
 
@@ -33,7 +36,7 @@ look.
 | [CLI](https://docs.exegia.co/cli) | Converting, validating and inspecting corpora from a terminal | `docs/content/cli/` |
 | [MCP tools](https://docs.exegia.co/mcp-tools) | Tools that AI assistants can call | `docs/content/mcp-tools/` |
 | [Data](https://docs.exegia.co/data) | Database schema, migrations and storage | `docs/content/data/` |
-| [Auth](https://docs.exegia.co/auth) | The Supabase authentication plugin and its components | `docs/content/auth/` |
+| [Auth](https://docs.exegia.co/auth) | Rust and browser authentication clients and React hooks | `docs/content/auth/` |
 | [The project](https://docs.exegia.co/project/overview) | Product overview, specification and design briefs | `docs/content/project/` |
 
 ## 🚀 Quick start
@@ -105,7 +108,7 @@ them ships a release, review the matching section here.
 | [corpora-api](https://github.com/exegia/corpora-api) | Hosted HTTP and GraphQL API | [API](https://docs.exegia.co/api), [GraphQL](https://docs.exegia.co/graphql) |
 | [corpora-cli](https://github.com/exegia/corpora-cli) | Terminal tools for converting and validating corpora | [CLI](https://docs.exegia.co/cli) |
 | [corpora-data](https://github.com/exegia/corpora-data) 🔒 | Supabase schema, migrations and local stack | [Data](https://docs.exegia.co/data) |
-| [corpora-auth](https://github.com/exegia/corpora-auth) | Supabase authentication plugin for Tauri v2, with an auth UI kit | [Auth](https://docs.exegia.co/auth) |
+| [corpora-auth](https://github.com/exegia/corpora-auth) | Supabase authentication for Rust, browsers and React | [Auth](https://docs.exegia.co/auth) |
 | [corpora-ui](https://github.com/exegia/corpora-ui) | Shared UI components and libraries | [The project](https://docs.exegia.co/project/overview) |
 | [corpora-web](https://github.com/exegia/corpora-web) | Web application | [The project](https://docs.exegia.co/project/overview) |
 | [corpora-linking](https://github.com/exegia/corpora-linking) | Reference linking integration | [Reference linking](https://docs.exegia.co/cli/reference-linking) |

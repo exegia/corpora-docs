@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using the metadata from this file.
+type: software
+title: corpora-docs
+authors:
+- family-names: De Freitas
+  given-names: Emmanuel
+repository-code: https://github.com/exegia/corpora-docs
+url: https://docs.exegia.co
+abstract: 'Documentation site for every Corpora project: guides, the API reference and product specs,
+  published at docs.exegia.co.'
+version: 0.4.8
+date-released: 2026-12-26

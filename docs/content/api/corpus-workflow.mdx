@@ -35,7 +35,7 @@ Save these IDs in your private run record. If a write times out, query `GET /cor
 
 ## 2. Import the first archive
 
-The upload must be a valid `.corpus` archive with its shipped Context-Fabric cache, no larger than **3,000,000 bytes**. A canonical graph JSON from `/ingest` is a different artifact; renaming it to `.corpus` does not make it importable. Use a validated archive produced by the corpus tooling.
+The upload must be a valid `.corpus` archive with its shipped Context-Fabric cache, no larger than **200,000,000 bytes**. A canonical graph JSON from `/ingest` is a different artifact; renaming it to `.corpus` does not make it importable. Use a validated archive produced by the corpus tooling.
 
 For this walkthrough, download the **synthetic tutorial fixture**. It contains only “In the gap and out.”, an intentionally incomplete section hierarchy, and a shipped cache. It contains no credentials or user data.
 
@@ -55,17 +55,43 @@ curl --fail-with-body --silent --show-error \
   -H "Authorization: Bearer $USER_TOKEN"
 ```
 
-For a new untouched corpus, `revision` is **1**. Use the actual returned value:
+### Create and complete a signed upload
+
+For a new untouched corpus, `revision` is **1**. Use the actual returned value.
+The following example uses `jq`. Request a signed URL for the exact file,
+PUT the bytes without your user token, and confirm the upload before importing it.
+Keep the signed URL private.
+
+```bash
+API='https://api.exegia.co/v1'
+SIZE=$(wc -c <tiny.corpus | tr -d ' ')
+SHA=$(shasum -a 256 tiny.corpus | cut -d' ' -f1)
+TICKET=$(curl -fsS "$API/corpus-uploads" \
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg sha "$SHA" --argjson size "$SIZE" \
+    '{filename:"tiny.corpus", size:$size, sha256:$sha}')")
+UPLOAD_ID=$(jq -er '.upload_id' <<<"$TICKET")
+curl -fsS -X PUT "$(jq -er '.upload_url' <<<"$TICKET")" \
+  -H 'Content-Type: application/octet-stream' --data-binary @tiny.corpus
+curl -fsS -X POST "$API/corpus-uploads/$UPLOAD_ID/complete" \
+  -H "Authorization: Bearer $USER_TOKEN" | jq -e '.state == "uploaded"'
+```
+
+Keep `UPLOAD_ID` to [preflight the file](/core#validate-an-archive) or import it.
+
+### Import the completed upload
 
 ```bash
 REVISION=1
-curl --fail-with-body --silent --show-error \
-  "$API/corpora/$CORPUS_ID/imports" \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -F "operation_id=$IMPORT_ID" \
-  -F "expected_revision=$REVISION" \
-  -F 'file=@tiny.corpus;type=application/zip'
+curl -fsS "$API/corpora/$CORPUS_ID/imports" \
+  -H "Authorization: Bearer $USER_TOKEN" -H 'Content-Type: application/json' \
+  -d "$(jq -n --arg op "$IMPORT_ID" --arg id "$UPLOAD_ID" --argjson rev "$REVISION" \
+    '{operation_id:$op, upload_id:$id, expected_revision:$rev}')"
 ```
+
+The API checks the archive and streams it to private storage. A full
+Text-Fabric and Context-Fabric load runs locally. An upload remains
+`unverified` until a client reports a successful load.
 
 <Accordions>
 <Accordion title="Import response and retry behavior">
@@ -105,6 +131,29 @@ curl --fail-with-body --silent --show-error \
 ```
 
 Content responses include `passages` and `total`; section responses include `items` and `next_offset`. Follow the response rather than assuming a page always contains the requested count. `limit` is **1–200** (default **50**) and `offset` starts at **0**. A section `ref` or `parent` is at most **512 characters**. Read the [endpoint schemas](/api/endpoints) for complete fields and optional format selection.
+
+### Publish a version from local edits
+
+[API v2.1.0](https://github.com/exegia/corpora-api/pull/313) supports signed uploads to an existing corpus. Keep the corpus UUID. Before editing, save the metadata `revision` and the latest
+`sequence` and `commit_sha` from `GET /corpora/ID/versions?limit=1`. Use
+[the CLI review commands](/cli/commands#edit) or repeat the signed upload with a
+new archive and operation UUID. Add both parent fields to the import request.
+
+```json
+{
+  "operation_id": "00000000-0000-4000-8000-000000000003",
+  "upload_id": "00000000-0000-4000-8000-000000000004",
+  "expected_revision": 2,
+  "expected_sequence": 1,
+  "expected_parent_sha": "0123456789abcdef0123456789abcdef01234567"
+}
+```
+
+A completed request returns sequence 2 for this example. HTTP 409 means
+the supplied state or operation conflicts. Review the current head before
+resubmitting. For a lost response, read `GET /corpora/ID/imports/OPERATION_ID`.
+Use `POST /corpora/ID/edits/OPERATION_ID/reconcile` for an uncertain version
+save. This checks existing evidence without publishing another copy.
 
 ### Edit corpus text and manage versions
 
