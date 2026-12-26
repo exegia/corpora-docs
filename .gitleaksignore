@@ -21,3 +21,6 @@ eb2444e935e5b81fc4533cb092b23c2d29febb28:content/corpora-auth/plugin/provider-se
 d8cc84fc72b4b4c3c9843ea1733b1b69378e7927:llms-full.txt:generic-api-key:5013
 d8cc84fc72b4b4c3c9843ea1733b1b69378e7927:llms-full.txt:curl-auth-header:5430
 d8cc84fc72b4b4c3c9843ea1733b1b69378e7927:llms-full.txt:curl-auth-header:5434
+
+# The same abbreviated JWT example in the combined text export published for v0.4.7.
+e39c7bd6f14396249aa2a226f60a8b710b093c13:llms-full.txt:generic-api-key:14067
