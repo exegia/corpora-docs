@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">corpora-ref layers and consumers</title>
+  <desc id="desc">Five library layers from CTS URN identity through linking, with corpora-cli and corpora-data as consumers.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#667085"/></marker>
+  </defs>
+  <rect width="1200" height="660" rx="20" fill="#f8fafc"/>
+  <text x="48" y="58" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#101828">corpora-ref layers and consumers</text>
+  <text x="48" y="96" font-family="Inter,Arial,sans-serif" font-size="16" fill="#475467">Identity, interchange, ordered passages, service calls and linking</text>
+  <g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+    <rect x="64" y="138" width="650" height="76" rx="12" fill="#e0eaff" stroke="#84adff"/>
+    <text x="389" y="170" font-size="21" font-weight="700" fill="#173b7a">CtsUrn</text><text x="389" y="195" font-size="15" fill="#344054">identity</text>
+    <rect x="64" y="242" width="650" height="76" rx="12" fill="#e9e7fe" stroke="#bdb4fe"/>
+    <text x="389" y="274" font-size="21" font-weight="700" fill="#42307d">CEX reader / writer</text><text x="389" y="299" font-size="15" fill="#344054">interchange</text>
+    <rect x="64" y="346" width="650" height="76" rx="12" fill="#d1fadf" stroke="#6ce9a6"/>
+    <text x="389" y="378" font-size="21" font-weight="700" fill="#05603a">Catalog / Corpus</text><text x="389" y="403" font-size="15" fill="#344054">ordered passages</text>
+    <rect x="64" y="450" width="650" height="76" rx="12" fill="#fef0c7" stroke="#fec84b"/>
+    <text x="389" y="482" font-size="21" font-weight="700" fill="#7a2e0e">Service facade</text><text x="389" y="507" font-size="15" fill="#344054">create / parse / preview</text>
+    <rect x="64" y="554" width="650" height="76" rx="12" fill="#fee4e2" stroke="#fda29b"/>
+    <text x="389" y="586" font-size="21" font-weight="700" fill="#912018">Linking</text><text x="389" y="611" font-size="15" fill="#344054">select / create / check / retrieve / import plan</text>
+  </g>
+  <g stroke="#667085" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M389 216 v18"/><path d="M389 320 v18"/><path d="M389 424 v18"/><path d="M389 528 v18"/>
+    <path d="M730 492 H790 V282 H838"/><path d="M730 592 H790 V452 H838"/>
+  </g>
+  <g font-family="Inter,Arial,sans-serif">
+    <rect x="850" y="236" width="290" height="104" rx="14" fill="#fff" stroke="#98a2b3" stroke-width="2"/>
+    <text x="995" y="278" text-anchor="middle" font-size="22" font-weight="700" fill="#101828">corpora-cli</text><text x="995" y="308" text-anchor="middle" font-size="15" fill="#475467">commands</text>
+    <rect x="850" y="406" width="290" height="104" rx="14" fill="#fff" stroke="#98a2b3" stroke-width="2"/>
+    <text x="995" y="448" text-anchor="middle" font-size="22" font-weight="700" fill="#101828">corpora-data</text><text x="995" y="478" text-anchor="middle" font-size="15" fill="#475467">Postgres import-plan parity</text>
+  </g>
+</svg>
