@@ -82,9 +82,16 @@ ref                               passage
 that has Core’s validator, segmenter, report worker and source converters.
 
 ```bash
+corpora edit detect notes.md
 corpora edit prepare notes.md -o review
 # Edit review/text.xml. Keep detection.json and report.json in the same folder.
 corpora edit build review -o revised.corpus
+```
+
+[CLI v7.0.0](https://github.com/exegia/corpora-cli/releases/tag/v7.0.0) adds `detect`. It prints the document type Core proposes for a source, with its evidence, as JSON, and writes nothing. `prepare` detects the type itself. To choose it, add `--type` with `book`, `scripture`, `document` or `letter`:
+
+```bash
+corpora edit prepare notes.md -o review --type letter
 ```
 
 The original source and the TEI folder stay on disk. Choose a fresh destination
