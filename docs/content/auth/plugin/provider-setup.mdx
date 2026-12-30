@@ -1,127 +1,83 @@
 ---
-title: "Provider setup"
-description: "The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites."
+title: "Supabase provider setup"
+description: "Find the project URL and publishable key, enable email and social sign-in, and store provider secrets in Supabase."
 ---
 
-Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
+This page explains the Supabase-side setup for a Rust desktop app using Corpora Auth. The client needs a project URL and a publishable key. OAuth providers need separate provider credentials, which stay in the Supabase project.
 
-For a local stack these values live in `supabase/config.toml`, which is read only at boot. After any change, run `supabase stop && supabase start`.
+## Know which value goes where
 
-## GitHub sign-in
+| Value | Where to get it | Where it belongs |
+| --- | --- | --- |
+| Project URL | Supabase Dashboard **Connect** dialog, or **Settings → API Keys** | Your app's `AuthConfig.url`. |
+| Publishable key | Supabase Dashboard **Connect** dialog, or **Settings → API Keys** | Your app's `AuthConfig.publishable_key`. Legacy projects may use the `anon` key. |
+| Provider client ID and client secret | The provider's developer console, after creating an OAuth app | Supabase **Authentication → Sign In / Providers**. The secret never belongs in your desktop app. |
 
-Create an OAuth app at [github.com/settings/developers](https://github.com/settings/developers).
+The project URL and publishable key are public client settings. They do not sign a user in by themselves. The user's Supabase session supplies their identity. Never use a Supabase **secret** or legacy **`service_role`** key in client code: it bypasses Row Level Security. Keep provider OAuth secrets in Supabase's provider settings as well.
 
-Set its **Authorization callback URL** to GoTrue.
+For local development, start Supabase and use the URL/key printed by `supabase status`. Corpora Auth accepts the usual loopback URL `http://127.0.0.1:54321`. The local mail catcher for email confirmation and recovery is usually `http://127.0.0.1:54324`.
 
+## Email and password
+
+Enable the desired email sign-in and confirmation behavior in Supabase **Authentication → Sign In / Providers → Email**. For local development, confirmation and recovery messages are captured in the local mail catcher. A hosted project sends email through its configured email service.
+
+The client methods are `sign_up`, `sign_in_with_password`, `sign_in_with_otp`, `verify_otp` and `reset_password_for_email`. See the [Rust API guide](/auth/plugin/rust-api) for complete examples and result types.
+
+## OAuth providers
+
+For each provider you want to offer:
+
+1. Create an OAuth application in that provider's developer console.
+2. Copy the provider **client ID** and **client secret** into that provider's settings under Supabase **Authentication → Sign In / Providers**.
+3. In the provider console, set its callback/redirect URL to the Supabase Auth callback. For a hosted project, the form is `https://<project-ref>.supabase.co/auth/v1/callback`; use the exact URL Supabase shows for your project.
+4. In Supabase **Authentication → URL Configuration → Redirect URLs**, allow the Rust client's loopback callbacks:
+
+```text
+http://127.0.0.1:43823/callback
+http://127.0.0.1:43824/callback
+http://127.0.0.1:43825/callback
 ```
-http://127.0.0.1:54321/auth/v1/callback
-```
 
-For a hosted project that is `https://<project>.supabase.co/auth/v1/callback`.
+The provider sends the browser back to Supabase first. Supabase then redirects to the Rust client's loopback listener. These are two different redirects: the provider's callback is the Supabase URL; the loopback URLs belong in Supabase's redirect allow-list.
 
-```bash
-export SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID=Ov23li...
-export SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=...
-```
+### GitHub
 
-Then enable the provider:
+Create an OAuth App in [GitHub Developer settings](https://github.com/settings/developers). Set its Authorization callback URL to your Supabase Auth callback. Copy the GitHub client ID and secret to Supabase's GitHub provider settings.
+
+### Google
+
+Create a **Web application** OAuth client in [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials). Set its authorized redirect URI to your Supabase Auth callback. Copy the client ID and secret to Supabase's Google provider settings.
+
+### Apple
+
+Create an Apple **Services ID** in [Apple Developer identifiers](https://developer.apple.com/account/resources/identifiers/list/serviceId). Configure the Supabase Auth callback as its Return URL. Apple expects a signed client-secret JWT generated from the `.p8` key; keep the `.p8` key and generated secret on the server side and rotate the JWT before it expires.
+
+Apple does not accept `http://localhost` or `http://127.0.0.1` for its Return URL, so Apple OAuth needs a hosted HTTPS Supabase project or an HTTPS endpoint in front of a local project. That restriction concerns Apple's callback to Supabase. The later Supabase-to-app loopback redirect remains allowed.
+
+## Local provider configuration
+
+If you configure a local Supabase stack with `supabase/config.toml`, keep the provider secret in your untracked local environment file and reference it from config. For example:
 
 ```toml supabase/config.toml
 [auth.external.github]
 enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
 ```
 
-## Google sign-in
-
-Same shape, from [console.cloud.google.com](https://console.cloud.google.com/apis/credentials) → **OAuth client ID**, type *Web application*, with the same GoTrue callback URL.
-
-```bash
-export SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
-export SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
-```
-
-```toml supabase/config.toml
-[auth.external.google]
-enabled = true
-skip_nonce_check = true
-```
-
-`skip_nonce_check = true` is required for loopback sign-in. The nonce cannot be verified over a local redirect.
-
-## Apple sign-in
-
-Apple does not fit the shape above, and the differences are the kind that cost an afternoon.
-
-**Apple sign-in cannot be tested against a local stack.** Apple rejects a Return URL that is `http://` or points at `localhost` / `127.0.0.1`, so `http://127.0.0.1:54321/auth/v1/callback` — the callback GitHub and Google use — cannot be registered on the Apple side at all. You need a hosted project, or an HTTPS tunnel terminating in front of GoTrue.
-
-From [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/serviceId), create a **Services ID** — not an App ID. Its identifier is what GoTrue sends as `client_id`; the bundle ID of a native app is a different thing and will fail with `invalid_client`.
-
-Set its **Return URL** to GoTrue:
-
-```
-https://<project>.supabase.co/auth/v1/callback
-```
-
-The client secret is not a string. Apple wants an **ES256-signed JWT** built from a `.p8` signing key, with `iss` set to your Team ID, `sub` to the Services ID, and `aud` to `https://appleid.apple.com`.
-
-```bash
-export SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID=com.example.service
-export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET="$APPLE_CLIENT_SECRET"
-```
-
-```toml supabase/config.toml
-[auth.external.apple]
-enabled = true
-```
-
-**The secret expires.** Apple refuses a client secret JWT dated more than six months out, so sign-in works for months and then starts failing with no code change and no deploy to blame. Rotate it on a calendar reminder, and keep the `.p8` — you need it to mint each replacement.
-
-Two smaller differences worth knowing.
-
-Apple sends the user's name **only on the very first authorization** for a given Apple ID, and never in the identity token — so there is nothing for GoTrue to populate `user_metadata` from on any later sign-in. Deleting the user server-side does not reset this: the authorization still exists on Apple's side, so they come back nameless. Only the user can restore it, by revoking the app under **Settings → Apple Account → Sign in with Apple** and authorizing again. If you need a display name, capture it on first sign-in or ask for it during onboarding.
-
-Users may also sign in with **Hide My Email**, which mints a per-app `…@privaterelay.appleid.com` address that forwards to their real inbox. It is deliverable, but it is not their real address and the user can switch forwarding off per app at any time. Treat it as an identifier, not as a way to match an existing account by email.
-
-## Redirect URLs
-
-Every provider depends on `additional_redirect_urls`. The Rust client binds the first free port from `oauth.callback_ports` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
-
-This is the hop *after* the provider, so the loopback address is fine here even for Apple — GoTrue redirects to it, Apple never sees it.
-
-```toml supabase/config.toml
-[auth]
-additional_redirect_urls = [
-  "http://127.0.0.1:43823/callback",
-  "http://127.0.0.1:43824/callback",
-  "http://127.0.0.1:43825/callback",
-]
-```
-
-Change `oauth.callback_ports` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured client error.
+Set `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET` in the environment used to start the local stack. Restart Supabase after changing provider configuration. Do not commit the environment file.
 
 ## Account linking
+
+Identity linking attaches another provider to the currently signed-in account. Enable manual account linking in the Supabase project's Auth configuration before calling `link_identity`:
 
 ```toml supabase/config.toml
 [auth]
 enable_manual_linking = true
 ```
 
-Off by default. Without it, `useIdentities()` can list identities but `link()` fails with a `configuration` error.
+The Rust client runs the provider OAuth flow for the current user and returns the refreshed identity list. It refuses to unlink the account's last sign-in method. See the [identity methods](/auth/plugin/rust-api#8-oauth-provider-sign-in).
 
 ## Passkeys
 
-The server side needs `[auth.passkey] enabled = true` plus the relying-party settings described in [Passkeys](/auth/plugin/passkeys). What you supply beyond that is platform-dependent:
-
-| Platform | What you need |
-| --- | --- |
-| Windows | Nothing beyond `passkeys.origin`, listed in `rp_origins` |
-| macOS | An Apple Developer account, a provisioning profile whose App ID carries the Associated Domains capability, and an [AASA file](https://developer.apple.com/documentation/xcode/supporting-associated-domains) served over HTTPS at `https://<rp-id>/.well-known/apple-app-site-association` |
-| Linux | Not supported — supply your own ceremony via `AuthBuilder::ceremony_provider` |
-
-## Local development
-
-```bash
-make supabase-up     # local stack; mail UI at http://127.0.0.1:54324
-```
-
-The mail UI catches confirmation and recovery messages, so email flows are testable end to end without a real inbox.
+Passkeys require Supabase Auth passkeys enabled and platform relying-party configuration. Apple's native prompt also needs Associated Domains and the relying-party domain's association file. Windows needs a configured origin. See the [passkey guide](/auth/plugin/passkeys) for current platform requirements.
