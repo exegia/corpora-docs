@@ -323,20 +323,25 @@ marks a preflighted upload `verified`, also after it has been consumed.
     - [Data](https://docs.exegia.co/data.md): Database schema versions, Supabase environments, and storage for conversion inputs and corpus artifacts.
   - Reference
     - [Reference](https://docs.exegia.co/ref.md): Universal reference service core — create, parse and preview canonical text references over CTS URNs and CEX corpora.
+    - [Setup](https://docs.exegia.co/ref/setup.md): Pin corpora-ref as a submodule, install it in a consumer, or work on the library itself.
+    - [Usage](https://docs.exegia.co/ref/usage.md): Create, parse and preview references across document structures, and handle typed failures.
+    - [Linking](https://docs.exegia.co/ref/linking.md): Select, create, check and retrieve revision-pinned references, then plan and apply imports.
+    - [CEX](https://docs.exegia.co/ref/cex.md): A working guide to the line-oriented CITE Exchange blocks corpora-ref reads and writes.
+    - [Claude Code plugin](https://docs.exegia.co/ref/plugin.md): Install the cex local plugin marketplace and use its CEX, CTS URN and Python CITE stack skills.
     - [The reference service](https://docs.exegia.co/ref/service.md): The three calls — create, parse, preview — and the typed failure modes every caller handles.
     - [URNs, CEX and the corpus](https://docs.exegia.co/ref/toolkit.md): What else the package can do — CtsUrn comparison and derived copies, the safe CEX block reader and writer, and direct catalog and corpus access.
   - Auth
-    - [Corpora Auth](https://docs.exegia.co/auth.md): Supabase authentication for native Rust apps, browser apps and React.
-    - [Quickstart](https://docs.exegia.co/auth/quickstart.md): Read a session in a browser or native Rust app.
-    - Clients
-      - [Installation](https://docs.exegia.co/auth/plugin/installation.md): Pin Corpora Auth in your repository and prepare the clients you need.
-      - [Configuration](https://docs.exegia.co/auth/plugin/configuration.md): Choose the project, session store and OAuth callbacks for your app.
-      - [Provider setup](https://docs.exegia.co/auth/plugin/provider-setup.md): The Supabase-side configuration that email/password does not need: OAuth providers, account linking, and passkey prerequisites.
+    - [Introduction](https://docs.exegia.co/auth.md): Supabase authentication for native Rust and browser applications, with persistent sessions, OAuth, identity management and passkeys.
+    - [Quickstart](https://docs.exegia.co/auth/quickstart.md): Add Corpora Auth to a Rust desktop app, connect it to Supabase, and restore a signed-in session.
+    - Client APIs
+      - [Installation](https://docs.exegia.co/auth/plugin/installation.md): Install the Rust crate or prepare a Git submodule for the browser client and React hooks.
+      - [Configuration](https://docs.exegia.co/auth/plugin/configuration.md): Configure the standalone Rust client with a Supabase URL, publishable key, session persistence, refresh, OAuth and passkeys.
+      - [Supabase provider setup](https://docs.exegia.co/auth/plugin/provider-setup.md): Find the project URL and publishable key, enable email and social sign-in, and store provider secrets in Supabase.
       - [JavaScript API](https://docs.exegia.co/auth/plugin/javascript-api.md): Use the browser client in TypeScript or JavaScript.
-      - [Rust API](https://docs.exegia.co/auth/plugin/rust-api.md): Build and share a native Supabase client using Tokio.
+      - [Rust client](https://docs.exegia.co/auth/plugin/rust-api.md): Set up the standalone Corpora Auth Rust client, sign in, manage sessions and accounts, and handle every result and error.
       - [Errors](https://docs.exegia.co/auth/plugin/errors.md): Every rejection is a structured AuthError with an exhaustive, switchable kind.
-      - [OAuth](https://docs.exegia.co/auth/plugin/oauth.md): Configure browser redirects and native loopback callbacks.
-      - [Passkeys](https://docs.exegia.co/auth/plugin/passkeys.md): Check device support and configure a WebAuthn relying party.
+      - [OAuth](https://docs.exegia.co/auth/plugin/oauth.md): Configure the native Rust system-browser flow, PKCE exchange, loopback callback and linked identities.
+      - [Passkeys](https://docs.exegia.co/auth/plugin/passkeys.md): Configure Supabase WebAuthn passkeys and use the Rust client's built-in or host-supplied native ceremony.
     - React
       - [React hooks](https://docs.exegia.co/auth/components/overview.md): Use React hooks with the shared browser client.
       - [Hooks](https://docs.exegia.co/auth/components/hooks.md): The whole published surface of @exegia/use-auth: state and actions, no UI.

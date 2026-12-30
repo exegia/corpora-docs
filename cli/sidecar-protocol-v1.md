@@ -118,16 +118,23 @@ diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
 ## Archive operations and the TEI review route [#archive-operations-and-the-tei-review-route]
 
 When the Core validator is installed (or `CORPORA_CORE_PYTHON` points to it),
-`ready.capabilities` also lists `source_to_corpus`, `source_to_tei` and
-`tei_to_corpus`. They take an absolute local `input.path` and `output.path` like
-`epub_to_tf`, and publish to a new path. The input is a `.txt`, `.md`, `.pdf`,
+`ready.capabilities` also lists `detect`, `source_to_corpus`,
+`source_to_tei` and `tei_to_corpus`. Each operation takes an absolute local `input.path`.
+Omit `output` for `detect`. For the other operations, supply an absolute
+`output.path` that does not yet exist. The input is a `.txt`, `.md`, `.pdf`,
 `.epub` or TEI `.xml` file.
 
 | Operation | Output path | `outputs[].kind` | Options |
 | --- | --- | --- | --- |
-| `source_to_corpus` | A new `.corpus` file | `corpus` | None |
-| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | None |
+| `detect` | None. Send no `output` | None | None |
+| `source_to_corpus` | A new `.corpus` file | `corpus` | `document_type` (optional) |
+| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | `document_type` (optional) |
 | `tei_to_corpus` | A new `.corpus` file | `corpus` | `expected_tei_sha256` (required) |
+
+`document_type` is `book`, `scripture`, `document` or `letter`. Without it, Core
+detects the type. Any other value fails with `invalid_options`. `detect` writes
+nothing: its `finished` event has empty `outputs` and a `detection` field. Sending
+an `output` with `detect` fails with `invalid_output`.
 
 Use `source_to_tei` and `tei_to_corpus` to let the reader review the TEI before
 building the corpus:

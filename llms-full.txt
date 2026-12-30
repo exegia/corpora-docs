@@ -3576,7 +3576,7 @@ corpora sidecar job "$JOB_ID" -o book.zip  # download the verified bundle
 </Tab>
 </Tabs>
 
-These commands ship in [Corpora CLI v6.4.0](https://github.com/exegia/corpora-cli/releases/tag/v6.4.0). Use `corpora COMMAND --help` for command-specific options.
+These commands ship in [Corpora CLI v7.0.0](https://github.com/exegia/corpora-cli/releases/tag/v7.0.0). Use `corpora COMMAND --help` for command-specific options.
 
 <Accordions>
 <Accordion title="Changed in v4.0.0">
@@ -3742,9 +3742,16 @@ ref                               passage
 that has Core’s validator, segmenter, report worker and source converters.
 
 ```bash
+corpora edit detect notes.md
 corpora edit prepare notes.md -o review
 # Edit review/text.xml. Keep detection.json and report.json in the same folder.
 corpora edit build review -o revised.corpus
+```
+
+[CLI v7.0.0](https://github.com/exegia/corpora-cli/releases/tag/v7.0.0) adds `detect`. It prints the document type Core proposes for a source, with its evidence, as JSON, and writes nothing. `prepare` detects the type itself. To choose it, add `--type` with `book`, `scripture`, `document` or `letter`:
+
+```bash
+corpora edit prepare notes.md -o review --type letter
 ```
 
 The original source and the TEI folder stay on disk. Choose a fresh destination
@@ -4012,16 +4019,23 @@ diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
 ## Archive operations and the TEI review route [#archive-operations-and-the-tei-review-route]
 
 When the Core validator is installed (or `CORPORA_CORE_PYTHON` points to it),
-`ready.capabilities` also lists `source_to_corpus`, `source_to_tei` and
-`tei_to_corpus`. They take an absolute local `input.path` and `output.path` like
-`epub_to_tf`, and publish to a new path. The input is a `.txt`, `.md`, `.pdf`,
+`ready.capabilities` also lists `detect`, `source_to_corpus`,
+`source_to_tei` and `tei_to_corpus`. Each operation takes an absolute local `input.path`.
+Omit `output` for `detect`. For the other operations, supply an absolute
+`output.path` that does not yet exist. The input is a `.txt`, `.md`, `.pdf`,
 `.epub` or TEI `.xml` file.
 
 | Operation | Output path | `outputs[].kind` | Options |
 | --- | --- | --- | --- |
-| `source_to_corpus` | A new `.corpus` file | `corpus` | None |
-| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | None |
+| `detect` | None. Send no `output` | None | None |
+| `source_to_corpus` | A new `.corpus` file | `corpus` | `document_type` (optional) |
+| `source_to_tei` | A new folder, not ending in `.corpus` | `tei_folder` | `document_type` (optional) |
 | `tei_to_corpus` | A new `.corpus` file | `corpus` | `expected_tei_sha256` (required) |
+
+`document_type` is `book`, `scripture`, `document` or `letter`. Without it, Core
+detects the type. Any other value fails with `invalid_options`. `detect` writes
+nothing: its `finished` event has empty `outputs` and a `detection` field. Sending
+an `output` with `detect` fails with `invalid_output`.
 
 Use `source_to_tei` and `tei_to_corpus` to let the reader review the TEI before
 building the corpus:
@@ -4131,7 +4145,9 @@ review belong to the Python service, outside these offline commands.
 ## Availability [#availability]
 
 As of [Corpora CLI v6.2.0](https://github.com/exegia/corpora-cli/releases/tag/v6.2.0),
-the `references` commands use the `corpora-ref` core instead of `corpora-linking`.
+the `references` commands use the [`corpora-ref` core](/ref) instead of the dropped
+`corpora-linking` 0.1.0 package. `corpora-linking` will never be released again; use
+the [corpora-ref guide](/ref) for the current reference and linking library.
 The CLI repository carries it as the `corpora-ref` submodule, and each release
 attaches the pinned `corpora-ref` wheel. Identity is a revision-pinned CTS URN.
 A snapshot is one named stream of text.
@@ -13342,36 +13358,85 @@ For a schema change, follow the repository’s [migration and bootstrap guide](h
 
 # Reference (https://docs.exegia.co/ref)
 
-Reference ([corpora-ref](https://github.com/exegia/corpora-ref)) owns how a passage is cited in the Corpora apps: how a reference is written, how one passage points at another, and which exchange formats carry those links. Its Python package `corpora-ref` is the **universal reference service core**: load one [CEX](https://github.com/exegia/corpora-ref/blob/main/docs/cex.md) text and make the same three calls — `create`, `parse`, `preview` — identically for any document structure, whether a text is cited by book and line, by page, or as a single section. The structure lives in the catalog's citation scheme, never in your code.
+`corpora-ref` answers three questions: how is a passage cited, how does one passage point at another, and what format carries those links? It answers them identically for any document structure: books, chapters and verses; pages and lines; acts and scenes; or another cataloged structure.
 
-The package has **no runtime dependencies** and needs Python 3.12 or later. It shipped to `main` in [corpora-ref#23](https://github.com/exegia/corpora-ref/pull/23).
+Consume it as a **git submodule pinned to a commit of `main`**. There are no versions, tags or releases; the package version is fixed at `0.0.0`. The Python package has **zero runtime dependencies** and needs Python >= 3.12.
+
+The library shipped to `main` in [corpora-ref#23](https://github.com/exegia/corpora-ref/pull/23).
+
+## Problems it solves [#problems-it-solves]
+
+- Links go stale when text changes.
+- Citing a work does not locate a passage.
+- Unknown or ambiguous identities must not be guessed.
+- A quote must never be relocated silently.
+
+The library is built in layers. `CtsUrn` supplies identity; the CEX reader and writer handle interchange; `Catalog` and `Corpus` provide ordered passages; the service facade provides `create`, `parse` and `preview`; and linking provides `select`, `create`, `check`, `retrieve` and the import plan. `corpora-cli` exposes commands, while `corpora-data` keeps Postgres import-plan behavior in parity.
+
+![Layer stack and consumers in corpora-ref](/images/corpora-ref/layers.svg)
 
 <Cards>
-<Card title="The reference service" href="/ref/service" description="The three calls, resolution rules, and the typed failure modes a caller handles." />
+<Card title="Setup" href="/ref/setup" description="Pin the library as a submodule or contribute to corpora-ref." />
 
-<Card title="URNs, CEX and the corpus" href="/ref/toolkit" description="The layers under the service: CtsUrn operations, the CEX block reader and writer, and direct catalog and corpus access." />
+<Card title="Usage" href="/ref/usage" description="Create, parse and preview references with typed results." />
+
+<Card title="Linking" href="/ref/linking" description="Select and verify quotes, then plan and apply imports." />
+
+<Card title="CEX" href="/ref/cex" description="The exchange blocks corpora-ref reads and writes." />
+
+<Card title="Claude Code plugin" href="/ref/plugin" description="Install the cex marketplace plugin and its three skills." />
 </Cards>
 
-## Install [#install]
+# Setup (https://docs.exegia.co/ref/setup)
 
-The repository is consumed as a **git submodule pinned to a commit of `main`** — there are no versions, tags or releases, and the package version is fixed at `0.0.0`:
+## As a consumer [#as-a-consumer]
 
-```bash
-git submodule add -b main https://github.com/exegia/corpora-ref.git vendor/corpora-ref
-git submodule update --remote vendor/corpora-ref   # move the pin to the latest main
-```
-
-Then install the package from the submodule path:
+Add the private repository as a submodule that follows `main`, then install the Python package from that path:
 
 ```bash
-pip install vendor/corpora-ref     # or: uv add vendor/corpora-ref
+git submodule add -b main https://github.com/exegia/corpora-ref.git <path>
+git submodule update --remote <path>   # move the pin to the latest main
+pip install <path-to-submodule>
 ```
 
-The repository is private, so a consumer's CI needs a token that can read it — the default `GITHUB_TOKEN` only reads the repository the workflow runs in.
+There are no releases. Your app's lockstep is the submodule's commit SHA. To update it, move the pin, review the diff, and commit the new gitlink.
 
-## Quick start [#quick-start]
+The repository is private. Consumer CI needs a token that can read `exegia/corpora-ref`; the default `GITHUB_TOKEN` only reads the repository where the workflow runs. Store a read token as a GitHub Actions secret and pass it to checkout:
 
-Everything starts from one CEX text holding a `ctscatalog` block (which texts exist and how each is cited) and a `ctsdata` block (the passages, in document order). The service cross-checks the two on construction and fails loudly on disagreement.
+```yaml
+- uses: actions/checkout@v4
+  with:
+    submodules: true
+    token: ${{ secrets.CORPORA_REF_READ_TOKEN }}
+```
+
+The token belongs in the repository's Actions secrets. A fine-grained PAT or GitHub App token needs read access to the private submodule. Do not put the token in the workflow file.
+
+[`corpora-cli/.gitmodules`](https://github.com/exegia/corpora-cli/blob/main/.gitmodules) is the worked example: it pins `corpora-ref` at the repository's `main` branch.
+
+## As an editor [#as-an-editor]
+
+Clone the repo and install its hooks:
+
+```bash
+git clone https://github.com/exegia/corpora-ref.git
+cd corpora-ref
+make hooks
+```
+
+`make ci` runs pre-commit on all files and `uv run pytest`. `make test` runs the Python tests. `make oracle` runs differential tests against the GPL PyPI CITE stack as a **development-only test oracle**; it skips when that stack is absent and needs no network. corpora-ref itself has no runtime dependencies. Do not install the GPL stack to use the library.
+
+Branch from `dev` as `<type>/<slug>`. Use a Conventional Commit PR title and target `dev`. `main` accepts `dev` through a merge commit. Never commit credentials or bypass hooks with `--no-verify`.
+
+The build is tracked in the [corpora-ref issue list](https://github.com/exegia/corpora-ref/issues).
+
+# Usage (https://docs.exegia.co/ref/usage)
+
+This page follows the upstream [usage guide](https://github.com/exegia/corpora-ref/blob/main/docs/usage.md). Its Python examples are copied verbatim from that guide, whose blocks run in the corpora-ref test suite.
+
+## Load a library [#load-a-library]
+
+The service starts from CEX text with a `ctscatalog` block (which texts exist and how each is cited) and a `ctsdata` block (passages, in document order). The service cross-checks them on construction.
 
 ```python
 from corpora_ref import ReferenceService
@@ -13380,27 +13445,261 @@ CEX = """\
 #!ctscatalog
 urn#citationScheme#groupName#workTitle#versionLabel#exemplarLabel#online#lang
 urn:cts:example:epic.iliad.ed1:#book,line#Epic#Iliad#Edition 1##true#grc
+urn:cts:example:books.album.p1:#page#Books#An album#Printing 1##true#eng
+urn:cts:example:memos.note.v1:#section#Memos#A single page#Draft##true#eng
+urn:cts:example:letters.first.ed1:#chapter,verse#Letters#First letter#Edition 1##true#eng
+urn:cts:example:letters.first.ed2:#chapter,verse#Letters#First letter#Edition 2##true#eng
 
 #!ctsdata
 urn:cts:example:epic.iliad.ed1:1.1#Sing, goddess, the wrath.
 urn:cts:example:epic.iliad.ed1:1.2#The destructive wrath.
+urn:cts:example:epic.iliad.ed1:2.1#The second book opens.
+urn:cts:example:books.album.p1:10#Page ten.
+urn:cts:example:books.album.p1:11#Page eleven.
+urn:cts:example:memos.note.v1:1#The whole memo.
+urn:cts:example:letters.first.ed1:1.1#Peace to all.
+urn:cts:example:letters.first.ed2:1.1#Peace to everyone.
 """
 
 service = ReferenceService.from_cex(CEX)
-
-# Build a reference from citation values:
-line = service.create("urn:cts:example:epic.iliad.ed1:", "1", "2")
-assert str(line.urn) == "urn:cts:example:epic.iliad.ed1:1.2"
-
-# Parse a reference someone else wrote:
-same = service.parse("urn:cts:example:epic.iliad.ed1:1.2")
-assert same == line
-
-# Preview the passages it names, in document order:
-assert [p.text for p in service.preview(line)] == ["The destructive wrath."]
 ```
 
-The [service page](/ref/service) covers container and whole-text references, ranges, ambiguity resolution and every failure mode. All code on these pages runs unchanged against `corpora-ref@main`; the upstream [usage guide](https://github.com/exegia/corpora-ref/blob/main/docs/usage.md) is itself executed by the repository's test suite.
+## The three calls [#the-three-calls]
+
+The citation scheme is in the catalog, so the call shape stays the same for book and line, page, section, or chapter and verse.
+
+**`create(work, *levels)`** builds a reference from a text and citation values. Supply all levels for a leaf, fewer for a container, or none for the whole text:
+
+```python
+from corpora_ref import Ref
+
+# A canonical text cited book.line:
+line = service.create("urn:cts:example:epic.iliad.ed1:", "1", "2")
+assert isinstance(line, Ref)
+assert str(line.urn) == "urn:cts:example:epic.iliad.ed1:1.2"
+
+# A paged book cited by page — the same call shape:
+page = service.create("urn:cts:example:books.album.p1:", "10")
+
+# A single-page document with one level — still the same call:
+memo = service.create("urn:cts:example:memos.note.v1:", "1")
+
+# A container (book 1 of the Iliad) and a whole text:
+book = service.create("urn:cts:example:epic.iliad.ed1:", "1")
+whole = service.create("urn:cts:example:epic.iliad.ed1:")
+```
+
+**`parse(string)`** turns a CTS URN string into the same `Ref`:
+
+```python
+parsed = service.parse("urn:cts:example:epic.iliad.ed1:1.2")
+assert parsed == line
+
+# Ranges parse too:
+opening = service.parse("urn:cts:example:epic.iliad.ed1:1.1-1.2")
+```
+
+**`preview(ref)`** returns the passages named by a reference, in document order:
+
+```python
+assert [p.text for p in service.preview(line)] == ["The destructive wrath."]
+assert [p.text for p in service.preview(page)] == ["Page ten."]
+assert [p.text for p in service.preview(memo)] == ["The whole memo."]
+assert len(service.preview(book)) == 2      # 1.1 and 1.2
+assert len(service.preview(whole)) == 3     # the whole edition
+assert isinstance(opening, Ref)
+assert len(service.preview(opening)) == 2   # the inclusive range
+```
+
+## Typed failures [#typed-failures]
+
+`create` and `parse` return typed values for bad input. They do not raise for these failures or choose a near match.
+
+```python
+from corpora_ref import (
+    AmbiguousText,
+    MalformedReference,
+    RefFailure,
+    SchemeMismatch,
+    UnknownText,
+)
+
+def describe(outcome: "Ref | RefFailure") -> str:
+    match outcome:
+        case Ref():
+            return f"resolved to {outcome.urn}"
+        case MalformedReference():
+            # Not a CTS URN, or a bad citation value. Show the message.
+            return f"malformed: {outcome.message}"
+        case UnknownText():
+            # No cataloged text matches. Do not fall back to a near match.
+            return f"unknown text: {outcome.urn}"
+        case AmbiguousText():
+            # Several texts match: the caller chooses, the service never does.
+            options = ", ".join(str(e.urn) for e in outcome.candidates)
+            return f"ambiguous, choose one of: {options}"
+        case SchemeMismatch():
+            # The passage does not fit the text's citation scheme.
+            return f"scheme mismatch: {outcome.message}"
+    raise AssertionError("unreachable")
+
+assert describe(service.parse("not a urn")).startswith("malformed")
+assert describe(service.parse("urn:cts:example:epic.odyssey.ed1:1.1")).startswith("unknown")
+assert describe(service.create("urn:cts:example:epic.iliad.ed1:", "1", "2", "9")).startswith("scheme")
+```
+
+| Result type | Caller response |
+| --- | --- |
+| `MalformedReference` | Show the message and correct the input. |
+| `UnknownText` | Report that no cataloged text matches; do not use a near match. |
+| `AmbiguousText` | Ask the caller to choose among the candidates. |
+| `SchemeMismatch` | Correct the citation values to fit the catalog's scheme. |
+| `Ref` with an empty preview | Report no passage at that location; the service does not substitute another passage. |
+
+An ambiguous work name stays ambiguous until the caller names an edition:
+
+```python
+outcome = service.parse("urn:cts:example:letters.first:1.1")
+assert isinstance(outcome, AmbiguousText)
+assert len(outcome.candidates) == 2
+
+exact = service.parse("urn:cts:example:letters.first.ed2:1.1")
+assert isinstance(exact, Ref)
+assert [p.text for p in service.preview(exact)] == ["Peace to everyone."]
+```
+
+![Reference service lookup and typed failure path](/images/corpora-ref/service-flow.svg)
+
+The service resolves a shorter work-level URN to a version-level URN only when there is one catalog match. If a well-formed reference names no stored passage, `preview` returns an empty tuple.
+
+# Linking (https://docs.exegia.co/ref/linking)
+
+The offline linking surface is `select`, `create`, `check`, `retrieve`, `plan_import` and `apply_import`, exported from [`corpora_ref.linking`](https://github.com/exegia/corpora-ref/blob/main/src/corpora_ref/linking.py). This page's runnable examples come from [`tests/test_linking.py`](https://github.com/exegia/corpora-ref/blob/main/tests/test_linking.py).
+
+## Revision-pinned identity [#revision-pinned-identity]
+
+In a CTS URN, the version part pins an immutable revision under the publishing policy in the [revision-pinning ADR](https://github.com/exegia/corpora-ref/blob/main/docs/revision-pinning.md). For example, the tests use `urn:cts:demo:group.work.ed1-1:` for one revision and `urn:cts:demo:group.work.ed1-2:` for another. “Work, edition, package and revision” are one URN, not four loose fields. A changed revision has a different identity.
+
+`select` records one exact quote and its context as a locator in a named stream. Offsets are zero-based, half-open Unicode scalar positions. `create` verifies the selected endpoints against snapshots. `check` validates a serialized reference. `retrieve` returns selected text only if identity, stream, quote and context still match.
+
+These are promises: verification never relocates a quote, never picks an ambiguous match, and never treats a changed revision as the same text. A stale link is a result to handle, not an error to route around.
+
+The module docstring defines the CLI exit contract: stale selection, ambiguous quote or missing quote exits **1**; malformed input exits **2**.
+
+## Check a reference [#check-a-reference]
+
+This round trip is copied from `test_check_round_trips_and_preserves_the_id`. The test module provides `selected()`, `SNAPSHOT`, and the other fixtures.
+
+```python
+reference = create(
+    source=selected(),
+    target=Endpoint(urn=WORK_URN),
+    source_snapshot=SNAPSHOT,
+    creator="reader",
+)
+assert isinstance(reference, Reference)
+checked = check(reference.to_json())
+assert checked == reference
+assert isinstance(checked, Reference)
+assert checked.reference_id == reference.reference_id
+```
+
+## A stale selection [#a-stale-selection]
+
+This case is copied from `test_retrieve_rejects_a_stale_revision_even_if_the_quote_survives`. The quote still exists, but the snapshot pins `STALE_URN`, so retrieval returns a typed `StaleSelection` result.
+
+```python
+stale = TextSnapshot(
+    urn=STALE_URN, stream_id="body", text="Before. Linked words. After."
+)
+assert isinstance(retrieve(selected(), stale), StaleSelection)
+```
+
+## Plan and apply an import [#plan-and-apply-an-import]
+
+The import plan mirrors corpora-data's `project_link_import_preview` and `project_link_import` rules. A batch has 1–10 items with unique reference IDs, and each pinned revision must exist in the catalog. Plan outcomes are `new`, `unchanged` or `conflict`. A plan is advisory and is recomputed at apply time. Any conflict refuses the whole import; apply is atomic.
+
+The following lines are copied from `test_plan_marks_a_fresh_link_new` and `test_apply_imports_atomically_and_versions_from_one`. `imported()` and `catalog()` are the fixture helpers from that test file.
+
+```python
+reference = imported()
+plan = plan_import(LinkRegistry(), (reference,), catalog=catalog())
+assert [item.outcome for item in plan.items] == ["new"]
+
+result = apply_import(
+    LinkRegistry(),
+    (reference,),
+    catalog=catalog(),
+    reason="initial import",
+    agent_id="importer",
+)
+assert [item.outcome for item in result.items] == ["imported"]
+assert result.registry.heads[0].version == 1
+```
+
+![Atomic import plan: refuse any conflict or apply the whole batch](/images/corpora-ref/import-plan.svg)
+
+# CEX (https://docs.exegia.co/ref/cex)
+
+CEX is a plain-text, line-oriented exchange format made of labeled blocks. The delimiter is chosen by the author and is not declared in the file; `#` is conventional. There is no escaping, so a value cannot contain the delimiter or a line break. Every block is optional, including in an empty file. A block starts at a line holding its label and ends at the next label or end of file. Empty lines are ignored, and lines starting with `//` are comments.
+
+This is a working guide, not a claim that corpora-ref implements or conforms to every part of a CEX specification. See the upstream [`docs/cex.md`](https://github.com/exegia/corpora-ref/blob/main/docs/cex.md) for the fuller reference and its distinctions between specification, parser behavior and local analysis.
+
+## Blocks corpora-ref uses [#blocks-corpora-ref-uses]
+
+Today the library reads and writes `#!ctscatalog` (text identity and citation scheme) and `#!ctsdata` (passage URNs and text). Passage rows stay in document order. This small example is copied verbatim from the upstream usage guide's CEX string:
+
+```text
+#!ctscatalog
+urn#citationScheme#groupName#workTitle#versionLabel#exemplarLabel#online#lang
+urn:cts:example:epic.iliad.ed1:#book,line#Epic#Iliad#Edition 1##true#grc
+
+#!ctsdata
+urn:cts:example:epic.iliad.ed1:1.1#Sing, goddess, the wrath.
+urn:cts:example:epic.iliad.ed1:1.2#The destructive wrath.
+```
+
+The writer preserves catalog and corpus values on a round trip. If a value cannot be represented by the chosen delimiter, writing fails loudly instead of silently changing that value.
+
+How links travel in CEX is still an open question. It is tracked in [corpora-ref issue 30](https://github.com/exegia/corpora-ref/issues/30).
+
+# Claude Code plugin (https://docs.exegia.co/ref/plugin)
+
+The corpora-ref repository root is a local Claude Code plugin marketplace, declared in `.claude-plugin/marketplace.json`. It ships one plugin, `cex`.
+
+## Install [#install]
+
+From a clone of corpora-ref, register the marketplace and install the plugin:
+
+```bash
+claude plugin marketplace add /path/to/corpora-ref
+claude plugin install cex@corpora-ref
+```
+
+Or add it to `.claude/settings.local.json`, which is machine-specific and must not be committed:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "corpora-ref": {
+      "source": { "source": "directory", "path": "/absolute/path/to/corpora-ref" }
+    }
+  },
+  "enabledPlugins": { "cex@corpora-ref": true }
+}
+```
+
+## Skills [#skills]
+
+| Skill and invocation | Trigger and contents |
+| --- | --- |
+| `cex:format` (`/cex:format`) | Reading, writing or reviewing CEX. Auto-loads for `.cex` content or block labels. Carries the verbatim 3.0.1 specification. |
+| `cex:canonical` (`/cex:canonical`) | Constructing, parsing or validating CTS URNs. Auto-loads on `urn:cts:` values. Carries the verbatim 2.0.rc.1 specification. |
+| `cex:api-reference` (`/cex:api-reference`) | Python API reference for `urn-citation`, `cite-exchange` and `citable-corpus`, with one reference file per package. |
+
+The Python CITE stack is a **development-only GPL test oracle**, not a runtime dependency. corpora-ref itself is MIT and has no runtime dependencies; do not install the GPL stack to use corpora-ref.
+
+Inside the corpora-ref repository, [`docs/cex.md`](https://github.com/exegia/corpora-ref/blob/main/docs/cex.md) is the richer CEX reference. The `cex:format` skill explicitly defers to it there.
 
 # The reference service (https://docs.exegia.co/ref/service)
 
@@ -13721,23 +14020,87 @@ cross_check(catalog, corpus)
 
 `cross_check` raises a `CatalogError` when the two halves disagree — an online cataloged text with no passages, or passages for a text the catalog does not list — which is exactly what `ReferenceService.from_cex` enforces on load.
 
-# Corpora Auth (https://docs.exegia.co/auth)
+# Introduction (https://docs.exegia.co/auth)
 
-[Pin the repository as a Git submodule](/auth/plugin/installation) and choose the client for your app.
+Corpora Auth provides a standalone Rust client and browser clients for Supabase Auth. A Rust desktop host can keep its UI and window framework while Corpora Auth manages sessions, refresh, account methods and platform credential prompts.
+
+## What ships [#what-ships]
 
 | Client | Use it for |
 | --- | --- |
-| [Rust](/auth/plugin/rust-api) | Native applications using Tokio, OS credential storage and browser-based OAuth |
-| [TypeScript](/auth/plugin/javascript-api) | Browser sessions, redirects and WebAuthn through Supabase |
-| [React](/auth/components/overview) | Hooks for sign-in, sessions, onboarding, identity linking and passkeys |
+| `corpora-auth` | Native Rust apps, including GPUI or other desktop hosts on macOS, Windows and Linux. |
+| `@exegia/corpora-auth` | Browser applications that use Supabase Auth. |
+| `@exegia/use-auth` | React hooks for sessions, sign-in, identities and passkeys. |
 
-The Rust and browser clients manage their own sessions. React shares the browser client.
+The clients support password and OTP flows, OAuth, session refresh and account linking. Passkeys are available where the host has a compatible ceremony provider. Each host owns its UI and secure storage. Supabase enforces access to protected resources.
 
-Start with the [quickstart](/auth/quickstart) or [configure providers](/auth/plugin/provider-setup) for OAuth and passkeys.
+## Guarantees worth knowing [#guarantees-worth-knowing]
+
+**Refresh tokens stay in the native client.** Rust receives the full session. Auth-state listeners receive a sanitized session without the refresh token.
+
+**Session changes serialize.** A background refresh and sign-out cannot race to leave a signed-out user with a restored session.
+
+**A stored session can be restored at startup.** The Rust builder waits for restore before it returns, then starts its background refresh task.
+
+## Where to go next [#where-to-go-next]
+
+- [Rust setup and complete API guide](/auth/plugin/rust-api)
+- [Quickstart](/auth/quickstart)
+- [Supabase provider setup](/auth/plugin/provider-setup)
+- [Passkey setup](/auth/plugin/passkeys)
+- [React hooks](/auth/components/overview)
 
 # Quickstart (https://docs.exegia.co/auth/quickstart)
 
-Follow [installation](/auth/plugin/installation) to pin the submodule. Use a Supabase project URL and a public client key. Keep server credentials out of client applications.
+This quickstart sets up the standalone Rust client from Corpora Auth **v0.16.0**. For every method, option, model and error, continue to the [complete Rust client guide](/auth/plugin/rust-api).
+
+For a browser app, jump to [browser setup](#browser).
+
+## 1. Get your Supabase URL and client key [#1-get-your-supabase-url-and-client-key]
+
+Open your project in the Supabase Dashboard. The **Connect** dialog shows the project URL and publishable key. You can also open **Settings → API Keys**. For an older project, the client-safe `anon` key can be used. Never copy a secret or `service_role` key into a desktop application.
+
+For local development, use the URL and publishable/anon key from `supabase status`. The Rust client accepts the local loopback URL `http://127.0.0.1:54321`.
+
+## 2. Add dependencies [#2-add-dependencies]
+
+```toml Cargo.toml
+[dependencies]
+corpora-auth = { git = "https://github.com/exegia/corpora-auth", tag = "v0.16.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+## 3. Build once, then use the client [#3-build-once-then-use-the-client]
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in your development environment. For this local smoke test, also set `TEST_ACCOUNT_EMAIL` and `TEST_ACCOUNT_PASSWORD` to a test account. A real app passes the email and password entered in its sign-in form.
+
+```rust
+use corpora_auth::{AuthBuilder, AuthConfig};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = AuthConfig {
+        url: Some(std::env::var("SUPABASE_URL")?),
+        publishable_key: Some(std::env::var("SUPABASE_PUBLISHABLE_KEY")?),
+        ..AuthConfig::default()
+    };
+    let email = std::env::var("TEST_ACCOUNT_EMAIL")?;
+    let password = std::env::var("TEST_ACCOUNT_PASSWORD")?;
+
+    let auth = AuthBuilder::new("co.example.desktop", config).build().await?;
+    if let Some(session) = auth.session().await {
+        println!("Welcome back, {}", session.user.email.as_deref().unwrap_or("user"));
+    } else {
+        let session = auth.sign_in_with_password(&email, &password).await?;
+        println!("Signed in as {}", session.user.id);
+    }
+    Ok(())
+}
+```
+
+The builder restores a saved session before returning and starts automatic refresh. Its default persistence uses the OS credential store. Keep the `SupabaseAuth` handle alive while the user is signed in; dropping it stops the refresh task.
+
+Do not ship the test-account environment variables or hardcode a real user's password. In your app, pass the values collected by the sign-in form. Do not print the `Session`, which contains a refresh token.
 
 ## Browser [#browser]
 
@@ -13755,15 +14118,49 @@ const session = await getSession();
 
 The result is `null` when signed out. If your app already uses Supabase, pass `configureWeb({ client: supabase.auth })` instead to share the session and refresh timer.
 
-## Rust [#rust]
-
-Build the [Rust client](/auth/plugin/rust-api) inside a Tokio runtime. After `build().await` completes, `auth.session().await` returns the restored session if one is available.
-
 ## React [#react]
 
 After browser setup, use [useSession](/auth/components/hooks#usesession) in your components. The [web example](https://github.com/exegia/corpora-auth/tree/main/examples/web-app) demonstrates the setup.
 
+## Next steps [#next-steps]
+
+- [Complete Rust method and error reference](/auth/plugin/rust-api)
+- [Configure email, OAuth and other providers](/auth/plugin/provider-setup)
+- [Tune persistence, refresh and OAuth callback ports](/auth/plugin/configuration)
+- [Passkeys and platform setup](/auth/plugin/passkeys)
+
 # Installation (https://docs.exegia.co/auth/plugin/installation)
+
+The Rust client is the `corpora-auth` crate. It is distributed from the Corpora Auth Git repository; the `v0.16.0` release is not installed from crates.io.
+
+Use a [pinned submodule](#pin-the-submodule) for browser packages or to share a revision with a native app.
+
+## Rust requirements [#rust-requirements]
+
+| Requirement | Notes |
+| --- | --- |
+| Rust | The crate targets Rust 1.80 or later. |
+| Tokio | Use your app's existing Tokio runtime, or add the runtime features shown below. |
+| Supabase | Hosted, self-hosted or local GoTrue-backed project. |
+| Desktop platform | macOS, Windows or Linux. Built-in native passkeys are available on supported macOS and Windows targets. |
+
+Add the release tag to your app's `Cargo.toml`:
+
+```toml Cargo.toml
+[dependencies]
+corpora-auth = { git = "https://github.com/exegia/corpora-auth", tag = "v0.16.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+If you use an existing Tokio runtime, you do not need another runtime dependency. The Rust crate uses the `corpora_auth` library name in source code:
+
+```rust
+use corpora_auth::{AuthBuilder, AuthConfig, SupabaseAuth};
+```
+
+`AuthBuilder::build()` is async because it validates configuration and restores the saved session before returning. Keep the returned `SupabaseAuth` handle alive while the account is signed in; its background refresh task stops when the handle is dropped.
+
+The project URL and publishable key are supplied to `AuthConfig`; they are not Cargo features. See the [quickstart](/auth/quickstart) for the first sign-in and the [complete API guide](/auth/plugin/rust-api) for all methods, objects and errors.
 
 ## Pin the submodule [#pin-the-submodule]
 
@@ -13771,11 +14168,11 @@ From the app root, pin the Rust crate, browser client and hooks to one revision.
 
 ```bash
 git submodule add https://github.com/exegia/corpora-auth.git vendor/corpora-auth
-git -C vendor/corpora-auth checkout v0.15.0
+git -C vendor/corpora-auth checkout v0.16.0
 git add .gitmodules vendor/corpora-auth
 ```
 
-## Rust [#rust]
+### Rust path dependency [#rust-path-dependency]
 
 In the app’s root `Cargo.toml`, use a path relative to the manifest.
 
@@ -13813,153 +14210,176 @@ bun install --frozen-lockfile
 
 To upgrade, fetch tags inside the submodule, check out the reviewed tag and repeat the build. Update the app lockfile and commit the new submodule pointer.
 
+## Next [#next]
+
+- [Quickstart](/auth/quickstart)
+- [Rust configuration](/auth/plugin/configuration)
+- [Supabase provider setup](/auth/plugin/provider-setup)
+
 # Configuration (https://docs.exegia.co/auth/plugin/configuration)
+
+The Rust client receives an `AuthConfig` value when you create an `AuthBuilder`.
+
+```rust
+use corpora_auth::{AuthBuilder, AuthConfig, SessionPersistence};
+use corpora_auth::config::{OAuthConfig, PasskeyConfig};
+
+let config = AuthConfig {
+    url: Some("https://your-project-ref.supabase.co".into()),
+    publishable_key: Some("YOUR_SUPABASE_PUBLISHABLE_KEY".into()),
+    session_persistence: SessionPersistence::Keychain,
+    auto_refresh: true,
+    refresh_buffer_secs: 60,
+    oauth: OAuthConfig {
+        callback_ports: vec![43823, 43824, 43825],
+        flow_timeout_secs: 300,
+    },
+    passkeys: PasskeyConfig {
+        origin: Some("https://auth.example.com".into()),
+    },
+};
+
+let auth = AuthBuilder::new("co.example.desktop", config).build().await?;
+```
+
+## Find the project URL and key [#find-the-project-url-and-key]
+
+Open the project in the [Supabase Dashboard](https://supabase.com/dashboard). The **Connect** dialog shows its URL and client key. To browse or create keys, open **Settings → API Keys**. Prefer a **publishable** key. An existing project may use its legacy `anon` key.
+
+The publishable key and project URL are client configuration. A desktop app cannot keep embedded values secret. Never use a **secret** key or legacy **`service_role`** key in this crate or any code shipped to users; those keys bypass Row Level Security.
+
+For a local Supabase stack, use the URL and publishable/anon key reported by `supabase status`. Corpora Auth allows `http://localhost`, `http://127.0.0.1` and `http://[::1]` for local development. Hosted URLs must use HTTPS.
+
+## Options [#options]
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `url` | None; required by `build()` | Supabase project URL. Must be HTTPS except for a loopback local URL. |
+| `publishable_key` | None; required by `build()` | Publishable or legacy anon key. |
+| `session_persistence` | `SessionPersistence::Keychain` | Where the session persists: `Keychain`, `File` or `None`. |
+| `auto_refresh` | `true` | Refresh the current session in the background. |
+| `refresh_buffer_secs` | `60` | Start a refresh this many seconds before expiry. Must be greater than zero. |
+| `oauth.callback_ports` | `[43823, 43824, 43825]` | Loopback ports tried by OAuth, in order. The list must not be empty; ports must be at least 1024. |
+| `oauth.flow_timeout_secs` | `300` | Stop waiting for a browser callback after this many seconds. Must be greater than zero. |
+| `passkeys.origin` | None | HTTPS/HTTP origin asserted by the built-in Windows passkey provider. macOS derives the origin from Associated Domains. |
+
+Bad or missing values return `ErrorKind::Configuration` and identify the field in the error message. `AuthBuilder::data_dir(path)` is separate from `AuthConfig`: it is required only with `SessionPersistence::File`, and the path must be absolute.
+
+## Session persistence [#session-persistence]
+
+| Choice | Storage |
+| --- | --- |
+| `Keychain` | macOS Keychain, Windows Credential Manager or Linux Secret Service. The app identifier passed to `AuthBuilder::new` separates app sessions. |
+| `File` | `supabase-auth-session.json` under the absolute directory passed to `.data_dir(...)`. Unix permissions are restricted to `0600`; Windows uses the user ACL on the app data directory. |
+| `None` | No saved session. The user signs in again after the app exits. |
+
+If you already have an application credential store, implement `corpora_auth::persistence::SessionStore` and pass your type to `AuthBuilder::session_store(...)`.
+
+Keep the app identifier stable. The default keychain service is `corpora-auth:{identifier}`. To reuse an existing service with the same session format and account, pass `corpora_auth::persistence::KeychainStore::with_service(service)` to `session_store`. A new service needs a fresh sign-in.
+
+## OAuth callback ports [#oauth-callback-ports]
+
+The Rust client opens the system browser and listens on the first free callback port. Supabase must allow every configured callback URL exactly. For the defaults, add:
+
+```text
+http://127.0.0.1:43823/callback
+http://127.0.0.1:43824/callback
+http://127.0.0.1:43825/callback
+```
+
+Add them in Supabase **Authentication → URL Configuration → Redirect URLs**. If you change `oauth.callback_ports`, add each matching `/callback` URL there too. See [provider setup](/auth/plugin/provider-setup).
 
 ## Browser [#browser]
 
 Pass the project URL and public key to `configureWeb({ url, anonKey })`. Set `storageKey` to isolate multiple accounts on one origin. If you inject a client, its Supabase options control persistence and refresh. See the [quickstart](/auth/quickstart).
 
-## Rust [#rust]
+## Next [#next]
 
-Set `AuthConfig.url` and `AuthConfig.publishable_key`. Use HTTPS outside local development. The [builder](/auth/plugin/rust-api) validates the settings before restoring a session.
+- [Quickstart](/auth/quickstart)
+- [Complete Rust API](/auth/plugin/rust-api)
+- [Provider setup](/auth/plugin/provider-setup)
+- [Passkeys](/auth/plugin/passkeys)
 
-| Field | Default | Purpose |
+# Supabase provider setup (https://docs.exegia.co/auth/plugin/provider-setup)
+
+This page explains the Supabase-side setup for a Rust desktop app using Corpora Auth. The client needs a project URL and a publishable key. OAuth providers need separate provider credentials, which stay in the Supabase project.
+
+## Know which value goes where [#know-which-value-goes-where]
+
+| Value | Where to get it | Where it belongs |
 | --- | --- | --- |
-| `session_persistence` | `Keychain` | Choose `Keychain`, `File` or `None` |
-| `auto_refresh` | `true` | Run a Tokio task while the client is alive |
-| `refresh_buffer_secs` | `60` | Refresh this many seconds before expiry |
-| `oauth.callback_ports` | `43823`, `43824`, `43825` | Try each loopback port in order |
-| `oauth.flow_timeout_secs` | `300` | Limit the browser round-trip |
-| `passkeys.origin` | Unset | Supply the relying party origin on Windows |
+| Project URL | Supabase Dashboard **Connect** dialog, or **Settings → API Keys** | Your app's `AuthConfig.url`. |
+| Publishable key | Supabase Dashboard **Connect** dialog, or **Settings → API Keys** | Your app's `AuthConfig.publishable_key`. Legacy projects may use the `anon` key. |
+| Provider client ID and client secret | The provider's developer console, after creating an OAuth app | Supabase **Authentication → Sign In / Providers**. The secret never belongs in your desktop app. |
 
-For file persistence, pass an absolute private directory to `AuthBuilder::data_dir`. File storage keeps credentials on disk. For a custom backend, pass a `SessionStore` to `session_store`.
+The project URL and publishable key are public client settings. They do not sign a user in by themselves. The user's Supabase session supplies their identity. Never use a Supabase **secret** or legacy **`service_role`** key in client code: it bypasses Row Level Security. Keep provider OAuth secrets in Supabase's provider settings as well.
 
-Keep the app identifier stable. The default keychain service is `corpora-auth:{identifier}`. To reuse an existing service with the same session format and account, pass `corpora_auth::persistence::KeychainStore::with_service(service)` to `session_store`. A new service needs a fresh sign-in.
+For local development, start Supabase and use the URL/key printed by `supabase status`. Corpora Auth accepts the usual loopback URL `http://127.0.0.1:54321`. The local mail catcher for email confirmation and recovery is usually `http://127.0.0.1:54324`.
 
-# Provider setup (https://docs.exegia.co/auth/plugin/provider-setup)
+## Email and password [#email-and-password]
 
-Email/password, magic links and one-time codes work against a fresh local stack with no credentials at all. Everything below needs something only the project owner can supply.
+Enable the desired email sign-in and confirmation behavior in Supabase **Authentication → Sign In / Providers → Email**. For local development, confirmation and recovery messages are captured in the local mail catcher. A hosted project sends email through its configured email service.
 
-For a local stack these values live in `supabase/config.toml`, which is read only at boot. After any change, run `supabase stop && supabase start`.
+The client methods are `sign_up`, `sign_in_with_password`, `sign_in_with_otp`, `verify_otp` and `reset_password_for_email`. See the [Rust API guide](/auth/plugin/rust-api) for complete examples and result types.
 
-## GitHub sign-in [#github-sign-in]
+## OAuth providers [#oauth-providers]
 
-Create an OAuth app at [github.com/settings/developers](https://github.com/settings/developers).
+For each provider you want to offer:
 
-Set its **Authorization callback URL** to GoTrue.
+1. Create an OAuth application in that provider's developer console.
+2. Copy the provider **client ID** and **client secret** into that provider's settings under Supabase **Authentication → Sign In / Providers**.
+3. In the provider console, set its callback/redirect URL to the Supabase Auth callback. For a hosted project, the form is `https://<project-ref>.supabase.co/auth/v1/callback`; use the exact URL Supabase shows for your project.
+4. In Supabase **Authentication → URL Configuration → Redirect URLs**, allow the Rust client's loopback callbacks:
 
-```
-http://127.0.0.1:54321/auth/v1/callback
-```
-
-For a hosted project that is `https://<project>.supabase.co/auth/v1/callback`.
-
-```bash
-export SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID=Ov23li...
-export SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET=...
+```text
+http://127.0.0.1:43823/callback
+http://127.0.0.1:43824/callback
+http://127.0.0.1:43825/callback
 ```
 
-Then enable the provider:
+The provider sends the browser back to Supabase first. Supabase then redirects to the Rust client's loopback listener. These are two different redirects: the provider's callback is the Supabase URL; the loopback URLs belong in Supabase's redirect allow-list.
+
+### GitHub [#github]
+
+Create an OAuth App in [GitHub Developer settings](https://github.com/settings/developers). Set its Authorization callback URL to your Supabase Auth callback. Copy the GitHub client ID and secret to Supabase's GitHub provider settings.
+
+### Google [#google]
+
+Create a **Web application** OAuth client in [Google Cloud Credentials](https://console.cloud.google.com/apis/credentials). Set its authorized redirect URI to your Supabase Auth callback. Copy the client ID and secret to Supabase's Google provider settings.
+
+### Apple [#apple]
+
+Create an Apple **Services ID** in [Apple Developer identifiers](https://developer.apple.com/account/resources/identifiers/list/serviceId). Configure the Supabase Auth callback as its Return URL. Apple expects a signed client-secret JWT generated from the `.p8` key; keep the `.p8` key and generated secret on the server side and rotate the JWT before it expires.
+
+Apple does not accept `http://localhost` or `http://127.0.0.1` for its Return URL, so Apple OAuth needs a hosted HTTPS Supabase project or an HTTPS endpoint in front of a local project. That restriction concerns Apple's callback to Supabase. The later Supabase-to-app loopback redirect remains allowed.
+
+## Local provider configuration [#local-provider-configuration]
+
+If you configure a local Supabase stack with `supabase/config.toml`, keep the provider secret in your untracked local environment file and reference it from config. For example:
 
 ```toml supabase/config.toml
 [auth.external.github]
 enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
 ```
 
-## Google sign-in [#google-sign-in]
-
-Same shape, from [console.cloud.google.com](https://console.cloud.google.com/apis/credentials) → **OAuth client ID**, type *Web application*, with the same GoTrue callback URL.
-
-```bash
-export SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
-export SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
-```
-
-```toml supabase/config.toml
-[auth.external.google]
-enabled = true
-skip_nonce_check = true
-```
-
-`skip_nonce_check = true` is required for loopback sign-in. The nonce cannot be verified over a local redirect.
-
-## Apple sign-in [#apple-sign-in]
-
-Apple does not fit the shape above, and the differences are the kind that cost an afternoon.
-
-**Apple sign-in cannot be tested against a local stack.** Apple rejects a Return URL that is `http://` or points at `localhost` / `127.0.0.1`, so `http://127.0.0.1:54321/auth/v1/callback` — the callback GitHub and Google use — cannot be registered on the Apple side at all. You need a hosted project, or an HTTPS tunnel terminating in front of GoTrue.
-
-From [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list/serviceId), create a **Services ID** — not an App ID. Its identifier is what GoTrue sends as `client_id`; the bundle ID of a native app is a different thing and will fail with `invalid_client`.
-
-Set its **Return URL** to GoTrue:
-
-```
-https://<project>.supabase.co/auth/v1/callback
-```
-
-The client secret is not a string. Apple wants an **ES256-signed JWT** built from a `.p8` signing key, with `iss` set to your Team ID, `sub` to the Services ID, and `aud` to `https://appleid.apple.com`.
-
-```bash
-export SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID=com.example.service
-export SUPABASE_AUTH_EXTERNAL_APPLE_SECRET="$APPLE_CLIENT_SECRET"
-```
-
-```toml supabase/config.toml
-[auth.external.apple]
-enabled = true
-```
-
-**The secret expires.** Apple refuses a client secret JWT dated more than six months out, so sign-in works for months and then starts failing with no code change and no deploy to blame. Rotate it on a calendar reminder, and keep the `.p8` — you need it to mint each replacement.
-
-Two smaller differences worth knowing.
-
-Apple sends the user's name **only on the very first authorization** for a given Apple ID, and never in the identity token — so there is nothing for GoTrue to populate `user_metadata` from on any later sign-in. Deleting the user server-side does not reset this: the authorization still exists on Apple's side, so they come back nameless. Only the user can restore it, by revoking the app under **Settings → Apple Account → Sign in with Apple** and authorizing again. If you need a display name, capture it on first sign-in or ask for it during onboarding.
-
-Users may also sign in with **Hide My Email**, which mints a per-app `…@privaterelay.appleid.com` address that forwards to their real inbox. It is deliverable, but it is not their real address and the user can switch forwarding off per app at any time. Treat it as an identifier, not as a way to match an existing account by email.
-
-## Redirect URLs [#redirect-urls]
-
-Every provider depends on `additional_redirect_urls`. The Rust client binds the first free port from `oauth.callback_ports` and asks GoTrue to redirect to `http://127.0.0.1:<port>/callback`. The list is matched exactly, so every candidate port must be present.
-
-This is the hop *after* the provider, so the loopback address is fine here even for Apple — GoTrue redirects to it, Apple never sees it.
-
-```toml supabase/config.toml
-[auth]
-additional_redirect_urls = [
-  "http://127.0.0.1:43823/callback",
-  "http://127.0.0.1:43824/callback",
-  "http://127.0.0.1:43825/callback",
-]
-```
-
-Change `oauth.callback_ports` and this list has to change with it, or the round-trip dies after the consent screen with a redirect error that is not a structured client error.
+Set `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET` in the environment used to start the local stack. Restart Supabase after changing provider configuration. Do not commit the environment file.
 
 ## Account linking [#account-linking]
+
+Identity linking attaches another provider to the currently signed-in account. Enable manual account linking in the Supabase project's Auth configuration before calling `link_identity`:
 
 ```toml supabase/config.toml
 [auth]
 enable_manual_linking = true
 ```
 
-Off by default. Without it, `useIdentities()` can list identities but `link()` fails with a `configuration` error.
+The Rust client runs the provider OAuth flow for the current user and returns the refreshed identity list. It refuses to unlink the account's last sign-in method. See the [identity methods](/auth/plugin/rust-api#8-oauth-provider-sign-in).
 
 ## Passkeys [#passkeys]
 
-The server side needs `[auth.passkey] enabled = true` plus the relying-party settings described in [Passkeys](/auth/plugin/passkeys). What you supply beyond that is platform-dependent:
-
-| Platform | What you need |
-| --- | --- |
-| Windows | Nothing beyond `passkeys.origin`, listed in `rp_origins` |
-| macOS | An Apple Developer account, a provisioning profile whose App ID carries the Associated Domains capability, and an [AASA file](https://developer.apple.com/documentation/xcode/supporting-associated-domains) served over HTTPS at `https://<rp-id>/.well-known/apple-app-site-association` |
-| Linux | Not supported — supply your own ceremony via `AuthBuilder::ceremony_provider` |
-
-## Local development [#local-development]
-
-```bash
-make supabase-up     # local stack; mail UI at http://127.0.0.1:54324
-```
-
-The mail UI catches confirmation and recovery messages, so email flows are testable end to end without a real inbox.
+Passkeys require Supabase Auth passkeys enabled and platform relying-party configuration. Apple's native prompt also needs Associated Domains and the relying-party domain's association file. Windows needs a configured origin. See the [passkey guide](/auth/plugin/passkeys) for current platform requirements.
 
 # JavaScript API (https://docs.exegia.co/auth/plugin/javascript-api)
 
@@ -14001,38 +14421,388 @@ Check `getPasskeyCapability` before calling `registerPasskey` or `signInWithPass
 
 The browser forwards `SIGNED_IN`, `SIGNED_OUT`, `TOKEN_REFRESHED` and `PASSWORD_RECOVERY`. Reload identities and passkeys after mutations. For failed actions, use [isAuthError](/auth/plugin/errors) to narrow the error.
 
-# Rust API (https://docs.exegia.co/auth/plugin/rust-api)
+# Rust client (https://docs.exegia.co/auth/plugin/rust-api)
+
+This guide uses the standalone Rust crate from Corpora Auth **v0.16.0**. It works in a Rust desktop application on macOS, Windows and Linux. The crate owns the Supabase session and refresh task; your app owns its windows, UI and user-facing messages.
+
+The examples below use the public API shipped at [`v0.16.0`](https://github.com/exegia/corpora-auth/tree/v0.16.0). Start with the [short setup](#1-create-a-supabase-project-and-get-the-two-values) and [sign-in example](#3-build-the-client-and-sign-in).
+
+## 1. Create a Supabase project and get the two values [#1-create-a-supabase-project-and-get-the-two-values]
+
+The Rust client needs a **project URL** and a **publishable API key**.
+
+1. In the [Supabase Dashboard](https://supabase.com/dashboard), create or open your project.
+2. Open the project's **Connect** dialog, or go to **Settings → API Keys**.
+3. Copy the project URL and its **Publishable key**. Older projects may show an `anon` key instead; that is the legacy client-safe key.
+
+The URL looks like `https://your-project-ref.supabase.co`. A publishable key starts with `sb_publishable_`; a legacy `anon` key is a JWT that often starts with `eyJ`.
+
+**Never put a secret key or legacy `service_role` key in a desktop app.** A key embedded in a desktop app can be extracted. Secret keys bypass Row Level Security (RLS). The publishable key is designed for clients, but you still need RLS and appropriate database policies for any data your app accesses.
+
+For local development, start a Supabase stack and use the URL and publishable key shown by `supabase status` (or by the local `supabase start` output). The usual local URL is `http://127.0.0.1:54321`. Plain HTTP is accepted only for loopback URLs. The Rust crate also includes a project-local stack: from a checkout, run `make supabase-up`; its mail catcher is at `http://127.0.0.1:54324`.
+
+## 2. Add the crate [#2-add-the-crate]
+
+The crate is distributed from the Git repository. Pin a release tag so builds keep using the same API:
+
+```toml Cargo.toml
+[dependencies]
+corpora-auth = { git = "https://github.com/exegia/corpora-auth", tag = "v0.16.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+If your app already provides a Tokio runtime, use it instead of adding another runtime. `AuthBuilder::build()` and the network methods are async and must run inside that runtime.
+
+## 3. Build the client and sign in [#3-build-the-client-and-sign-in]
+
+Load the values from your app's normal configuration path. For local development, environment variables are convenient; for a shipped desktop app, remember that the project URL and publishable key are public client configuration, not secret credentials.
 
 ```rust
-use corpora_auth::{AuthBuilder, AuthConfig, Result, SupabaseAuth};
+use corpora_auth::{AuthBuilder, AuthConfig, ErrorKind};
 
-async fn connect(url: String, key: String) -> Result<SupabaseAuth> {
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = AuthConfig {
-        url: Some(url),
-        publishable_key: Some(key),
-        ..Default::default()
+        url: Some(std::env::var("SUPABASE_URL")?),
+        publishable_key: Some(std::env::var("SUPABASE_PUBLISHABLE_KEY")?),
+        ..AuthConfig::default()
     };
-    AuthBuilder::new("com.example.reader", config).build().await
+
+    // The identifier scopes this app's session in the OS credential store.
+    let auth = AuthBuilder::new("co.example.my-desktop-app", config)
+        .build()
+        .await?;
+
+    match auth.sign_in_with_password("person@example.com", "their-password").await {
+        Ok(session) => println!("Signed in as {}", session.user.email.as_deref().unwrap_or("(no email)")),
+        Err(error) if error.kind == ErrorKind::InvalidCredentials => {
+            eprintln!("Email or password is incorrect");
+        }
+        Err(error) => return Err(error.into()),
+    }
+
+    Ok(())
 }
 ```
 
-Choose an app-specific identifier for the [session store](/auth/plugin/configuration). Keep the client alive for the lifetime of your session. Use `Arc<SupabaseAuth>` to share it across tasks. Dropping the client stops background refresh.
+`AuthBuilder::new(identifier, config)` takes a stable identifier for your app and an `AuthConfig`. By default, sessions use the OS credential store and refresh automatically. `build()` validates configuration, restores a saved session before it returns, then starts the background refresh task. Keep one `SupabaseAuth` handle per signed-in account and share it between tasks with `Arc` if needed. Dropping the handle stops its refresh task.
 
-## Session lifecycle [#session-lifecycle]
+Do not print a `Session` or its tokens. The full Rust `Session` includes a refresh token. Avoid logging passwords, publishable keys or session values too.
 
-- Read `session().await` or `user().await` after startup. Keep tokens private.
-- Authenticate with `sign_up`, `sign_in_with_password`, or `sign_in_with_otp` followed by `verify_otp`.
-- Use `start_oauth_flow("github", None).await` for [OAuth](/auth/plugin/oauth). Another task can call `cancel_oauth_flow().await`.
-- Register a callback with `on_auth_state_change`. Pass its handle to `remove_auth_listener` when the subscriber goes away.
-- Use `refresh_session().await` for manual refresh and `sign_out().await` to end the session.
+## 4. Choose session storage [#4-choose-session-storage]
 
-## Account management [#account-management]
+`AuthConfig.session_persistence` accepts `SessionPersistence::Keychain` (the default), `File` or `None`.
 
-Use `reset_password_for_email` and `update_user` for recovery and profile updates. Use `identities`, `link_identity` and `unlink_identity` to manage providers.
+| Mode | Behavior | Setup |
+| --- | --- | --- |
+| `Keychain` | OS credential store; separate namespace per app identifier. Uses macOS Keychain, Windows Credential Manager or Linux Secret Service. | The identifier passed to `AuthBuilder::new` must be non-empty. |
+| `File` | Stores the serialized session below your app data directory. Unix files are set to owner-only `0600`; Windows uses the directory's per-user ACL. | Call `.data_dir(absolute_path)` on the builder. Keep the directory private. |
+| `None` | Stores nothing between calls or launches. | No extra setup. |
 
-Check `passkey_capability()` before offering [passkeys](/auth/plugin/passkeys). Use `register_passkey` for enrollment and `sign_in_with_passkey` for authentication.
+```rust
+use corpora_auth::{AuthBuilder, AuthConfig, SessionPersistence};
+
+let config = AuthConfig {
+    url: Some(project_url),
+    publishable_key: Some(publishable_key),
+    session_persistence: SessionPersistence::File,
+    ..AuthConfig::default()
+};
+
+let auth = AuthBuilder::new("co.example.my-desktop-app", config)
+    .data_dir(app_data_dir) // must be an absolute path
+    .build()
+    .await?;
+```
+
+For an app with an existing secure storage system, implement `corpora_auth::persistence::SessionStore` and pass it to `.session_store(store)`. The trait has `load`, `save` and `clear` methods and must be `Send + Sync`. `MemoryStore` is available in that module for tests.
+
+## 5. AuthConfig options [#5-authconfig-options]
+
+`AuthConfig` is a public struct in `corpora_auth::config`. Start with `AuthConfig::default()` and override fields you need.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `url` | Required | Supabase project URL. It must be HTTPS except for `localhost`, `127.0.0.1` or `[::1]`. |
+| `publishable_key` | Required | Publishable key, or the older client-safe `anon` key. Never use a secret or `service_role` key. |
+| `session_persistence` | `Keychain` | `Keychain`, `File` or `None`. |
+| `auto_refresh` | `true` | Refresh the current session in the background. |
+| `refresh_buffer_secs` | `60` | Begin refresh this many seconds before session expiry. Must be greater than zero. |
+| `oauth` | Default ports and timeout | `OAuthConfig { callback_ports, flow_timeout_secs }`. Default ports are `[43823, 43824, 43825]`; timeout is 300 seconds. Ports must be at least 1024 and the list cannot be empty. |
+| `passkeys` | No origin override | `PasskeyConfig { origin }`. Windows needs an origin for the built-in provider; macOS derives it from Associated Domains. |
+
+Configuration validation returns `ErrorKind::Configuration` with the invalid or missing field named in the message. For a complete `AuthConfig` example, see [configuration](/auth/plugin/configuration).
+
+## 6. Password, sign-up and one-time-code methods [#6-password-sign-up-and-one-time-code-methods]
+
+`SupabaseAuth` provides these account entry points:
+
+| Method | Result | Purpose |
+| --- | --- | --- |
+| `sign_up(email, password, data)` | `Result<SignUpResult>` | Create an account. `data` is optional JSON user metadata. Check whether `status` is `SignedIn` or `PendingConfirmation`. |
+| `sign_in_with_password(email, password)` | `Result<Session>` | Sign in with an email and password. |
+| `sign_in_with_otp(target, redirect_to)` | `Result<()>` | Send an email or SMS one-time code/link. `target` is `OtpTarget::Email(...)` or `OtpTarget::Phone(...)`. |
+| `verify_otp(target, token, kind)` | `Result<Session>` | Verify an email, SMS or recovery code. `kind` is `OtpKind::Email`, `Sms` or `Recovery`. |
+| `reset_password_for_email(email, redirect_to)` | `Result<()>` | Send a password recovery email. |
+
+```rust
+use corpora_auth::{OtpKind, OtpTarget};
+
+let signup = auth.sign_up("person@example.com", password, None).await?;
+if signup.status == corpora_auth::SignUpStatus::PendingConfirmation {
+    println!("Check your email, then enter the code");
+}
+
+auth.sign_in_with_otp(OtpTarget::Email("person@example.com".into()), None).await?;
+let session = auth
+    .verify_otp(
+        OtpTarget::Email("person@example.com".into()),
+        code_from_the_user,
+        OtpKind::Email,
+    )
+    .await?;
+```
+
+Whether sign-up returns a session or waits for confirmation depends on the Supabase project's email confirmation settings. Enable the desired email or phone auth method in the Supabase project before using it. Local email confirmation messages appear in the local mail catcher.
+
+## 7. Read and observe the session [#7-read-and-observe-the-session]
+
+| Method or type | Details |
+| --- | --- |
+| `session().await` | `Option<Session>`; `None` means no current session. |
+| `user().await` | `Option<User>` for the current session. |
+| `refresh_session().await` | Forces a refresh and returns the refreshed `Session`. |
+| `sign_out().await` | Signs out and clears stored session material. |
+| `update_user(email, password, data).await` | Updates any provided email, password or JSON user metadata and returns the updated `User`. Pass `None` for a field you are not changing. |
+| `on_auth_state_change(callback)` | Registers a Rust callback and returns a `ListenerHandle`. |
+| `remove_auth_listener(handle)` | Stops that callback. |
+
+The callback receives `AuthChangePayload { event, session }`. Its `session` is a `SanitizedSession`: it contains the access token, expiry, token type and `User`, but **not** the refresh token. Events are `SignedIn`, `SignedOut`, `TokenRefreshed`, `PasswordRecovery`, `IdentitiesChanged` and `PasskeysChanged`.
+
+```rust
+let listener = auth.on_auth_state_change(|change| {
+    println!("Auth event: {:?}", change.event);
+    // Update UI state through your app's thread-safe event channel here.
+});
+
+if let Some(session) = auth.session().await {
+    println!("Current user id: {}", session.user.id);
+}
+
+auth.remove_auth_listener(listener);
+```
+
+Keep callbacks short. If your UI framework requires updates on a specific thread, send the sanitized event to that thread. Do not send refresh tokens to UI events.
+
+## 8. OAuth provider sign-in [#8-oauth-provider-sign-in]
+
+`start_oauth_flow(provider, scopes)` opens the system browser, starts a one-use loopback callback, performs the PKCE exchange and returns a `Session` after sign-in. `cancel_oauth_flow()` cancels an in-flight sign-in; the pending `start_oauth_flow` returns `ErrorKind::OauthFlowInterrupted`.
+
+Before calling Rust, a project owner must enable the provider in Supabase:
+
+1. In Supabase **Authentication → Sign In / Providers**, enable the provider.
+2. Create the provider's OAuth app in its developer console and enter the Supabase GoTrue callback shown by Supabase. For hosted projects it is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase's Auth URL configuration, allow the loopback callbacks used by this client. With default settings, add `http://127.0.0.1:43823/callback`, `http://127.0.0.1:43824/callback` and `http://127.0.0.1:43825/callback`.
+4. Keep the provider client secret in Supabase's provider settings. Never place that secret in the desktop app.
+
+See [provider setup](/auth/plugin/provider-setup) for provider-console details and [OAuth flow details](/auth/plugin/oauth) for redirect behavior.
+
+```rust
+let session = auth.start_oauth_flow("github", None).await?;
+// Optional scopes: Some(vec!["read:user".to_owned()])
+```
+
+For account linking, `link_identity(provider, scopes)` runs OAuth for the currently signed-in user and returns the updated `Vec<Identity>`. Enable manual identity linking in Supabase first. `identities()` lists linked methods and `unlink_identity(identity_id)` removes one and returns the updated list. The unlink call refuses to remove the final way into an account.
+
+## 9. Passkeys [#9-passkeys]
+
+`passkey_capability()` checks local ceremony availability without a network request. On macOS and Windows, the crate has built-in native providers. Windows needs `passkeys.origin` configured and allowed by the project's relying-party origins. macOS uses Apple's Associated Domains setup. Linux has no built-in provider; use `.ceremony_provider(...)` if your host supplies a ceremony. See [passkey setup](/auth/plugin/passkeys) for the platform requirements.
+
+The high-level methods are:
+
+| Method | Result |
+| --- | --- |
+| `register_passkey()` | `PasskeyRegistrationResult`, with `Completed` and a passkey, or `Cancelled`. |
+| `sign_in_with_passkey()` | `PasskeySignInResult`, with `Completed` and a sanitized session, or `Cancelled`. The full current session is available from `session()`. |
+| `list_passkeys()` | `Vec<Passkey>` for the current account. |
+| `rename_passkey(passkey_id, friendly_name)` | Updated `Passkey`. |
+| `delete_passkey(passkey_id)` | `()`. |
+
+If the host app implements its own WebAuthn prompt, use the two-step API: `passkey_registration_options()` → `passkey_registration_verify(challenge_id, credential_json)`, or `passkey_authentication_options()` → `passkey_authentication_verify(challenge_id, credential_json)`. Pass the server's `options` JSON to the ceremony and send the resulting credential JSON back unchanged. App-supplied `CeremonyProvider` takes precedence over a built-in provider.
+
+## 10. Handle errors [#10-handle-errors]
+
+Auth methods return `corpora_auth::Result<T>`, which is an alias for `Result<T, corpora_auth::Error>`. Check `error.kind`; use `error.message` for logs or diagnostics, not direct user-facing copy. `retry_after_secs` is optional and is set when the server reports a rate-limit delay.
+
+```rust
+use corpora_auth::{Error, ErrorKind};
+
+fn user_message(error: &Error) -> &'static str {
+    match error.kind {
+        ErrorKind::InvalidCredentials => "Email or password is incorrect.",
+        ErrorKind::EmailNotConfirmed => "Confirm your email, then try again.",
+        ErrorKind::OtpExpired => "That code expired. Request a new one.",
+        ErrorKind::RateLimited => "Too many attempts. Wait, then try again.",
+        ErrorKind::Network => "Cannot reach the sign-in service. Check your connection.",
+        ErrorKind::SessionExpired => "Your session expired. Sign in again.",
+        ErrorKind::OauthFlowInterrupted => "Sign-in was cancelled. You can try again.",
+        ErrorKind::Configuration => "Authentication is not configured correctly.",
+        _ => "Sign-in failed. Try again.",
+    }
+}
+```
+
+All error kinds in v0.16.0 are:
+
+| `ErrorKind` | Meaning |
+| --- | --- |
+| `InvalidCredentials` | Password or other credentials were rejected. |
+| `EmailAlreadyRegistered` | Sign-up used an email that already has an account. Avoid revealing account existence in public UI. |
+| `EmailNotConfirmed` | Email confirmation is still required. |
+| `OtpExpired` | One-time code/link is expired, used or invalid. |
+| `Network` | Connection, request or timeout failure. |
+| `Configuration` | Missing/invalid client configuration, disabled provider or required server setup. |
+| `SessionExpired` | Refresh token is invalid, expired, missing or already used. |
+| `OauthFlowInterrupted` | OAuth browser flow was cancelled, timed out or could not be opened. |
+| `RateLimited` | Supabase throttled a request; inspect `retry_after_secs` when present. |
+| `PermissionDenied` | The server rejected an operation for the current user or assurance level. |
+| `IdentityAlreadyLinked` | The provider identity belongs to another account. |
+| `LastSignInMethod` | Unlinking would leave the account without a sign-in method. |
+| `PasskeyChallengeExpired` | The server challenge expired or was already consumed. Start a fresh ceremony. |
+| `PasskeyVerificationFailed` | Passkey assertion/registration was rejected or the credential limit was reached. |
+| `PasskeyUnsupported` | No usable local ceremony provider is available. |
+| `Unknown` | An error did not match a known category. |
+
+An OS passkey prompt dismissed by the user is a successful `Cancelled` status, not an `Error`. OAuth cancellation instead returns `OauthFlowInterrupted` from the pending flow.
+
+## API reference [#api-reference]
+
+### `AuthBuilder` [#authbuilder]
+
+| Method | Signature | What it does |
+| --- | --- | --- |
+| `new` | `AuthBuilder::new(identifier: impl Into<String>, config: AuthConfig) -> AuthBuilder` | Creates a builder. `identifier` separates this app's default OS credential-store entry from other apps. |
+| `data_dir` | `.data_dir(path: impl Into<PathBuf>) -> Self` | Sets the absolute app-private directory used only with `SessionPersistence::File`. |
+| `session_store` | `.session_store(store: impl SessionStore + 'static) -> Self` | Supplies the host's own `SessionStore`; it overrides the selected built-in persistence backend. |
+| `ceremony_provider` | `.ceremony_provider(provider: impl CeremonyProvider + 'static) -> Self` | Supplies a host-owned WebAuthn prompt. It takes precedence over the built-in platform provider. |
+| `build` | `.build(self) -> Result<SupabaseAuth>` | Validates configuration, restores the stored session, and starts the refresh task. Call inside a Tokio runtime. |
+
+### `SupabaseAuth` [#supabaseauth]
+
+All methods take `&self`. Unless noted as synchronous, they are `async fn` methods; await them to receive the listed result. `Result<T>` means `std::result::Result<T, corpora_auth::Error>`.
+
+#### Sign-up and sign-in [#sign-up-and-sign-in]
+
+| Method | Signature | Result |
+| --- | --- | --- |
+| `sign_up` | `sign_up(&self, email: &str, password: &str, data: Option<serde_json::Value>)` | `Result<SignUpResult>`; `data` becomes optional user metadata. |
+| `sign_in_with_password` | `sign_in_with_password(&self, email: &str, password: &str)` | `Result<Session>`. |
+| `sign_in_with_otp` | `sign_in_with_otp(&self, target: OtpTarget, redirect_to: Option<String>)` | `Result<()>`; asks Supabase to send an email or SMS code/link. |
+| `verify_otp` | `verify_otp(&self, target: OtpTarget, token: &str, kind: OtpKind)` | `Result<Session>`. |
+| `start_oauth_flow` | `start_oauth_flow(&self, provider: &str, scopes: Option<Vec<String>>)` | `Result<Session>` after system-browser OAuth and PKCE. |
+| `cancel_oauth_flow` | `cancel_oauth_flow(&self)` | `()`; aborts the active OAuth flow. The pending flow returns `OauthFlowInterrupted`. |
+| `sign_in_with_passkey` | `sign_in_with_passkey(&self)` | `Result<PasskeySignInResult>`; the full session is available from `session()`. |
+
+`OtpTarget` is `Email(String)` or `Phone(String)`. `OtpKind` is `Email`, `Sms` or `Recovery`.
+
+#### Session and account [#session-and-account]
+
+| Method | Signature | Result |
+| --- | --- | --- |
+| `session` | `session(&self)` | `Option<Session>` for the current signed-in user. |
+| `user` | `user(&self)` | `Option<User>` for the current session. |
+| `refresh_session` | `refresh_session(&self)` | `Result<Session>` after a forced refresh. |
+| `sign_out` | `sign_out(&self)` | `Result<()>`; revokes the current session and clears local session storage. |
+| `reset_password_for_email` | `reset_password_for_email(&self, email: &str, redirect_to: Option<String>)` | `Result<()>`; requests a recovery message. |
+| `update_user` | `update_user(&self, email: Option<String>, password: Option<String>, data: Option<serde_json::Value>)` | `Result<User>`; updates only the supplied values. |
+
+#### State listeners [#state-listeners]
+
+| Method | Signature | Result |
+| --- | --- | --- |
+| `on_auth_state_change` | `on_auth_state_change<F>(&self, cb: F) -> ListenerHandle` where `F: Fn(&AuthChangePayload) + Send + Sync + 'static` | Registers a synchronous Rust callback. |
+| `remove_auth_listener` | `remove_auth_listener(&self, handle: ListenerHandle)` | Removes the callback. |
+
+The payload is `AuthChangePayload { event: AuthChangeEvent, session: Option<SanitizedSession> }`. Events: `SignedIn`, `SignedOut`, `TokenRefreshed`, `PasswordRecovery`, `IdentitiesChanged` and `PasskeysChanged`. The listener session never includes a refresh token.
+
+#### Linked identities [#linked-identities]
+
+| Method | Signature | Result |
+| --- | --- | --- |
+| `identities` | `identities(&self)` | `Result<Vec<corpora_auth::models::Identity>>` for the current account. |
+| `link_identity` | `link_identity(&self, provider: &str, scopes: Option<Vec<String>>)` | `Result<Vec<Identity>>` after OAuth adds the provider to the current account. |
+| `unlink_identity` | `unlink_identity(&self, identity_id: &str)` | `Result<Vec<Identity>>` after removing the identity. Refuses to remove the last sign-in method. |
+
+#### Passkey management and custom ceremony [#passkey-management-and-custom-ceremony]
+
+| Method | Signature | Result |
+| --- | --- | --- |
+| `passkey_capability` | `passkey_capability(&self)` | `PasskeyCapability`; local check, no network. |
+| `register_passkey` | `register_passkey(&self)` | `Result<PasskeyRegistrationResult>`. |
+| `list_passkeys` | `list_passkeys(&self)` | `Result<Vec<Passkey>>`. |
+| `rename_passkey` | `rename_passkey(&self, passkey_id: &str, friendly_name: &str)` | `Result<Passkey>`. |
+| `delete_passkey` | `delete_passkey(&self, passkey_id: &str)` | `Result<()>`. |
+| `passkey_registration_options` | `passkey_registration_options(&self)` | `Result<PasskeyChallenge>` for a host-supplied registration ceremony. |
+| `passkey_registration_verify` | `passkey_registration_verify(&self, challenge_id: &str, credential: &serde_json::Value)` | `Result<Passkey>` after the host returns credential JSON. |
+| `passkey_authentication_options` | `passkey_authentication_options(&self)` | `Result<PasskeyChallenge>` for host-supplied passkey sign-in. |
+| `passkey_authentication_verify` | `passkey_authentication_verify(&self, challenge_id: &str, credential: &serde_json::Value)` | `Result<Session>` after the host returns credential JSON. |
+
+`CeremonyProvider` is a `Send + Sync` trait with `availability(&self) -> Availability`, `create(&self, options_json: &str) -> CeremonyOutcome` and `get(&self, options_json: &str) -> CeremonyOutcome`. `Availability` is `Available` or `Unavailable(String)`. `CeremonyOutcome` is `Completed(String)`, `Cancelled` or `Unsupported(String)`. The completed string is the raw credential JSON returned by the OS or host prompt.
+
+### Public models [#public-models]
+
+The crate root exports `AuthBuilder`, `SupabaseAuth`, `AuthConfig`, `SessionPersistence`, `OtpTarget`, `OtpKind`, `Error`, `ErrorKind`, `Result`, `ListenerHandle`, `User`, `Session`, `SanitizedSession`, `SignUpResult`, `SignUpStatus`, `AuthChangeEvent`, `AuthChangePayload`, `Passkey`, `PasskeyCapability`, `PasskeyChallenge`, `PasskeyFlowStatus`, `PasskeyRegistrationResult` and `PasskeySignInResult`.
+
+`Identity` is public at `corpora_auth::models::Identity`. `KeychainStore`, `FileStore`, `NoneStore`, `MemoryStore` and the `SessionStore` trait are public at `corpora_auth::persistence`. `Availability`, `CeremonyOutcome` and `CeremonyProvider` are exported from the crate root for custom passkey prompts.
+
+### Object fields [#object-fields]
+
+| Object | Fields and purpose |
+| --- | --- |
+| `User` | `id: String`; `email`, `phone`, `email_confirmed_at`, `phone_confirmed_at`, `last_sign_in_at`, `created_at` and `updated_at` are optional. `user_metadata` and `app_metadata` are JSON values. |
+| `Session` | `access_token`, `refresh_token`, `expires_at`, `token_type` and `user`. Use `is_expired()` to check its expiry. `sanitized()` makes the refresh-token-free `SanitizedSession`. |
+| `SanitizedSession` | `access_token`, `expires_at`, `token_type` and `user`. Safe to pass to UI state listeners; it does not include the refresh token. |
+| `SignUpResult` | `status` (`SignedIn` or `PendingConfirmation`) and optional sanitized `session`. |
+| `AuthChangePayload` | `event` plus optional sanitized `session`. |
+| `Identity` | `identity_id: String` (ID used by `unlink_identity`), `provider_subject: String`, `provider: String`, optional `email`, `created_at` and `last_sign_in_at`. The raw provider claims are not exposed. |
+| `Passkey` | `id: String`, optional `friendly_name`, optional `created_at` and `last_used_at`. Credential material is not exposed. |
+| `PasskeyCapability` | `usable: bool` and optional `reason: String`; local availability only, with no network request. |
+| `PasskeyChallenge` | `challenge_id: String`, server `options: serde_json::Value` and Unix-seconds `expires_at: i64`. |
+| `PasskeyRegistrationResult` | `status: PasskeyFlowStatus` and optional registered `passkey: Passkey`. |
+| `PasskeySignInResult` | `status: PasskeyFlowStatus` and optional sanitized `session: SanitizedSession`. |
+
+All these structs use Rust snake_case fields and serialize as camelCase JSON. `AuthChangeEvent` values are `SignedIn`, `SignedOut`, `TokenRefreshed`, `PasswordRecovery`, `IdentitiesChanged` and `PasskeysChanged`. `PasskeyFlowStatus` is `Completed` or `Cancelled`.
+
+### Other public methods and traits [#other-public-methods-and-traits]
+
+| Type | Public API | Details |
+| --- | --- | --- |
+| `AuthConfig` | `validate(self) -> Result<ValidatedConfig>` | Checks URL, key, refresh, OAuth and passkey-origin settings before client construction. `ValidatedConfig` exposes `url`, `publishable_key`, `session_persistence`, `auto_refresh`, `refresh_buffer_secs`, `callback_ports`, `flow_timeout_secs` and `passkey_origin`. |
+| `Session` | `sanitized(&self) -> SanitizedSession`; `is_expired(&self) -> bool` | Removes the refresh token for listener/UI use, or checks `expires_at` against the current time. |
+| `Error` | Public fields `kind: ErrorKind`, `message: String`, `retry_after_secs: Option<u64>` | `message` is developer-oriented. `retry_after_secs` may be set for rate limits. |
+| `Error` | `new(kind: ErrorKind, message: impl Into<String>) -> Error`; `configuration(message: impl Into<String>) -> Error`; `network(message: impl Into<String>) -> Error`; `oauth_interrupted(message: impl Into<String>) -> Error`; `session_expired(message: impl Into<String>) -> Error`; `unknown(message: impl Into<String>) -> Error` | Constructors for an error. Normal app code usually handles errors returned by the client rather than creating them. |
+| `SessionStore` | `load(&self) -> Option<Session>`; `save(&self, session: &Session)`; `clear(&self)` | Implement this `Send + Sync` trait to provide host-owned session persistence. Built-in store I/O failures are logged and do not fail a sign-in call. |
+| `KeychainStore` | `new(identifier: &str) -> Self`; `with_service(service: impl Into<String>) -> Self` | OS credential-store backend. Use `with_service` only when migrating an existing credential namespace. |
+| `FileStore` | `new(app_data_dir: PathBuf) -> Self` | File backend; normally configure it with `AuthBuilder::data_dir` so path validation happens at build time. |
+| `NoneStore` | Unit struct | Built-in in-memory-only backend. |
+| `MemoryStore` | `new() -> Self`; `set_raw(raw: impl Into<String>)`; `raw() -> Option<String>` | Test helper. `set_raw` can seed a stored session fixture; it is not production persistence. |
+
+## Test locally [#test-locally]
+
+You can test the app against Supabase local development instead of a hosted project. Start the local stack, use its loopback URL and publishable/anon key, then create a test account through `sign_up` or the local dashboard. Confirmation and recovery emails appear in the local mail catcher. Use a dedicated test project and account; do not use a real user's credentials in fixtures or automated tests.
+
+To test without a live account, inject `MemoryStore` or a test implementation of `SessionStore`, and use a mock HTTP server for Supabase Auth responses. The crate itself uses `wiremock` and fixture accounts in its tests. Do not put account passwords or tokens in checked-in fixtures.
+
+## Next [#next]
+
+- [Configuration](/auth/plugin/configuration)
+- [OAuth provider setup](/auth/plugin/provider-setup)
+- [Passkeys](/auth/plugin/passkeys)
+- [Errors](/auth/plugin/errors)
 
 # Errors (https://docs.exegia.co/auth/plugin/errors)
+
+Rust methods return `corpora_auth::Error`. See [Rust error handling](/auth/plugin/rust-api#10-handle-errors) for the `ErrorKind` variants. This page covers browser errors.
 
 No binding ever rejects with a bare string. Narrow the rejection with `isAuthError()` and switch on `kind`.
 
@@ -14114,34 +14884,61 @@ A dismissed passkey prompt can return `{ status: "cancelled" }`. Return to the s
 
 # OAuth (https://docs.exegia.co/auth/plugin/oauth)
 
-## Browser [#browser]
+The standalone Rust client uses the system browser for social sign-in. It creates a PKCE verifier and challenge, listens on a one-use loopback callback, then exchanges the returned code with Supabase Auth. Your app does not need an HTTP server or a custom URI scheme.
 
-```ts
-import { signInWithOAuth } from "@exegia/corpora-auth";
-
-await signInWithOAuth({
-  provider: "github",
-  redirectTo: new URL("/auth/callback", location.origin).href,
-});
+```rust
+let session = auth
+    .start_oauth_flow("github", None) // use Some(vec!["read:user".to_owned()]) to request scopes
+    .await?;
 ```
 
-Allow the callback URL in Supabase and read the session on the landing page. Without `redirectTo`, Supabase uses the project Site URL. Navigation can unload the calling page before the promise resolves. `cancelOAuthFlow()` cannot undo browser navigation.
+## Two callback URLs [#two-callback-urls]
 
-## Rust [#rust]
+There are two different redirects in the flow:
 
-`auth.start_oauth_flow("github", None).await` opens the system browser and listens for a matching callback on the first available configured loopback port. The client checks state and exchanges the authorization code using PKCE. Call `auth.cancel_oauth_flow().await` to stop waiting.
+1. **Provider to Supabase:** the callback URL shown by Supabase for the provider. For hosted projects it usually looks like `https://your-project-ref.supabase.co/auth/v1/callback`. Add this to the OAuth app at GitHub, Google, or another provider.
+2. **Supabase to your app:** the loopback URL used by Corpora Auth after Supabase handles provider consent. Supabase must allow every callback URL listed below.
 
-Allow each [configured redirect](/auth/plugin/provider-setup#redirect-urls) in Supabase. The provider’s own callback points to GoTrue.
+```text
+http://127.0.0.1:43823/callback
+http://127.0.0.1:43824/callback
+http://127.0.0.1:43825/callback
+```
 
-## Linking [#linking]
+These are the default `oauth.callback_ports`. Add all three in Supabase **Authentication → URL Configuration → Redirect URLs**. If you configure different ports, add each matching loopback URL. Supabase compares these URLs exactly.
 
-Enable manual linking in Supabase and use `linkIdentity` or `link_identity` while signed in to attach another provider. A provider identity already linked to another user returns `identityAlreadyLinked`.
+## Cancel sign-in [#cancel-sign-in]
+
+`start_oauth_flow` remains pending while the browser round-trip is active. Call `cancel_oauth_flow()` when the user cancels in your app; the pending flow then returns `ErrorKind::OauthFlowInterrupted`.
+
+```rust
+let auth = std::sync::Arc::new(auth);
+let auth_for_flow = std::sync::Arc::clone(&auth);
+let flow = tokio::spawn(async move {
+    auth_for_flow.start_oauth_flow("github", None).await
+});
+
+// When the user presses Cancel:
+auth.cancel_oauth_flow().await;
+```
+
+The default flow timeout is 300 seconds. Tune it and callback ports with `AuthConfig.oauth`; see [Rust configuration](/auth/plugin/configuration).
+
+## Sign in versus linking [#sign-in-versus-linking]
+
+`start_oauth_flow` creates a session for the provider account. `link_identity(provider, scopes)` instead links a provider identity to the currently signed-in user and returns the updated identity list. `identities()` reads that list; `unlink_identity(identity_id)` removes an identity. Enable manual linking in the Supabase Auth settings before calling these methods. Unlinking the final sign-in method is refused with `ErrorKind::LastSignInMethod`.
+
+Keep the provider client secret in Supabase's provider settings. It is not passed to `start_oauth_flow` and must not be bundled with the app. See [Supabase provider setup](/auth/plugin/provider-setup).
+
+## Browser applications [#browser-applications]
+
+Browser applications use the browser client rather than a loopback listener. See the [browser API reference](/auth/plugin/javascript-api) for its redirect options.
 
 # Passkeys (https://docs.exegia.co/auth/plugin/passkeys)
 
-## Project setup [#project-setup]
+Supabase Auth passkey support is experimental and may change. See the current [Supabase passkey guide](https://supabase.com/docs/guides/auth/passkeys) before enabling it for a production project.
 
-Enable passkeys in Supabase. For local development set `[auth.passkey] enabled = true` and configure `rp_id`, `rp_display_name` and `rp_origins` under `[auth.webauthn]`. Choose a stable relying party ID before enrolling users. Changing it can make their credentials unusable.
+Corpora Auth owns the Supabase challenge and verification requests. A ceremony provider owns the local OS prompt. The Rust crate includes built-in native providers on macOS and Windows; Linux does not have a built-in provider.
 
 ## Browser [#browser]
 
@@ -14149,17 +14946,110 @@ Use a secure context and check `getPasskeyCapability()`. The browser probe check
 
 Register a credential while signed in, then try signing in with it. Treat a cancelled prompt as a return to the sign-in screen. Refresh the credential list after registration, renaming or deletion.
 
-## Rust [#rust]
+## Check device capability [#check-device-capability]
 
-`AuthBuilder::ceremony_provider` accepts a custom `CeremonyProvider`. Without an override the client uses the platform provider when available. Check `passkey_capability()` before displaying the option.
+`passkey_capability()` is local and synchronous. It does not contact Supabase. Check it before showing passkey actions:
 
-| Platform | Setup |
-| --- | --- |
-| macOS 13+ | Sign the app, enable Associated Domains and serve the Apple association file for the relying party. AuthenticationServices derives the origin. |
-| Windows 10 19H1+ | Set `passkeys.origin` to an allowed relying party origin for the Windows WebAuthn API. |
-| Linux | Supply a provider or offer another sign-in method. |
+```rust
+let capability = auth.passkey_capability();
+if capability.usable {
+    // Show the passkey button in your UI.
+} else if let Some(reason) = capability.reason {
+    // Keep the action hidden; `reason` can explain why to the user.
+}
+```
 
-See [provider setup](/auth/plugin/provider-setup#passkeys) for the platform requirements.
+Device capability and project configuration are separate. A usable device can still receive `ErrorKind::Configuration` if passkeys are disabled or the relying-party settings are wrong on the Supabase project.
+
+## Platform support [#platform-support]
+
+| Platform | Built-in prompt | Setup |
+| --- | --- | --- |
+| macOS | Apple's Authentication Services, macOS 13+ | Sign the app with an App ID that has Associated Domains. Serve the `webcredentials:<rp-id>` association for the relying-party domain over HTTPS. |
+| Windows | Windows WebAuthn API, Windows 10 19H1+ | Set `AuthConfig.passkeys.origin` and include that exact origin in Supabase's relying-party origins. Older systems report the built-in provider unavailable. |
+| Linux | None | Supply a host-owned `CeremonyProvider`, or disable passkey UI for this platform. |
+
+On macOS, the OS derives the origin from Associated Domains; `passkeys.origin` is ignored. On Windows, configure an HTTPS origin controlled by your app and allow it on the Supabase project.
+
+## Enable passkeys in Supabase [#enable-passkeys-in-supabase]
+
+1. In Supabase **Authentication → Passkeys**, enable passkey authentication.
+2. Set the relying-party ID to a domain you control, a display name, and the list of allowed origins.
+3. Configure the platform association for macOS as described above.
+4. Keep the relying-party ID stable. Changing it makes previously registered credentials unusable.
+
+For local/self-hosted projects, follow Supabase's server configuration for passkeys. Apple native prompts require a real HTTPS relying-party domain; a loopback-only local URL is not enough for Associated Domains.
+
+## Register, sign in and manage passkeys [#register-sign-in-and-manage-passkeys]
+
+Passkey registration requires an already authenticated account. Passkey sign-in is discoverable: the authenticator lets the user choose an account without asking for an email first.
+
+```rust
+let registration = auth.register_passkey().await?;
+match registration.status {
+    corpora_auth::PasskeyFlowStatus::Completed => {
+        if let Some(passkey) = registration.passkey {
+            println!("Registered passkey {}", passkey.id);
+        }
+    }
+    corpora_auth::PasskeyFlowStatus::Cancelled => {
+        // The user dismissed the native prompt. This is not an error.
+    }
+}
+
+let result = auth.sign_in_with_passkey().await?;
+if result.status == corpora_auth::PasskeyFlowStatus::Completed {
+    let session = auth.session().await;
+    // Update app state without logging session tokens.
+}
+```
+
+Other account methods are `list_passkeys()`, `rename_passkey(id, name)` and `delete_passkey(id)`. The returned `Passkey` exposes its ID, optional friendly name and timestamps, not credential material.
+
+## Supply a custom ceremony provider [#supply-a-custom-ceremony-provider]
+
+Pass a type that implements `CeremonyProvider` to `.ceremony_provider(...)` on `AuthBuilder`. A custom provider takes precedence over the built-in OS implementation. Its `create` and `get` methods receive the server's WebAuthn options JSON and must return the raw credential JSON, `Cancelled`, or `Unsupported`.
+
+```rust
+use corpora_auth::{Availability, CeremonyOutcome, CeremonyProvider};
+
+struct HostPasskeys;
+
+impl CeremonyProvider for HostPasskeys {
+    fn availability(&self) -> Availability {
+        Availability::Available
+    }
+
+    fn create(&self, options_json: &str) -> CeremonyOutcome {
+        // Show the host's registration prompt and serialize its credential.
+        run_host_registration_prompt(options_json)
+    }
+
+    fn get(&self, options_json: &str) -> CeremonyOutcome {
+        // Show the host's sign-in prompt and serialize its assertion.
+        run_host_sign_in_prompt(options_json)
+    }
+}
+
+let auth = AuthBuilder::new("co.example.desktop", config)
+    .ceremony_provider(HostPasskeys)
+    .build()
+    .await?;
+```
+
+`run_host_registration_prompt` and `run_host_sign_in_prompt` above stand for your platform integration. The provider may wait for the user; no network timeout covers the OS prompt. The Supabase challenge expiry is the limit for completing the ceremony.
+
+If your app already has its own WebAuthn implementation, use the two-step methods: registration calls `passkey_registration_options()` then `passkey_registration_verify(challenge_id, credential_json)`; sign-in calls `passkey_authentication_options()` then `passkey_authentication_verify(challenge_id, credential_json)`. Send the returned credential JSON back without reshaping it.
+
+## Common cases [#common-cases]
+
+- A dismissed prompt returns `PasskeyFlowStatus::Cancelled`, not an error.
+- `PasskeyChallengeExpired` means start a new ceremony.
+- `PasskeyVerificationFailed` means the credential was rejected, already registered, missing or over the project limit.
+- `PasskeyUnsupported` means no ceremony provider is available on this device.
+- Keep another sign-in method available so users do not lose account access when removing credentials.
+
+For the complete method signatures and error table, see [Rust API](/auth/plugin/rust-api). Browser passkeys are documented with the [browser API](/auth/plugin/javascript-api).
 
 # React hooks (https://docs.exegia.co/auth/components/overview)
 

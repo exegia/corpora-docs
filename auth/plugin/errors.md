@@ -1,5 +1,7 @@
 # Errors (https://docs.exegia.co/auth/plugin/errors)
 
+Rust methods return `corpora_auth::Error`. See [Rust error handling](/auth/plugin/rust-api#10-handle-errors) for the `ErrorKind` variants. This page covers browser errors.
+
 No binding ever rejects with a bare string. Narrow the rejection with `isAuthError()` and switch on `kind`.
 
 ```ts
