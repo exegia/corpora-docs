@@ -3990,6 +3990,7 @@ that no work started or automatically retry into the same destination.
 {"protocol":1,"type":"progress","job_id":"job-1","phase":"validating","message":"Checking the EPUB"}
 {"protocol":1,"type":"diagnostic","job_id":"job-1","severity":"warning","code":"EXAMPLE","message":"Review this source","location":{"member":"chapter.xhtml","line":12,"column":3}}
 {"protocol":1,"type":"progress","job_id":"job-1","phase":"converting","message":"Writing Text-Fabric"}
+{"protocol":1,"type":"diagnostic","job_id":"job-1","severity":"info","code":"console","message":"Reading chapter 1"}
 {"protocol":1,"type":"finished","job_id":"job-1","outcome":"succeeded","outputs":[{"kind":"tf_bundle","path":"/Users/example/book-tf"}]}
 ```
 
@@ -4015,6 +4016,12 @@ optional archive `member`, one-based `line`, and one-based `column`. Diagnostics
 are suggestions or findings, not permission to modify the source. Large reports
 must be emitted as separate bounded messages, not truncated silently. If one
 diagnostic cannot fit in a frame, fail the job with `diagnostic_too_large`.
+
+[CLI v7.1.0](https://github.com/exegia/corpora-cli/pull/276) streams each console
+line from the conversion as a `diagnostic` with `severity: "info"` and
+`code: "console"`. For a live log, display the `message` in arrival order
+alongside progress updates. Keep repeated lines within a run. Resuming a
+completed handoff does not replay its console log.
 
 ## Archive operations and the TEI review route [#archive-operations-and-the-tei-review-route]
 
