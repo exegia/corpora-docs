@@ -9,5 +9,5 @@ repository-code: https://github.com/exegia/corpora-docs
 url: https://docs.exegia.co
 abstract: 'Documentation site for every Corpora project: guides, the API reference and product specs,
   published at docs.exegia.co.'
-version: 0.4.9
-date-released: 2026-12-30
+version: 0.4.10
+date-released: 2026-12-31
