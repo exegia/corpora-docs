@@ -20,8 +20,10 @@ def test_documented_protocol_examples_are_valid_and_ordered():
         "progress",
         "diagnostic",
         "progress",
+        "diagnostic",
         "finished",
     ]
+    assert sequence[-2]["severity"] == "info" and sequence[-2]["code"] == "console"
     request, accepted = sequence[1:3]
     assert request["request_id"] == accepted["request_id"]
     assert Path(accepted["staging_path"]).is_absolute()
