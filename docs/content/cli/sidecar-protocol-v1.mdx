@@ -149,11 +149,14 @@ Use `source_to_tei` and `tei_to_corpus` to let the reader review the TEI before
 building the corpus:
 
 1. `source_to_tei` writes a TEI folder with `text.xml`, `report.json` and
-   `detection.json`. It sends an `info` diagnostic with code `tei_ready`. Its
+   `detection.json`. A long text is also split into a `parts` folder, one file
+   for each chapter or book, which `text.xml` names. It sends an `info` diagnostic with code `tei_ready`. Its
    `message` is a JSON string with the `title`, `document_type`, `tei_sha256`,
    `source_format`, the number of `findings` and the document-type `detection`.
 2. The app shows the TEI and findings to the reader.
-3. `tei_to_corpus` takes the `text.xml` of that folder as `input.path`, and
+3. `tei_to_corpus` takes the `text.xml` of that folder as `input.path`. It
+   also reads the XML files in `parts` beside it, and `tei_sha256` covers the
+   whole text, `text.xml` and `parts` together. It takes
    `expected_tei_sha256`, the 64-character hexadecimal `tei_sha256` the reader
    validated. If `text.xml` no longer matches, the job fails with
    `tei_not_validated`. Any other input name fails with `invalid_input`, and a
