@@ -168,14 +168,19 @@ message gives the score and the minimum, and asks for a better-quality PDF: a
 clean scan at 300 dpi or more, or a PDF with a text layer. Each weak page and
 issue is reported as a `diagnostic` event.
 
-[CLI v7.2.0](https://github.com/exegia/corpora-cli/releases/tag/v7.2.0) reads a
-PDF once per sidecar run. At startup the sidecar creates a private temporary
-folder named `corpora-sidecar-cache-*` and keeps what Core read of each PDF
-there. A `source_to_tei` or `source_to_corpus` job on the same PDF that follows
-`detect` reuses it instead of reading the scan again. If the folder cannot be
-created, the sidecar still starts and reads the PDF again for each job. The
-folder holds text of the PDFs you converted. The sidecar removes it on exit.
-If it cannot, it writes the path to standard error and exits with code 1.
+From [CLI v7.2.0](https://github.com/exegia/corpora-cli/releases/tag/v7.2.0), a
+job that reads a PDF sends one `progress` event as each page starts, with the
+phase `validating` and a message such as `Reading page 12 of 134.` The events
+keep their shape, so protocol 1 does not change.
+
+The sidecar also reads each PDF only once per run. At startup it creates a
+private temporary folder named `corpora-sidecar-cache-*` and keeps what Core
+read of each PDF there. A `source_to_tei` or `source_to_corpus` job on the same
+PDF that follows `detect` reuses it instead of reading the scan again. If the
+folder cannot be created, the sidecar still starts and reads the PDF again for
+each job. The folder holds text of the PDFs you converted. The sidecar removes
+it on exit. If it cannot, it writes the path to standard error and exits with
+code 1.
 
 ## Cancellation and terminal results
 
